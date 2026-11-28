@@ -756,6 +756,30 @@
       "voir": "Voir les progrès",
       "barreUn": "Semaine du {{date}} : {{faites}} fait sur {{prevues}} prévus",
       "barreSansPrevuUn": "Semaine du {{date}} : {{faites}} fait, rien de prévu"
+    },
+    "notifications": {
+      "titre": "Mes notifications",
+      "aide": "Les notifications et e-mails ne contiennent jamais de prénom, de pathologie ni le contenu d'un message.",
+      "toutCouper": "Tout couper (aucune notification, aucun e-mail)",
+      "emails": "Recevoir les e-mails",
+      "alertes": "E-mail quand un patient ne fait plus d'exercice (alerte d'inactivité)",
+      "rappels": "Rappel d'exercices",
+      "jours": "Jours du rappel",
+      "heure": "Heure du rappel",
+      "sansRappel": "Aucun rappel tant qu'aucun jour n'est coché.",
+      "conseils": "Prévenir d'un nouveau conseil",
+      "messages": "Prévenir d'un nouveau message",
+      "enregistrer": "Enregistrer",
+      "enregistre": "Préférences enregistrées."
+    },
+    "boiteLocale": {
+      "titre": "Boîte locale (développement)",
+      "aide": "En développement, aucun e-mail ni notification ne part vraiment : ils sont capturés ici. Cette page n'existe pas en production.",
+      "vide": "Rien n'a encore été capturé. Lancez la tâche planifiée : pnpm notifications.",
+      "email": "E-mail",
+      "push": "Notification",
+      "a": "À : {{destinataire}}",
+      "appareils": "{{n}} téléphone(s)"
     }
   },
   "mobile": {
@@ -910,6 +934,25 @@
       "toutFait": "Bravo, tout est fait pour aujourd'hui !",
       "etoilesDuJour": "{{n}} étoiles gagnées aujourd'hui",
       "rien": "Pas d'exercice aujourd'hui. À bientôt !"
+    },
+    "notifications": {
+      "titre": "Notifications",
+      "ouvrir": "Notifications",
+      "aide": "Les notifications ne contiennent jamais de prénom, de pathologie ni le contenu d'un message.",
+      "telephone": "Recevoir les notifications sur ce téléphone",
+      "telephoneRefuse": "Les notifications sont refusées pour cette application : vous pouvez les autoriser dans les réglages du téléphone.",
+      "telephoneIndisponible": "Les notifications ne sont pas disponibles sur cet appareil.",
+      "toutCouper": "Tout couper",
+      "rappel": "Rappel d'exercices",
+      "jours": "Jours",
+      "heure": "Heure",
+      "sansRappel": "Aucun rappel tant qu'aucun jour n'est choisi.",
+      "conseils": "Nouveau conseil",
+      "messages": "Nouveau message",
+      "emails": "Recevoir aussi les e-mails",
+      "enregistrer": "Enregistrer",
+      "enregistre": "Préférences enregistrées.",
+      "retour": "Retour"
     }
   },
   "erreurs": {
@@ -961,6 +1004,41 @@
       "bouton": "J'accepte l'enregistrement de la voix",
       "plusTard": "Pas maintenant",
       "retirer": "Retirer mon accord pour l'enregistrement"
+    }
+  },
+  "notifications": {
+    "push": {
+      "RAPPEL": {
+        "titre": "Rappel",
+        "corps": "C'est l'heure des exercices."
+      },
+      "CONSEIL": {
+        "titre": "Nouveau conseil",
+        "corps": "Vous avez un nouveau conseil."
+      },
+      "MESSAGE": {
+        "titre": "Nouveau message",
+        "corps": "Vous avez un nouveau message."
+      }
+    },
+    "email": {
+      "INVITATION": {
+        "sujet": "Votre invitation",
+        "texte": "Bonjour,\n\nVous êtes invité(e) à créer votre compte. Ouvrez ce lien pour continuer (il ne sert qu'une fois et expire bientôt) :"
+      },
+      "CONSEIL": {
+        "sujet": "Un nouveau conseil vous attend",
+        "texte": "Bonjour,\n\nUn nouveau conseil vous attend. Ouvrez l'application pour le lire :"
+      },
+      "RAPPEL": {
+        "sujet": "Rappel",
+        "texte": "Bonjour,\n\nC'est l'heure des exercices. Ouvrez l'application :"
+      },
+      "ALERTE_INACTIVITE": {
+        "sujet": "Des patients sont à recontacter",
+        "texte": "Bonjour,\n\nDes patients n'ont pas fait d'exercice à la maison depuis plusieurs jours. Ouvrez la liste des patients :"
+      },
+      "pied": "Ce message automatique ne contient aucune information personnelle. Pour régler ou couper ces envois : rubrique « Notifications » de l'application, ou « Réglages » du site."
     }
   }
 }

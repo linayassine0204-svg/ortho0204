@@ -13,3 +13,4 @@ export * from "./bilans.ts";
 export * from "./modeles-bilans.ts";
 export * from "./messagerie.ts";
 export * from "./progres.ts";
+export * from "./notifications.ts";
