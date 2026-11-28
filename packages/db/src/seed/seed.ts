@@ -4,7 +4,7 @@
 
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { JourSemaine, Ressenti, Role } from "../generated/prisma/enums.ts";
-import { contenuProgramme } from "@app/shared";
+import { contenuProgramme, jourLocal } from "@app/shared";
 import { hashPassword } from "../password.ts";
 import { CATEGORIES, CONSEILS_MODELES, EXERCICES, type SlugCategorie } from "./bibliotheque.ts";
 
@@ -79,7 +79,11 @@ export async function viderBase(prisma: PrismaClient): Promise<void> {
 }
 
 export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<SeedResultat> {
-  const aujourdhui = debutDeJour(options.aujourdhui ?? new Date());
+  // « Aujourd'hui » en heure de Paris, comme le logiciel (sinon, entre minuit à Paris et minuit
+  // UTC, le seed serait décalé d'un jour : Tom à 12 jours sans exercice au lieu de 11).
+  const aujourdhui = debutDeJour(
+    options.aujourdhui ?? new Date(`${jourLocal(new Date()).date}T00:00:00Z`),
+  );
   const debutProgrammes = moinsJours(aujourdhui, SEMAINES_DE_REALISATIONS * 7);
   const hash = await hashPassword(options.motDePasse);
   const hasard = aleatoire(20261125);
@@ -640,6 +644,11 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       ],
       rappelHeure: "18:00",
     },
+  });
+  // Téléphone FICTIF : en développement, les notifications push sont capturées dans la boîte
+  // locale (pas d'envoi). Un vrai service de push refuserait ce jeton (il serait alors oublié).
+  await prisma.appareilPush.create({
+    data: { userId: parentLea.id, jeton: "ExponentPushToken[telephone-fictif-de-dev]" },
   });
 
   // ── Journal d'accès ──
