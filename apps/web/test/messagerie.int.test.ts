@@ -381,6 +381,7 @@ describe("réglages et réponses rapides", () => {
     expect(r.corps.reglages).toEqual({
       messagerieActivee: false,
       horairesReponse: "Réponse sous 48 h (fictif).",
+      joursAlerteInactivite: 10,
     });
     expect((await appeler(lireReglages, { cookie })).corps.reglages.messagerieActivee).toBe(false);
     expect(

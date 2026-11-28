@@ -715,7 +715,7 @@
       "periode": "Période",
       "semaines": "{{n}} semaines",
       "jusqua": "Du {{debut}} au {{fin}} (chiffres arrêtés à hier).",
-      "lecture": "Ces chiffres décrivent ce qui a été fait à la maison. Leur interprétation revient au {{terme.professionnel}}.",
+      "lecture": "Ces chiffres décrivent ce qui a été fait à la maison, sans interprétation automatique.",
       "taux": "Taux de réalisation",
       "tauxDetail": "{{faites}} exercices faits sur {{prevues}} prévus",
       "tauxAucun": "Rien n'était prévu sur la période.",
@@ -753,7 +753,9 @@
       "alerte": "Aucun exercice fait à la maison depuis {{jours}} jours.",
       "alerteJamais": "Aucun exercice fait à la maison depuis l'envoi du programme, il y a {{jours}} jours.",
       "alerteListe": "Rien à la maison depuis {{jours}} j",
-      "voir": "Voir les progrès"
+      "voir": "Voir les progrès",
+      "barreUn": "Semaine du {{date}} : {{faites}} fait sur {{prevues}} prévus",
+      "barreSansPrevuUn": "Semaine du {{date}} : {{faites}} fait, rien de prévu"
     }
   },
   "mobile": {

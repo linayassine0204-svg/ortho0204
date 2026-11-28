@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { t } from "@app/shared";
+import { PERIODE_PAR_DEFAUT, periodeProgresSchema, t } from "@app/shared";
 import { Bientot } from "@/components/Bientot";
 import { Fiche } from "@/components/fiche/Fiche";
 import { listerCategories } from "@/lib/serveur/categories";
@@ -14,6 +14,8 @@ import { EcranConseils } from "@/components/conseils/EcranConseils";
 import { lireConseilsPatient } from "@/lib/serveur/conseils";
 import { EcranPreparation } from "@/components/preparation/EcranPreparation";
 import { EcranMessages } from "@/components/messagerie/EcranMessages";
+import { EcranProgres } from "@/components/progres/EcranProgres";
+import { lireProgres } from "@/lib/serveur/progres";
 import { ErreurApi } from "@/lib/serveur/erreurs";
 import { lireFil, listerReponsesRapides } from "@/lib/serveur/messagerie";
 import { lirePreparation, listerSeancesPassees } from "@/lib/serveur/seances";
@@ -34,7 +36,10 @@ function estSection(valeur: string): valeur is SectionPatient {
 
 // Sous-partie du dossier. Chaque ouverture est écrite dans le journal d'accès.
 // Une messagerie désactivée donne une page 404 (can() la refuse).
-export default async function SectionPage({ params }: PageProps<"/patients/[id]/[section]">) {
+export default async function SectionPage({
+  params,
+  searchParams,
+}: PageProps<"/patients/[id]/[section]">) {
   const { id, section } = await params;
   if (!estSection(section)) notFound();
 
@@ -100,6 +105,20 @@ export default async function SectionPage({ params }: PageProps<"/patients/[id]/
       <main className="contenu contenu-large">
         <h1>{t("web.conseils.titre")}</h1>
         <EcranConseils initial={conseils} />
+      </main>
+    );
+  }
+
+  if (section === "progres") {
+    const { utilisateur } = await patientDePage(id);
+    const lu = periodeProgresSchema.safeParse((await searchParams).semaines);
+    const semaines = lu.success ? lu.data : PERIODE_PAR_DEFAUT;
+    // lireProgres vérifie les droits et journalise la lecture « progres ».
+    const donnees = await lireProgres(db(), utilisateur, id, semaines);
+    return (
+      <main className="contenu contenu-large">
+        <h1>{t("web.progres.titre")}</h1>
+        <EcranProgres patientId={id} semaines={semaines} donnees={donnees} />
       </main>
     );
   }

@@ -20,11 +20,16 @@ export function ReglagesCabinet({
   initial,
   reponsesInitiales,
 }: {
-  initial: { messagerieActivee: boolean; horairesReponse: string | null };
+  initial: {
+    messagerieActivee: boolean;
+    horairesReponse: string | null;
+    joursAlerteInactivite: number;
+  };
   reponsesInitiales: Reponse[];
 }) {
   const [active, setActive] = useState(initial.messagerieActivee);
   const [horaires, setHoraires] = useState(initial.horairesReponse ?? "");
+  const [joursAlerte, setJoursAlerte] = useState(String(initial.joursAlerteInactivite));
   const [etat, setEtat] = useState<Etat>(null);
   const [reponses, setReponses] = useState(reponsesInitiales);
   const [etatReponses, setEtatReponses] = useState<Etat>(null);
@@ -33,7 +38,11 @@ export function ReglagesCabinet({
     e.preventDefault();
     const r = await envoyerJson<{ reglages: typeof initial }>(
       "/api/cabinet/reglages",
-      { messagerieActivee: active, horairesReponse: horaires },
+      {
+        messagerieActivee: active,
+        horairesReponse: horaires,
+        joursAlerteInactivite: Number(joursAlerte),
+      },
       "PUT",
     );
     setEtat(
@@ -100,6 +109,20 @@ export function ReglagesCabinet({
             onChange={(e) => setHoraires(e.currentTarget.value)}
           />
         </label>
+        <h2>{t(`${R}.alerte`)}</h2>
+        <label className="champ champ-court">
+          <span>{t(`${R}.joursAlerte`)}</span>
+          <input
+            type="number"
+            min={1}
+            max={90}
+            required
+            inputMode="numeric"
+            value={joursAlerte}
+            onChange={(e) => setJoursAlerte(e.currentTarget.value)}
+          />
+        </label>
+        <p className="aide">{t(`${R}.joursAlerteAide`)}</p>
         <button type="submit">{t(`${R}.enregistrer`)}</button>
         {etat && <Message type={etat.type} texte={etat.texte} />}
       </form>

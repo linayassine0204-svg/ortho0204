@@ -161,7 +161,7 @@ describe("réglages", () => {
   it("interrupteur de messagerie et horaires du cabinet", async () => {
     render(
       <ReglagesCabinet
-        initial={{ messagerieActivee: true, horairesReponse: null }}
+        initial={{ messagerieActivee: true, horairesReponse: null, joursAlerteInactivite: 10 }}
         reponsesInitiales={[]}
       />,
     );
@@ -174,7 +174,11 @@ describe("réglages", () => {
       expect(appels[0]).toMatchObject({
         url: "/api/cabinet/reglages",
         methode: "PUT",
-        corps: { messagerieActivee: false, horairesReponse: "Sous 48 h (fictif)." },
+        corps: {
+          messagerieActivee: false,
+          horairesReponse: "Sous 48 h (fictif).",
+          joursAlerteInactivite: 10,
+        },
       }),
     );
   });

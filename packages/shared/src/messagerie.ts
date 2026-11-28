@@ -124,6 +124,8 @@ export const reglagesCabinetSchema = z
       .max(300)
       .transform((v) => (v === "" ? null : v))
       .nullable(),
+    /** Alerte d'inactivité : nombre de jours sans exercice fait à la maison (1 à 90). */
+    joursAlerteInactivite: z.number().int().min(1).max(90),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0);

@@ -5,6 +5,7 @@ import { dateFr, libelleAge } from "@/lib/format";
 import { listerCategories } from "@/lib/serveur/categories";
 import { db } from "@/lib/serveur/db";
 import { ageEnAnnees, listerPatientsVisibles } from "@/lib/serveur/patients";
+import { alertesInactivite } from "@/lib/serveur/progres";
 import { orthoConnecte } from "@/lib/serveur/session-page";
 
 // Liste des patients du cabinet, avec recherche (prénom, nom) et filtre par pathologie.
@@ -23,6 +24,12 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
     listerCategories(db()),
   ]);
   const filtreActif = Boolean(recherche.q || recherche.pathologie);
+  // Alertes d'inactivité (patients visibles seulement : droits déjà vérifiés ci-dessus).
+  const alertes = await alertesInactivite(
+    db(),
+    utilisateur.cabinetId,
+    patients.map((p) => p.id),
+  );
 
   return (
     <Coquille>
@@ -78,6 +85,12 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                       {libelleAge(ageEnAnnees(new Date(p.dateNaissance)))} ·{" "}
                       {dateFr(p.dateNaissance)}
                     </span>
+                    {alertes.get(p.id)?.alerte && (
+                      <span className="badge-alerte">
+                        <span aria-hidden="true">⚠ </span>
+                        {t("web.progres.alerteListe", { jours: alertes.get(p.id)?.jours ?? 0 })}
+                      </span>
+                    )}
                     {p.pathologies && p.pathologies.length > 0 && (
                       <span className="etiquettes">
                         {p.pathologies.map((c) => (

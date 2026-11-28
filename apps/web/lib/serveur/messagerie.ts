@@ -243,7 +243,7 @@ export async function lireReglages(prisma: PrismaClient, acteur: Acteur) {
   autoriserCabinet(acteur, "lire");
   return prisma.cabinet.findUniqueOrThrow({
     where: { id: acteur.cabinetId },
-    select: { messagerieActivee: true, horairesReponse: true },
+    select: { messagerieActivee: true, horairesReponse: true, joursAlerteInactivite: true },
   });
 }
 
@@ -251,8 +251,12 @@ export async function modifierReglages(prisma: PrismaClient, acteur: Acteur, d: 
   autoriserCabinet(acteur, "modifier");
   return prisma.cabinet.update({
     where: { id: acteur.cabinetId },
-    data: { messagerieActivee: d.messagerieActivee, horairesReponse: d.horairesReponse },
-    select: { messagerieActivee: true, horairesReponse: true },
+    data: {
+      messagerieActivee: d.messagerieActivee,
+      horairesReponse: d.horairesReponse,
+      joursAlerteInactivite: d.joursAlerteInactivite,
+    },
+    select: { messagerieActivee: true, horairesReponse: true, joursAlerteInactivite: true },
   });
 }
 

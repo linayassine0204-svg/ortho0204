@@ -1815,3 +1815,212 @@ legend {
   margin-top: 0;
   cursor: pointer;
 }
+
+/* ─── Progrès et alertes d'inactivité ──────────────────────────────────── */
+
+.bandeau-alerte {
+  margin: 1rem 2rem 0;
+  padding: 0.6rem 0.9rem;
+  background: #fdf3e1;
+  border: 1px solid var(--ambre);
+  border-left-width: 5px;
+  border-radius: 0.4rem;
+  color: #5c3b00;
+  font-weight: 600;
+}
+
+.badge-alerte {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 1rem;
+  background: #fdf3e1;
+  border: 1px solid var(--ambre);
+  color: #5c3b00;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.progres {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 56rem;
+}
+
+.progres h2 {
+  margin-top: 0;
+}
+
+.choix-periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.onglet-periode {
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--vert);
+  border-radius: 2rem;
+  color: var(--vert-fonce);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.onglet-periode.actif {
+  background: var(--vert);
+  color: #fff;
+}
+
+.chiffres-cles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.chiffre-cle {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+}
+
+.chiffre-cle p {
+  margin: 0;
+}
+
+.chiffre-libelle {
+  font-weight: 600;
+  color: var(--texte-discret);
+}
+
+.chiffre-valeur {
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--marine);
+}
+
+.graphique-semaines {
+  margin: 0;
+}
+
+.svg-semaines {
+  width: 100%;
+  height: auto;
+  max-height: 20rem;
+}
+
+.svg-semaines .grille,
+.svg-evolution .grille {
+  stroke: #e3e8e6;
+  stroke-width: 1;
+}
+
+.svg-semaines .axe {
+  stroke: var(--texte-discret);
+  stroke-width: 1;
+}
+
+.svg-semaines .axe-texte {
+  font-size: 12px;
+  fill: var(--texte-discret);
+}
+
+.svg-semaines .axe-note {
+  font-weight: 700;
+  fill: #5c3b00;
+}
+
+.svg-semaines .cible {
+  fill: transparent;
+}
+
+.svg-semaines .semaine:hover .cible,
+.svg-semaines .semaine:focus .cible {
+  fill: rgba(27, 42, 65, 0.06);
+}
+
+.svg-semaines .semaine:focus {
+  outline: none;
+}
+
+.svg-semaines .semaine:focus .cible {
+  stroke: var(--marine);
+  stroke-width: 2;
+}
+
+.svg-semaines .trait-prevu {
+  stroke: var(--marine);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.95rem;
+  color: var(--texte-discret);
+  margin-top: 0.4rem;
+}
+
+.pastille {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  vertical-align: -0.1rem;
+}
+
+.pastille-faits {
+  background: var(--vert);
+}
+
+.pastille-creuse {
+  background: repeating-linear-gradient(45deg, var(--ambre) 0 4px, #f3d9a6 4px 6px);
+}
+
+.pastille-prevu {
+  height: 2px;
+  width: 1.1rem;
+  background: var(--marine);
+  vertical-align: 0.25rem;
+}
+
+.tableau-detail {
+  margin-top: 0.75rem;
+}
+
+.tableau-progres {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.tableau-progres th,
+.tableau-progres td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.ligne-creuse th {
+  color: #5c3b00;
+}
+
+.svg-evolution .ligne-evolution {
+  fill: none;
+  stroke: var(--vert);
+  stroke-width: 2;
+}
+
+.svg-evolution .point-evolution {
+  fill: var(--vert);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.svg-semaines .axe-en-cours {
+  font-style: italic;
+}
