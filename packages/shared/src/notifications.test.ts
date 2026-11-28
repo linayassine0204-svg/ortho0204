@@ -38,7 +38,7 @@ const INTERDITS = [
 
 const tousLesTextes = () => [
   ...TYPES_PUSH.flatMap((type) => Object.values(textePush(type))),
-  ...TYPES_EMAIL.flatMap((type) => Object.values(texteEmail(type, "https://exemple.test/lien"))),
+  ...TYPES_EMAIL.flatMap((type) => Object.values(texteEmail(type, "https://site.test/lien"))),
 ];
 
 describe("textes neutres", () => {
@@ -79,9 +79,9 @@ describe("textes neutres", () => {
       corps: "Vous avez un nouveau message.",
     });
     expect(textePush("RAPPEL").corps).toBe("C'est l'heure des exercices.");
-    const e = texteEmail("INVITATION", "https://exemple.test/invitation#jeton");
+    const e = texteEmail("INVITATION", "https://site.test/invitation#jeton");
     expect(e.sujet).toBe("Votre invitation");
-    expect(e.texte).toContain("https://exemple.test/invitation#jeton");
+    expect(e.texte).toContain("https://site.test/invitation#jeton");
     // Même texte quel que soit le lien : rien d'autre ne varie.
     expect(texteEmail("CONSEIL", "A").texte.replace("A", "B")).toBe(
       texteEmail("CONSEIL", "B").texte,
