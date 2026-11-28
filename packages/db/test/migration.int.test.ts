@@ -6,6 +6,7 @@ const prisma = clientDeTest();
 afterAll(() => prisma.$disconnect());
 
 const TABLES_ATTENDUES = [
+  "appareil_push",
   "bilan",
   "cabinet",
   "categorie",
@@ -17,6 +18,7 @@ const TABLES_ATTENDUES = [
   "element_seance",
   "enregistrement",
   "envoi_conseil",
+  "envoi_notification",
   "exercice",
   "favori",
   "fil_messages",
@@ -29,6 +31,7 @@ const TABLES_ATTENDUES = [
   "patient_pathologie",
   "piece_jointe",
   "plan_conseil",
+  "preferences_notification",
   "programme",
   "realisation",
   "reglage_patient",

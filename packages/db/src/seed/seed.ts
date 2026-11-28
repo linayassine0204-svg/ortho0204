@@ -626,6 +626,22 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
     ].map((r, i) => ({ ...r, cabinetId: cabinet.id, ordre: i + 1 })),
   });
 
+  // ── Préférences de notification ──
+  // Parent de Léa : rappel d'exercices en semaine à 18 h. Les autres : réglages par défaut.
+  await prisma.preferencesNotification.create({
+    data: {
+      userId: parentLea.id,
+      rappelJours: [
+        JourSemaine.LUNDI,
+        JourSemaine.MARDI,
+        JourSemaine.MERCREDI,
+        JourSemaine.JEUDI,
+        JourSemaine.VENDREDI,
+      ],
+      rappelHeure: "18:00",
+    },
+  });
+
   // ── Journal d'accès ──
   await prisma.journalAcces.createMany({
     data: [lea, tom, adulte].map((p, i) => ({

@@ -96,6 +96,27 @@ enum RaisonProposition {
   NOUVEAU
 }
 
+enum CanalNotification {
+  PUSH
+  EMAIL
+}
+
+enum TypeNotification {
+  RAPPEL
+  CONSEIL
+  MESSAGE
+  INVITATION
+  ALERTE_INACTIVITE
+}
+
+enum StatutNotification {
+  EN_ATTENTE
+  ENVOYE
+  /// Plus à envoyer au moment de l'envoi (préférence coupée, messagerie désactivée…).
+  IGNORE
+  ECHEC
+}
+
 enum ActionAcces {
   LECTURE
   MODIFICATION
@@ -136,26 +157,29 @@ model User {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  cabinet           Cabinet            @relation(fields: [cabinetId], references: [id], onDelete: Restrict)
+  cabinet           Cabinet                  @relation(fields: [cabinetId], references: [id], onDelete: Restrict)
   /// Pour un PATIENT_ADULT : son propre dossier patient.
-  dossierPatient    Patient?           @relation("CompteDuPatient")
+  dossierPatient    Patient?                 @relation("CompteDuPatient")
   enfants           LienTuteur[]
   consentements     Consentement[]
   programmesCrees   Programme[]
   realisations      Realisation[]
   conseilsEnvoyes   EnvoiConseil[]
-  conseilsLus       EnvoiConseil[]     @relation("ConseilsLus")
+  conseilsLus       EnvoiConseil[]           @relation("ConseilsLus")
   plansConseil      PlanConseil[]
   seances           Seance[]
   bilans            Bilan[]
-  bilansPartages    Bilan[]            @relation("BilansPartages")
+  bilansPartages    Bilan[]                  @relation("BilansPartages")
   messages          Message[]
   sessions          Session[]
-  invitationsCreees Invitation[]       @relation("InvitationsCreees")
+  invitationsCreees Invitation[]             @relation("InvitationsCreees")
   documents         Document[]
-  exercicesCrees    Exercice[]         @relation("ExercicesCrees")
+  exercicesCrees    Exercice[]               @relation("ExercicesCrees")
   favoris           Favori[]
-  versionsEnvoyees  VersionProgramme[] @relation("VersionsEnvoyees")
+  versionsEnvoyees  VersionProgramme[]       @relation("VersionsEnvoyees")
+  preferences       PreferencesNotification?
+  appareils         AppareilPush[]
+  notifications     EnvoiNotification[]
 
   @@index([cabinetId, role])
   @@map("utilisateur")
@@ -781,6 +805,66 @@ model ReponseRapide {
 
   @@index([cabinetId, ordre])
   @@map("reponse_rapide")
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+
+/// Préférences de notification d'un compte. Sans ligne : valeurs par défaut (aucun rappel
+/// tant que la famille n'a pas choisi de jour et d'heure).
+model PreferencesNotification {
+  userId            String        @id
+  /// Coupe TOUT (push et e-mails, sauf l'invitation qui crée le compte).
+  toutCouper        Boolean       @default(false)
+  /// Rappel d'exercices : jours et heure (HH:MM, heure de Paris).
+  rappelJours       JourSemaine[]
+  rappelHeure       String?
+  pushConseils      Boolean       @default(true)
+  pushMessages      Boolean       @default(true)
+  /// E-mails (nouveau conseil, rappel ; alerte d'inactivité pour l'orthophoniste).
+  emails            Boolean       @default(true)
+  /// Orthophoniste : alerte quand un patient ne fait plus rien.
+  alertesInactivite Boolean       @default(true)
+  updatedAt         DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("preferences_notification")
+}
+
+/// Téléphone qui reçoit les notifications push (jeton Expo).
+model AppareilPush {
+  id        String   @id @default(cuid())
+  userId    String
+  jeton     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("appareil_push")
+}
+
+/// File des envois (push, e-mail). AUCUN contenu : le texte, neutre, est choisi d'après le
+/// type au moment de l'envoi. `cle` empêche d'envoyer deux fois la même chose.
+model EnvoiNotification {
+  id         String             @id @default(cuid())
+  userId     String
+  /// Patient concerné, pour revérifier les droits au moment de l'envoi (jamais transmis).
+  patientId  String?
+  canal      CanalNotification
+  type       TypeNotification
+  cle        String             @unique
+  statut     StatutNotification @default(EN_ATTENTE)
+  tentatives Int                @default(0)
+  creeLe     DateTime           @default(now())
+  envoyeLe   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([statut, creeLe])
+  @@index([userId])
+  @@map("envoi_notification")
 }
 
 // ─── Traçabilité ─────────────────────────────────────────────────────────────
