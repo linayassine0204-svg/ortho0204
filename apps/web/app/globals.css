@@ -2024,3 +2024,51 @@ legend {
 .svg-semaines .axe-en-cours {
   font-style: italic;
 }
+
+/* ─── Notifications ────────────────────────────────────────────────────── */
+
+.preferences-notifications {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 44rem;
+}
+
+.groupe-preferences {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.groupe-preferences:disabled {
+  opacity: 0.55;
+}
+
+.reglages-personnels {
+  margin-top: 1.5rem;
+}
+
+.boite-locale {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.boite-locale p {
+  margin: 0 0 0.3rem;
+}
+
+.boite-titre {
+  font-weight: 700;
+}
+
+.boite-texte {
+  white-space: pre-wrap;
+  font-family: inherit;
+  margin: 0;
+}

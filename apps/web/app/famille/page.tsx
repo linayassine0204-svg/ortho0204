@@ -1,6 +1,8 @@
 import { jourFr, t } from "@app/shared";
 import { DemandeConsentement, RetirerConsentement } from "@/components/famille/Consentement";
+import { FormulairePreferences } from "@/components/notifications/FormulairePreferences";
 import { listerBilansPartages } from "@/lib/serveur/bilans";
+import { lirePreferences } from "@/lib/serveur/notifications/preferences";
 import { db } from "@/lib/serveur/db";
 import { listerPatientsVisibles } from "@/lib/serveur/patients";
 import { familleConnectee } from "@/lib/serveur/session-page";
@@ -27,6 +29,12 @@ export default async function FamillePage() {
         <DemandeConsentement key={p.id} patientId={p.id} prenom={p.prenom} />
       ))}
       {patients.length === 0 && <p>{t("web.famille.aucun")}</p>}
+      {suivis.length > 0 && (
+        <FormulairePreferences
+          initial={await lirePreferences(db(), utilisateur.id)}
+          variante="famille"
+        />
+      )}
       {suivis.length > 0 && (
         <ul className="liste">
           {suivis.map((p) => (

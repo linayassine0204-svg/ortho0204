@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- bilan de la tâche planifiée : seulement des nombres, jamais de contenu */
 // Tâche planifiée des notifications : rappels, nouveaux conseils, nouveaux messages,
 // alertes d'inactivité.
 //   pnpm notifications          → une passe (à lancer chaque minute par l'hébergeur : cron)
