@@ -42,12 +42,12 @@ erDiagram
 
 ### Cabinet et comptes
 
-| Table                    | Ce qu'elle contient                                                                                                                                                                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Cabinet**              | Le cabinet (nom) et le grand interrupteur « messagerie activée oui/non », et les horaires de réponse affichés aux familles.                                                         |
-| **User** (`utilisateur`) | Un compte : e-mail, mot de passe **haché** (jamais en clair), rôle (`ORTHO`, `PARENT` ou `PATIENT_ADULT`), cabinet.                                                                 |
-| **LienTuteur**           | « Ce parent est responsable de cet enfant ». Un enfant peut avoir plusieurs parents, un parent plusieurs enfants. C'est ce lien qui décidera de ce qu'un parent a le droit de voir. |
-| **Consentement**         | Qui a accepté quoi (conditions, données de santé, messagerie, audio), avec quelle version du texte, quand, et s'il l'a retiré (avec la date du retrait).                            |
+| Table                    | Ce qu'elle contient                                                                                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cabinet**              | Le cabinet (nom) et le grand interrupteur « messagerie activée oui/non », les horaires de réponse affichés aux familles et le nombre de jours de l'alerte d'inactivité (10 par défaut). |
+| **User** (`utilisateur`) | Un compte : e-mail, mot de passe **haché** (jamais en clair), rôle (`ORTHO`, `PARENT` ou `PATIENT_ADULT`), cabinet.                                                                     |
+| **LienTuteur**           | « Ce parent est responsable de cet enfant ». Un enfant peut avoir plusieurs parents, un parent plusieurs enfants. C'est ce lien qui décidera de ce qu'un parent a le droit de voir.     |
+| **Consentement**         | Qui a accepté quoi (conditions, données de santé, messagerie, audio), avec quelle version du texte, quand, et s'il l'a retiré (avec la date du retrait).                                |
 
 ### Connexion (voir [AUTHENTIFICATION.md](./AUTHENTIFICATION.md))
 
