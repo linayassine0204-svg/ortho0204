@@ -76,8 +76,8 @@ describe("can() — parent", () => {
     expect(can(parent, "lire", { ...enfant, cabinetId: "cab-b" })).toBe(false);
   });
 
-  it("voit programme, conseils, messagerie et suivi, mais pas fiche, préparation ni bilans", () => {
-    for (const s of ["programme", "conseils", "messagerie", "suivi"] as const) {
+  it("voit programme, conseils, messagerie et progrès, mais pas fiche, préparation ni bilans", () => {
+    for (const s of ["programme", "conseils", "messagerie", "progres"] as const) {
       expect(can(parent, "lire", section(enfant, s))).toBe(true);
     }
     for (const s of ["fiche", "preparation", "bilans"] as const) {
@@ -128,7 +128,7 @@ describe("can() — patient adulte", () => {
   it("voit programme et messagerie seulement", () => {
     expect(can(adulte, "lire", section(dossierAdulte, "programme"))).toBe(true);
     expect(can(adulte, "lire", section(dossierAdulte, "messagerie"))).toBe(true);
-    for (const s of ["fiche", "preparation", "bilans", "conseils", "suivi"] as const) {
+    for (const s of ["fiche", "preparation", "bilans", "conseils", "progres"] as const) {
       expect(can(adulte, "lire", section(dossierAdulte, s))).toBe(false);
     }
     expect(can(adulte, "lire", section(dossierAdulte, "documentsPartages"))).toBe(true);
@@ -144,7 +144,7 @@ describe("can() — consentement de la famille", () => {
 
   it("sans consentement, le parent ne reçoit AUCUNE donnée de son enfant", () => {
     expect(can(parent, "lire", sansConsentement)).toBe(false);
-    for (const s of ["programme", "conseils", "messagerie", "suivi"] as const) {
+    for (const s of ["programme", "conseils", "messagerie", "progres"] as const) {
       expect(can(parent, "lire", section(sansConsentement, s))).toBe(false);
     }
   });
@@ -196,7 +196,7 @@ describe("can() — faire un exercice du programme (réalisation)", () => {
   it("ÉCHEC : sans consentement, hors du programme, ou pour l'orthophoniste", () => {
     expect(can(parent, "realiser", programme({ ...enfant, consentementIds: [] }))).toBe(false);
     expect(can(parent, "realiser", enfant)).toBe(false);
-    expect(can(parent, "realiser", section(enfant, "suivi"))).toBe(false);
+    expect(can(parent, "realiser", section(enfant, "progres"))).toBe(false);
     expect(can(ortho, "realiser", programme(enfant))).toBe(false);
   });
 });

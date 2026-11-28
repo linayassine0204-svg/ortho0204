@@ -41,7 +41,7 @@ export const SECTIONS_PATIENT = [
   "programme",
   "conseils",
   "messagerie",
-  "suivi",
+  "progres",
 ] as const;
 export type SectionPatient = (typeof SECTIONS_PATIENT)[number];
 
@@ -55,7 +55,7 @@ export type SectionRessource = SectionPatient | PartieFamille;
 
 /** Sections visibles dans l'application mobile, selon le rôle. */
 const SECTIONS_FAMILLE: Record<"PARENT" | "PATIENT_ADULT", readonly SectionRessource[]> = {
-  PARENT: ["programme", "conseils", "messagerie", "suivi", "documentsPartages"],
+  PARENT: ["programme", "conseils", "messagerie", "progres", "documentsPartages"],
   PATIENT_ADULT: ["programme", "messagerie", "documentsPartages"],
 };
 

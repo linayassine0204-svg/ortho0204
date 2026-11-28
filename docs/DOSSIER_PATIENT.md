@@ -15,9 +15,9 @@
 | Programme   | `/programme`   | fait (voir PROGRAMME.md)                                              |
 | Conseils    | `/conseils`    | fait (voir CONSEILS.md)                                               |
 | Messages    | `/messagerie`  | fait (voir MESSAGERIE.md), **masqué si la messagerie est désactivée** |
-| Progrès     | `/suivi`       | bientôt disponible                                                    |
+| Progrès     | `/progres`     | fait (voir PROGRES.md) ; l'ancienne adresse `/suivi` y renvoie        |
 
-Les adresses suivent les noms de CLAUDE.md (Messagerie, Suivi) ; les libellés viennent de `fr.json`.
+Les adresses suivent les noms de CLAUDE.md (Messagerie) ; « Suivi » est devenu « Progrès » (`/progres`, tâche 12). Les libellés viennent de `fr.json`.
 
 **Chaque ouverture d'une sous-partie écrit une ligne dans le journal d'accès** (section consultée).
 

@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@app/shared", "@app/db"],
   // Pas de télémétrie, pas d'en-tête révélant la technologie.
   poweredByHeader: false,
+  // « Suivi » est devenu « Progrès » (tâche 12) : les anciens liens restent valables.
+  async redirects() {
+    return [
+      { source: "/patients/:id/suivi", destination: "/patients/:id/progres", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
