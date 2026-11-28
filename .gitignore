@@ -27,3 +27,6 @@ apps/web/blob-report/
 
 # Fichiers déposés en développement (documents fictifs)
 .stockage-local/
+
+# E-mails et notifications capturés en développement (rien ne part vraiment)
+.boite-locale/

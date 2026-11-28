@@ -22,7 +22,9 @@
     "db:generate": "pnpm --filter @app/db generate",
     "db:migrate": "pnpm --filter @app/db migrate",
     "db:seed": "pnpm --filter @app/db seed",
-    "db:reset": "pnpm --filter @app/db exec prisma migrate reset --force"
+    "db:reset": "pnpm --filter @app/db exec prisma migrate reset --force",
+    "notifications": "pnpm --filter @app/web notifications",
+    "notifications:boucle": "pnpm --filter @app/web notifications --boucle"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

@@ -1,18 +1,16 @@
-// Envoi des e-mails (invitations). Aucun prestataire n'est branché en version 1 :
-// le futur prestataire devra être hébergé en France et ne recevoir que l'adresse
-// et le lien (jamais le prénom du patient ni une donnée de santé).
+import { texteEmail } from "@app/shared";
+import { canaux } from "./notifications/canaux";
 
-export interface Expediteur {
+// E-mails envoyés tout de suite (invitation). Texte neutre : seulement un lien, jamais le
+// prénom du patient ni une donnée de santé. En développement, capturé dans la boîte locale.
+
+export interface ExpediteurInvitation {
   envoyerInvitation(destinataire: string, lien: string): Promise<{ envoye: boolean }>;
 }
 
-/** Expéditeur inactif : n'envoie rien et n'écrit rien dans les journaux. */
-export const expediteurInactif: Expediteur = {
-  async envoyerInvitation() {
-    return { envoye: false };
-  },
-};
-
-export function expediteur(): Expediteur {
-  return expediteurInactif;
+export function expediteur(): ExpediteurInvitation {
+  return {
+    envoyerInvitation: (destinataire, lien) =>
+      canaux().email.envoyer(destinataire, texteEmail("INVITATION", lien)),
+  };
 }

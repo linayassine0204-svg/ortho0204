@@ -66,7 +66,8 @@ describe("parcours complet", () => {
     const emailParent = emailFictif("parcours.parent");
     const { lien, emailEnvoye } = await creerLien(cookie, enfant.id, emailParent);
     expect(lien).toMatch(/^http:\/\/localhost:3000\/invitation#[\w-]{43}$/);
-    expect(emailEnvoye).toBe(false);
+    // En développement et en test, l'e-mail est capturé dans la boîte locale (rien ne part).
+    expect(emailEnvoye).toBe(true);
     // Le jeton n'est stocké que sous forme d'empreinte.
     const stockee = await db().invitation.findFirstOrThrow({ where: { patientId: enfant.id } });
     expect(stockee.jetonHash).toBe(empreinteJeton(jetonDuLien(lien)));

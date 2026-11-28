@@ -14,3 +14,5 @@ process.env.AUTH_SECRET = "secret-de-test-fictif-au-moins-32-caracteres";
 process.env.APP_URL = "http://localhost:3000";
 // Documents déposés pendant les tests : dossier temporaire, jamais dans le dépôt.
 process.env.STOCKAGE_DOSSIER = join(tmpdir(), "ortho-stockage-test");
+// E-mails et notifications capturés pendant les tests : dossier temporaire.
+process.env.BOITE_LOCALE_DOSSIER = join(tmpdir(), "ortho-boite-locale-test");
