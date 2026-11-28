@@ -10,6 +10,8 @@ import { CATEGORIES, CONSEILS_MODELES, EXERCICES, type SlugCategorie } from "./b
 
 export const DOMAINE_FICTIF = "exemple.test";
 export const SEMAINES_DE_REALISATIONS = 6;
+/** Tom ne fait plus rien à la maison depuis ce nombre de jours (alerte d'inactivité). */
+export const JOURS_SANS_EXERCICE_TOM = 11;
 
 export interface SeedOptions {
   /** Date de référence (« aujourd'hui »). Fixée dans les tests pour des résultats stables. */
@@ -337,8 +339,9 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
   // ── Réalisations sur 6 semaines ──
   const ressentis = [Ressenti.FACILE, Ressenti.MOYEN, Ressenti.DIFFICILE];
   const programmes = [
-    { elements: programmeLea.elements, saisiePar: parentLea.id },
-    { elements: programmeTom.elements, saisiePar: mereTom.id },
+    { elements: programmeLea.elements, saisiePar: parentLea.id, arretAvant: 0 },
+    // Tom : plus rien depuis 11 jours (l'alerte « plus d'exercice depuis 10 jours » s'affiche).
+    { elements: programmeTom.elements, saisiePar: mereTom.id, arretAvant: JOURS_SANS_EXERCICE_TOM },
   ];
   const realisations: {
     elementProgrammeId: string;
@@ -353,7 +356,8 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
   for (let j = SEMAINES_DE_REALISATIONS * 7; j >= 1; j--) {
     const jour = moinsJours(aujourdhui, j);
     const jourSemaine = JOURS_PAR_INDEX[jour.getUTCDay()];
-    for (const { elements, saisiePar } of programmes) {
+    for (const { elements, saisiePar, arretAvant } of programmes) {
+      if (j < arretAvant) continue;
       for (const element of elements) {
         if (!jourSemaine || !element.jours.includes(jourSemaine)) continue;
         // Progression : un peu plus réussi au fil des semaines.

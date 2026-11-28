@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { verifyPassword } from "../src/password.ts";
-import { DOMAINE_FICTIF, SEMAINES_DE_REALISATIONS, seed } from "../src/seed/seed.ts";
+import {
+  DOMAINE_FICTIF,
+  JOURS_SANS_EXERCICE_TOM,
+  SEMAINES_DE_REALISATIONS,
+  seed,
+} from "../src/seed/seed.ts";
 import { AUJOURDHUI_TEST, MOT_DE_PASSE_TEST, age, clientDeTest } from "./client.ts";
 
 const prisma = clientDeTest();
@@ -227,5 +232,24 @@ describe("seed : données fictives", () => {
       include: { messages: true },
     });
     expect(fil.messages.length).toBeGreaterThan(0);
+  });
+
+  it("Tom ne fait plus rien depuis 11 jours ; Léa a fait des exercices hier", async () => {
+    const derniere = (patientId: string) =>
+      prisma.realisation.findFirstOrThrow({
+        where: { element: { programme: { patientId } } },
+        orderBy: { date: "desc" },
+      });
+    const tom = await derniere(ids.patients.tom);
+    expect(AUJOURDHUI_TEST.getTime() - tom.date.getTime()).toBeGreaterThan(
+      (JOURS_SANS_EXERCICE_TOM - 1) * JOUR_MS,
+    );
+    const lea = await derniere(ids.patients.lea);
+    expect(AUJOURDHUI_TEST.getTime() - lea.date.getTime()).toBeLessThan(3 * JOUR_MS);
+  });
+
+  it("alerte d'inactivité du cabinet : 10 jours par défaut", async () => {
+    const cabinet = await prisma.cabinet.findUniqueOrThrow({ where: { id: ids.cabinetId } });
+    expect(cabinet.joursAlerteInactivite).toBe(10);
   });
 });

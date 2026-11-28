@@ -105,14 +105,16 @@ enum ActionAcces {
 // ─── Cabinet et comptes ──────────────────────────────────────────────────────
 
 model Cabinet {
-  id                String   @id @default(cuid())
-  nom               String
+  id                    String   @id @default(cuid())
+  nom                   String
   /// Messagerie activée pour tout le cabinet (exception possible par patient : ReglagePatient).
-  messagerieActivee Boolean  @default(false)
+  messagerieActivee     Boolean  @default(false)
   /// Message affiché aux familles dans la messagerie (ex. « Je réponds sous 48 h »).
-  horairesReponse   String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  horairesReponse       String?
+  /// Alerte « plus d'exercice à la maison depuis N jours » (réglée par le cabinet).
+  joursAlerteInactivite Int      @default(10)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   utilisateurs    User[]
   patients        Patient[]
