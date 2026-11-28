@@ -77,8 +77,7 @@ langage oral 2–4 ans et 12–18 ans ne sont pas proposés.
 
 ## Reste à faire (hors tâche 8)
 
-- Notification sur le téléphone à l'arrivée d'un conseil (avec l'envoi des notifications).
-- Envois hebdomadaires créés par une tâche planifiée chez l'hébergeur HDS (même fonction
-  `creerEnvoisDus`) si l'on veut qu'ils existent même sans ouverture de l'écran.
+- ~~Notification à l'arrivée d'un conseil~~ et ~~envois hebdomadaires créés par une tâche
+  planifiée~~ : faits (tâche 13, voir NOTIFICATIONS.md).
 - Copie hors ligne des conseils sur le téléphone (aujourd'hui : message « pas de connexion »).
 - Création de modèles propres au cabinet depuis le logiciel (la base le permet déjà).

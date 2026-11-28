@@ -2,8 +2,7 @@
 
 Optionnelle : chaque cabinet l'active ou non, avec une exception possible patient par patient.
 Aucun service de messagerie externe (ni WhatsApp, ni SMS…) : messages et pièces jointes ne vont qu'à
-notre serveur. Aucune notification ni aucun e-mail ne contient le contenu d'un message (il n'y a
-d'ailleurs pas encore de notification).
+notre serveur. Aucune notification ni aucun e-mail ne contient le contenu d'un message (voir NOTIFICATIONS.md).
 
 ## Réglages
 
@@ -61,7 +60,7 @@ d'ailleurs pas encore de notification).
 
 ## Reste à faire (hors tâche 11)
 
-- Notification sur le téléphone à l'arrivée d'un message (sans son contenu).
+- ~~Notification sur le téléphone à l'arrivée d'un message~~ : faite (tâche 13, texte neutre).
 - Messagerie dans l'espace famille du web (aujourd'hui : application mobile).
 - Arrivée des nouveaux messages sans « Actualiser » (aujourd'hui : bouton, ou tirer vers le bas
   sur le mobile).
