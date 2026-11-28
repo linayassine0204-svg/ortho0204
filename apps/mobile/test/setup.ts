@@ -30,6 +30,15 @@ vi.mock("expo-audio", () => ({
   }),
 }));
 vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: vi.fn() }));
+vi.mock("expo-notifications", () => ({
+  setNotificationHandler: vi.fn(),
+  setNotificationChannelAsync: vi.fn(),
+  getPermissionsAsync: vi.fn(async () => ({ status: "undetermined" })),
+  requestPermissionsAsync: vi.fn(async () => ({ status: "denied" })),
+  getExpoPushTokenAsync: vi.fn(),
+  AndroidImportance: { DEFAULT: 3 },
+}));
+vi.mock("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
 vi.mock("expo-file-system", () => ({}));
 vi.mock("react-native-safe-area-context", async () => {
   const { View } = await import("react-native");

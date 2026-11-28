@@ -9,6 +9,11 @@ import { creerCacheChiffre, type Cache } from "./donnees/cache";
 import { coffreTelephone } from "./donnees/coffre";
 import type { PhotoLocale } from "./donnees/messages";
 import { creerServiceRealisations, type ServiceRealisations } from "./donnees/realisations";
+import { creerServiceNotifications, type ServiceNotifications } from "./donnees/notifications";
+import {
+  configurerAffichageNotifications,
+  demanderJetonTelephone,
+} from "./notifications/telephone";
 import { choisirPhoto } from "./photos";
 
 export interface Dependances {
@@ -23,12 +28,15 @@ export interface Dependances {
   effacerVoix: () => Promise<void>;
   /** Choix d'une photo dans la galerie (pièce jointe d'un message). */
   choisirPhoto: () => Promise<PhotoLocale | null>;
+  /** Préférences de notification et inscription de ce téléphone. */
+  notifications: ServiceNotifications;
   /** Appelle `rappel` quand le réseau revient. Renvoie de quoi se désabonner. */
   surRetourReseau: (rappel: () => void) => () => void;
 }
 
 /** Dépendances réelles de l'application (les tests passent les leurs). */
 export function dependancesTelephone(): Dependances {
+  configurerAffichageNotifications();
   const client = creerClientApi({ baseUrl: API_URL, coffre: coffreTelephone });
   const cache = creerCacheChiffre({
     coffre: coffreTelephone,
@@ -49,6 +57,11 @@ export function dependancesTelephone(): Dependances {
     supprimerVoix: supprimerFichierVoix,
     effacerVoix: supprimerToutesLesVoix,
     choisirPhoto,
+    notifications: creerServiceNotifications({
+      client,
+      coffre: coffreTelephone,
+      demanderJeton: demanderJetonTelephone,
+    }),
     surRetourReseau: (rappel) => {
       let connecte: boolean | null = null;
       return NetInfo.addEventListener((etat) => {

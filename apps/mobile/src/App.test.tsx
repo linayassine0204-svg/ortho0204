@@ -7,6 +7,7 @@ import { creerCacheChiffre, stockageMemoire } from "./donnees/cache";
 import { coffreMemoire } from "./donnees/coffre";
 import { creerServiceRealisations } from "./donnees/realisations";
 import type { Dependances } from "./dependances";
+import { creerServiceNotifications } from "./donnees/notifications";
 
 /** Un « téléphone » : coffre-fort et stockage qui survivent au redémarrage de l'appli. */
 function telephone() {
@@ -41,6 +42,11 @@ function telephone() {
       supprimerVoix,
       effacerVoix: async () => undefined,
       choisirPhoto: async () => null,
+      notifications: creerServiceNotifications({
+        client,
+        coffre,
+        demanderJeton: async () => ({ etat: "indisponible" }),
+      }),
       surRetourReseau: (rappel) => {
         reseau.revenu = rappel;
         return () => undefined;

@@ -45,9 +45,10 @@ export interface ClientApi {
   accepterInvitation(donnees: AcceptationInvitation): Promise<{ role: string }>;
   get<T>(chemin: string): Promise<T>;
   post<T>(chemin: string, corps?: unknown): Promise<T>;
+  put<T>(chemin: string, corps: unknown): Promise<T>;
   /** Envoi d'un fichier (multipart). Délai plus long que les autres requêtes. */
   postFormulaire<T>(chemin: string, formulaire: FormData): Promise<T>;
-  delete(chemin: string): Promise<void>;
+  delete(chemin: string, corps?: unknown): Promise<void>;
   /**
    * Adresse et en-tête d'autorisation d'un fichier protégé (photo, message vocal), pour
    * l'afficher ou l'écouter directement depuis notre serveur.
@@ -194,9 +195,14 @@ export function creerClientApi(dependances: {
 
     get: (chemin) => protege(chemin),
     post: (chemin, corps) => protege(chemin, json(corps)),
+    put: (chemin, corps) => protege(chemin, { ...json(corps), method: "PUT" }),
     postFormulaire: (chemin, formulaire) =>
       protege(chemin, { method: "POST", body: formulaire }, DELAI_MAX_FICHIER_MS),
-    delete: (chemin) => protege(chemin, { method: "DELETE" }),
+    delete: (chemin, corps) =>
+      protege(
+        chemin,
+        corps === undefined ? { method: "DELETE" } : { ...json(corps), method: "DELETE" },
+      ),
 
     async sourceProtegee(chemin) {
       const jetons = await jetonValide();

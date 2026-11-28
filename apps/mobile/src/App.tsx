@@ -42,6 +42,8 @@ export default function App({ dependances }: { dependances?: Dependances }) {
     async (message?: string) => {
       // Dernière tentative d'envoi des réalisations en attente avant de tout effacer.
       await realisations.synchroniser().catch(() => undefined);
+      // Ce téléphone ne reçoit plus de notifications pour ce compte.
+      await deps.notifications.desactiverTelephone().catch(() => undefined);
       await client.deconnexion();
       await cache.toutEffacer();
       await deps.effacerVoix().catch(() => undefined);
@@ -237,6 +239,7 @@ export default function App({ dependances }: { dependances?: Dependances }) {
               client.sourceProtegee(cheminPieceJointe(etat.profil?.patientId ?? "", pieceId))
             }
             LecteurVocal={LecteurVocal}
+            notifications={deps.notifications}
             donnerAccordAudio={async () => {
               const patientId = etat.profil?.patientId ?? "";
               await client.post(`/patients/${encodeURIComponent(patientId)}/consentement/audio`);

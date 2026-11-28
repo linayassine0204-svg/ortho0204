@@ -15,6 +15,8 @@ import { EcranAujourdhui } from "./EcranAujourdhui";
 import { EcranConseils } from "./EcranConseils";
 import { EcranExercice } from "./EcranExercice";
 import { EcranMessages, type SourceProtegee } from "./EcranMessages";
+import { EcranNotifications } from "./EcranNotifications";
+import type { ServiceNotifications } from "../donnees/notifications";
 
 interface Props {
   profil: Profil;
@@ -45,6 +47,8 @@ interface Props {
   choisirPhoto?: () => Promise<PhotoLocale | null>;
   sourcePieceJointe?: (pieceId: string) => Promise<SourceProtegee>;
   LecteurVocal?: (props: { source: SourceProtegee }) => ReactNode;
+  /** Préférences de notification (absent : pas de bouton « Notifications »). */
+  notifications?: ServiceNotifications;
 }
 
 const enregistreurAbsent: EnregistreurVoix = {
@@ -76,6 +80,7 @@ export function EspaceProfil({
   choisirPhoto = async () => null,
   sourcePieceJointe = async () => ({ uri: "", headers: {} }),
   LecteurVocal = () => null,
+  notifications,
 }: Props) {
   const onglets = ongletsVisibles({ messagerieActivee: profil.messagerieActivee, role });
   const [choix, setChoix] = useState<Onglet>("aujourdhui");
@@ -86,6 +91,7 @@ export function EspaceProfil({
   const [accordAudio, setAccordAudio] = useState(profil.accordAudio);
   const [faits, setFaits] = useState<FaitLocal[]>([]);
   const [enAttente, setEnAttente] = useState(0);
+  const [reglages, setReglages] = useState(false);
 
   const rafraichir = useCallback(async () => {
     if (!realisations) return;
@@ -148,9 +154,29 @@ export function EspaceProfil({
     );
   }
 
+  if (reglages && notifications) {
+    return (
+      <View style={styles.plein}>
+        <EcranNotifications
+          service={notifications}
+          avecConseils={role === "PARENT"}
+          avecMessages={profil.messagerieActivee}
+          onRetour={() => setReglages(false)}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.plein}>
       <View style={styles.haut}>
+        {notifications && (
+          <Bouton
+            libelle={t("mobile.notifications.ouvrir")}
+            onPress={() => setReglages(true)}
+            variante="discret"
+          />
+        )}
         {onChangerProfil ? (
           <Bouton
             libelle={t("mobile.profil.changer")}
@@ -199,5 +225,5 @@ export function EspaceProfil({
 
 const styles = StyleSheet.create({
   plein: { flex: 1, backgroundColor: palette.fond },
-  haut: { alignItems: "flex-end", paddingHorizontal: 12 },
+  haut: { flexDirection: "row", justifyContent: "flex-end", gap: 8, paddingHorizontal: 12 },
 });

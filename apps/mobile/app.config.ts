@@ -14,7 +14,13 @@ const config: ExpoConfig = {
   ios: { supportsTablet: true },
   // Pas de sauvegarde automatique des données de l'application (cache chiffré, jetons).
   android: { allowBackup: false },
+  // Identifiant du projet Expo (notifications push). Variable d'environnement, jamais en dur.
+  ...(process.env.EXPO_PUBLIC_EAS_PROJECT_ID
+    ? { extra: { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } } }
+    : {}),
   plugins: [
+    // Notifications : texte toujours neutre, jamais de donnée de santé.
+    "expo-notifications",
     // Micro : seulement pour enregistrer la voix pendant un exercice, si on le décide.
     [
       "expo-audio",
