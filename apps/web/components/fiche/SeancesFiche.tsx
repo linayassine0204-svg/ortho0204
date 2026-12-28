@@ -52,13 +52,18 @@ export function SeancesFiche({
               <details className="seance-fiche">
                 <summary>
                   <strong>{t(`${S}.seanceDu`, { date })}</strong>
-                  <span className="discret">
-                    {s.exercices.length > 0
-                      ? s.exercices
-                          .map((e) => t(`${S}.exercice`, { titre: e.titre, niveau: e.niveau }))
-                          .join(", ")
-                      : t(`${S}.aucunExercice`)}
-                  </span>
+                  {s.exercices.length > 0 ? (
+                    // Un exercice par ligne (puces) ; <span> car <summary> n'accepte pas de <ul>.
+                    <span className="puces-seance">
+                      {s.exercices.map((e, i) => (
+                        <span key={`${e.titre}-${i}`} className="puce">
+                          {t(`${S}.exercice`, { titre: e.titre, niveau: e.niveau })}
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="discret">{t(`${S}.aucunExercice`)}</span>
+                  )}
                   {s.notes && <span className="resume-notes">{s.notes}</span>}
                 </summary>
 

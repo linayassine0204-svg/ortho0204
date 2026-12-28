@@ -77,12 +77,17 @@ export function ResumeAvantSeance({
                 <strong>{t(`${R}.derniere`, { date: jourFr(derniereSeance.date) })}</strong>
               </p>
               {derniereSeance.exercices.length > 0 && (
-                <p className="discret">
-                  {t(`${R}.enSeance`)} :{" "}
-                  {derniereSeance.exercices
-                    .map((e) => `${e.titre} (${t(`${R}.niveau`, { niveau: e.niveau })})`)
-                    .join(", ")}
-                </p>
+                <>
+                  <p className="resume-sous-titre">{t(`${R}.enSeance`)} :</p>
+                  <ul className="liste-cabinet" aria-label={t(`${R}.enSeance`)}>
+                    {derniereSeance.exercices.map((e, i) => (
+                      <li key={`${e.titre}-${i}`}>
+                        {e.titre}{" "}
+                        <span className="discret">· {t(`${R}.niveau`, { niveau: e.niveau })}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
               {derniereSeance.pointsAReprendre && (
                 <p className="points-a-reprendre">

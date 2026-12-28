@@ -181,6 +181,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
     data: {
       cabinetId: cabinet.id,
       prenom: "Léa",
+      sexe: "FEMININ",
       nom: "Exemple",
       medecinNom: "Dr Martin (fictif)",
       medecinContact: "01 00 00 00 00",
@@ -196,6 +197,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
     data: {
       cabinetId: cabinet.id,
       prenom: "Tom",
+      sexe: "MASCULIN",
       nom: "Exemple",
       dateNaissance: naissance(aujourdhui, 9),
       notes: "Patient fictif. Bégaiement.",
@@ -207,6 +209,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
     data: {
       cabinetId: cabinet.id,
       prenom: "Paul",
+      sexe: "MASCULIN",
       nom: "Exemple",
       dateNaissance: naissance(aujourdhui, 34),
       notes: "Patient fictif adulte. Fatigue vocale.",

@@ -71,17 +71,21 @@ export function Documents({ patientId, documents }: { patientId: string; documen
           ))}
         </ul>
       )}
-      <label className="champ champ-fichier">
-        <span>{t("web.fiche.ajouterDocument")}</span>
-        <input
-          ref={champ}
-          type="file"
-          accept={TYPES_DOCUMENT.join(",")}
-          disabled={envoi}
-          onChange={(e) => ajouter(e.currentTarget.files?.[0])}
-        />
+      {/* Bouton en français (le bouton natif du navigateur suit la langue de l'ordinateur). */}
+      <div className="champ-fichier">
+        <label className={`bouton bouton-secondaire-vert ${envoi ? "occupe" : ""}`}>
+          {envoi ? t("web.fiche.documentEnvoi") : `+ ${t("web.fiche.ajouterDocument")}`}
+          <input
+            ref={champ}
+            type="file"
+            className="visuellement-cache"
+            accept={TYPES_DOCUMENT.join(",")}
+            disabled={envoi}
+            onChange={(e) => ajouter(e.currentTarget.files?.[0])}
+          />
+        </label>
         <span className="aide">{t("web.fiche.documentAide")}</span>
-      </label>
+      </div>
       <Message type="erreur" texte={erreur} />
     </div>
   );

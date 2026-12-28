@@ -237,6 +237,7 @@ export async function creerPatient(prisma: PrismaClient, acteur: Acteur, donnees
       prenom: donnees.prenom,
       nom: donnees.nom,
       dateNaissance: enDate(donnees.dateNaissance),
+      sexe: donnees.sexe ?? null,
       pathologies: { create: pathologieIds.map((categorieId) => ({ categorieId })) },
     },
   });
@@ -268,6 +269,7 @@ export async function modifierPatient(
         prenom: donnees.prenom,
         nom: donnees.nom,
         dateNaissance: donnees.dateNaissance ? enDate(donnees.dateNaissance) : undefined,
+        sexe: donnees.sexe,
         notes: donnees.notes,
         medecinNom: donnees.medecinNom,
         medecinContact: donnees.medecinContact,
@@ -337,6 +339,7 @@ export async function lireFiche(prisma: PrismaClient, acteur: Acteur, patientId:
     prenom: p.prenom,
     nom: p.nom,
     dateNaissance: p.dateNaissance,
+    sexe: p.sexe,
     age: ageEnAnnees(p.dateNaissance, maintenant),
     pathologies: p.pathologies.map(({ categorie: c }) => ({ id: c.id, nom: c.nom, slug: c.slug })),
     contacts,

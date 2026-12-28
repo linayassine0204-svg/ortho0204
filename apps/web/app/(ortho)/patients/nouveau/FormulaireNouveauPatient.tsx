@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { t } from "@app/shared";
 import { Champ } from "@/components/Champ";
+import { ChoixSexe } from "@/components/fiche/ChoixSexe";
 import { CasesPathologies } from "@/components/fiche/CasesPathologies";
 import { Message } from "@/components/Message";
 import { envoyerJson } from "@/lib/client/api";
@@ -24,6 +25,7 @@ export function FormulaireNouveauPatient({ categories }: { categories: Categorie
       prenom: donnees.get("prenom"),
       nom: donnees.get("nom"),
       dateNaissance: donnees.get("dateNaissance"),
+      sexe: donnees.get("sexe") ?? "",
       pathologieIds: donnees.getAll("pathologieIds"),
     });
     if (r.ok) {
@@ -45,6 +47,7 @@ export function FormulaireNouveauPatient({ categories }: { categories: Categorie
         required
         max={new Date().toISOString().slice(0, 10)}
       />
+      <ChoixSexe />
       <CasesPathologies
         legende={t("web.nouveauPatient.pathologies")}
         categories={categories}

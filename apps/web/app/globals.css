@@ -502,15 +502,104 @@ legend {
 
 /* ─── Fiche ────────────────────────────────────────────────────────────── */
 
-.grille-fiche {
+/* Fiche : deux cartes de même hauteur en haut, puis une seule colonne. */
+.fiche-haut {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
-  align-items: start;
+  align-items: stretch;
+  margin-bottom: 1.25rem;
+  max-width: 64rem;
+}
+
+.fiche-haut > .carte {
+  display: flex;
+  flex-direction: column;
+}
+
+.fiche-haut > .carte > form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Le bouton « Enregistrer » tombe en bas des deux cartes, à la même hauteur. */
+.fiche-haut > .carte > form > div:last-child {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.fiche-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 64rem;
+}
+
+@media (max-width: 52rem) {
+  .fiche-haut {
+    grid-template-columns: 1fr;
+  }
 }
 
 .carte-large {
   grid-column: 1 / -1;
+}
+
+/* Choix à boutons collés (ex. sexe). */
+.choix-segmente {
+  border: 0;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.choix-segmente legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.35rem;
+}
+
+.segments {
+  display: inline-flex;
+  border: 1px solid #8796a8;
+  border-radius: var(--rayon);
+  overflow: hidden;
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+}
+
+.segment + .segment {
+  border-left: 1px solid #8796a8;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  padding: 0.45rem 1rem;
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.segment input:checked + span {
+  background: var(--vert);
+  color: #fff;
+  font-weight: 600;
+}
+
+.segment input:focus-visible + span {
+  outline: 3px solid var(--ambre);
+  outline-offset: -3px;
 }
 
 .liste-contacts,
@@ -2672,4 +2761,70 @@ legend {
 
 .bloc-notes .champ-dicte {
   margin-bottom: 1rem;
+}
+
+/* Dernière séance : exercices faits au cabinet, un par ligne. */
+.resume-sous-titre {
+  margin: 0.25rem 0 0.15rem;
+  color: var(--texte-discret);
+}
+
+.liste-cabinet {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.liste-cabinet li {
+  margin: 0.1rem 0;
+}
+
+/* Séances de la Fiche : exercices en puces, un par ligne. */
+.puces-seance {
+  display: flex;
+  flex-direction: column;
+  margin: 0.15rem 0 0.25rem;
+}
+
+.puce {
+  color: var(--texte-discret);
+}
+
+.puce::before {
+  content: "•";
+  margin: 0 0.5rem 0 0.25rem;
+  color: var(--vert);
+}
+
+/* Envoi de document : bouton en français, l'aide à côté. */
+.champ-fichier {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.champ-fichier .bouton {
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.champ-fichier .bouton:focus-within {
+  outline: 3px solid var(--ambre);
+  outline-offset: 2px;
+}
+
+/* Micro sans libellé visible (le titre est déjà au-dessus) : dans le coin du champ. */
+.champ-dicte {
+  position: relative;
+}
+
+.champ-dicte-entete.seul {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 1;
+}
+
+.champ-dicte-entete.seul ~ textarea {
+  padding-right: 3.5rem;
 }

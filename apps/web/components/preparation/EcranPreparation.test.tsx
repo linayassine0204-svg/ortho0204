@@ -163,7 +163,12 @@ describe("<EcranPreparation> : depuis la dernière séance", () => {
 
   it("dernière séance : exercices faits au cabinet, points à reprendre ; notes repliées", () => {
     afficher([suggestion]);
-    expect(screen.getByText(/Syllabes \(niv\. 2\)/)).toBeTruthy();
+    const cabinet = screen.getByRole("list", { name: t(`${P}.resume.enSeance`) });
+    expect(
+      within(cabinet)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Syllabes · niv. 2"]);
     expect(screen.getByText("Reprendre les rimes (fictif).")).toBeTruthy();
     const notes = screen.getByText("Notes fictives de la séance précédente.").closest("details");
     expect(notes?.open).toBe(false);

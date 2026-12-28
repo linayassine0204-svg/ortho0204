@@ -27,6 +27,14 @@ export const dateNaissanceSchema = z
     );
   });
 
+/** Sexe du patient : facultatif (« » ou null = non précisé). */
+export const SEXES = ["FEMININ", "MASCULIN"] as const;
+export type Sexe = (typeof SEXES)[number];
+export const sexeSchema = z
+  .union([z.enum(SEXES), z.literal("")])
+  .nullable()
+  .transform((v) => (v === "" || v === null ? null : v));
+
 const pathologieIdsSchema = z.array(z.string().min(1).max(100)).max(20);
 
 /** POST /api/patients */
@@ -34,6 +42,7 @@ export const nouveauPatientSchema = z.object({
   prenom: texteCourt,
   nom: texteCourt,
   dateNaissance: dateNaissanceSchema,
+  sexe: sexeSchema.optional(),
   pathologieIds: pathologieIdsSchema.default([]),
 });
 export type NouveauPatient = z.infer<typeof nouveauPatientSchema>;
@@ -44,6 +53,7 @@ export const modificationPatientSchema = z
     prenom: texteCourt,
     nom: texteCourt,
     dateNaissance: dateNaissanceSchema,
+    sexe: sexeSchema,
     pathologieIds: pathologieIdsSchema,
     notes: texteFacultatif(20_000),
     medecinNom: texteFacultatif(200),

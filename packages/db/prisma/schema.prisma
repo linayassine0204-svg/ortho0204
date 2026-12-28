@@ -21,6 +21,12 @@ datasource db {
 
 // ─── Énumérations ────────────────────────────────────────────────────────────
 
+/// Sexe du patient (facultatif ; null = non précisé).
+enum Sexe {
+  FEMININ
+  MASCULIN
+}
+
 enum Role {
   ORTHO
   PARENT
@@ -250,6 +256,7 @@ model Patient {
   prenom         String
   nom            String
   dateNaissance  DateTime @db.Date
+  sexe           Sexe?
   notes          String?
   /// Médecin prescripteur (nom, et un moyen de contact libre : téléphone, adresse…).
   medecinNom     String?

@@ -8,6 +8,7 @@ import { AGE_MIN_COMPTE_PATIENT } from "@/lib/serveur/invitations";
 import type { Fiche as DonneesFiche } from "@/lib/serveur/patients";
 import type { SeancePassee } from "@/lib/serveur/seances";
 import { CasesPathologies } from "./CasesPathologies";
+import { ChoixSexe } from "./ChoixSexe";
 import { Documents } from "./Documents";
 import { FormulaireFiche } from "./FormulaireFiche";
 import { MessageriePatient } from "./MessageriePatient";
@@ -37,10 +38,12 @@ export function Fiche({
         {fiche.prenom} {fiche.nom}
         <span className="sous-titre">
           {libelleAge(fiche.age)} · {dateFr(fiche.dateNaissance)}
+          {fiche.sexe && ` · ${t(`web.fiche.sexes.${fiche.sexe}`)}`}
         </span>
       </h1>
 
-      <div className="grille-fiche">
+      {/* En haut, côte à côte et de même hauteur : qui est le patient. */}
+      <div className="fiche-haut">
         <section className="carte" aria-labelledby="titre-identite">
           <h2 id="titre-identite">{t("web.fiche.identite")}</h2>
           <FormulaireFiche patientId={fiche.id}>
@@ -58,9 +61,9 @@ export function Fiche({
               defaultValue={naissanceIso}
               required
             />
+            <ChoixSexe valeur={fiche.sexe} />
           </FormulaireFiche>
         </section>
-
         <section className="carte" aria-labelledby="titre-pathologies">
           <h2 id="titre-pathologies">{t("web.fiche.pathologies")}</h2>
           <FormulaireFiche patientId={fiche.id} pathologies>
@@ -72,7 +75,29 @@ export function Fiche({
             />
           </FormulaireFiche>
         </section>
+      </div>
 
+      {/* Puis une seule colonne, dans l'ordre d'usage : le suivi, puis l'administratif. */}
+      <div className="fiche-colonne">
+        <section id="seances" className="carte" aria-labelledby="titre-seances">
+          <h2 id="titre-seances">{t("web.fiche.seances.titre")}</h2>
+          <SeancesFiche patientId={fiche.id} seances={seances} />
+        </section>
+        <section className="carte" aria-labelledby="titre-notes">
+          <h2 id="titre-notes">{t("web.fiche.notes")}</h2>
+          <FormulaireFiche patientId={fiche.id}>
+            <ChampDicte
+              id="fiche-notes"
+              name="notes"
+              libelle={t("web.fiche.notes")}
+              libelleCache
+              rows={8}
+              defaultValue={fiche.notes ?? ""}
+              maxLength={20000}
+            />
+            <NoteDictee />
+          </FormulaireFiche>
+        </section>
         <section className="carte" aria-labelledby="titre-contacts">
           <h2 id="titre-contacts">{t("web.fiche.contacts")}</h2>
           {alerte && <p className="alerte">{alerte}</p>}
@@ -111,7 +136,6 @@ export function Fiche({
             {t("web.patients.inviter")}
           </Link>
         </section>
-
         <section className="carte" aria-labelledby="titre-medecin">
           <h2 id="titre-medecin">{t("web.fiche.medecin")}</h2>
           <FormulaireFiche patientId={fiche.id}>
@@ -129,7 +153,10 @@ export function Fiche({
             />
           </FormulaireFiche>
         </section>
-
+        <section className="carte" aria-labelledby="titre-documents">
+          <h2 id="titre-documents">{t("web.fiche.documents")}</h2>
+          <Documents patientId={fiche.id} documents={fiche.documents} />
+        </section>
         <section className="carte" aria-labelledby="titre-messagerie-patient">
           <h2 id="titre-messagerie-patient">{t("web.fiche.messagerie.titre")}</h2>
           <MessageriePatient
@@ -137,32 +164,6 @@ export function Fiche({
             cabinet={fiche.messagerie.cabinet}
             initial={fiche.messagerie.patient}
           />
-        </section>
-
-        <section className="carte" aria-labelledby="titre-documents">
-          <h2 id="titre-documents">{t("web.fiche.documents")}</h2>
-          <Documents patientId={fiche.id} documents={fiche.documents} />
-        </section>
-
-        <section id="seances" className="carte carte-large" aria-labelledby="titre-seances">
-          <h2 id="titre-seances">{t("web.fiche.seances.titre")}</h2>
-          <SeancesFiche patientId={fiche.id} seances={seances} />
-        </section>
-
-        <section className="carte carte-large" aria-labelledby="titre-notes">
-          <h2 id="titre-notes">{t("web.fiche.notes")}</h2>
-          <FormulaireFiche patientId={fiche.id}>
-            <ChampDicte
-              id="fiche-notes"
-              name="notes"
-              libelle={t("web.fiche.notes")}
-              libelleCache
-              rows={8}
-              defaultValue={fiche.notes ?? ""}
-              maxLength={20000}
-            />
-            <NoteDictee />
-          </FormulaireFiche>
         </section>
       </div>
     </main>

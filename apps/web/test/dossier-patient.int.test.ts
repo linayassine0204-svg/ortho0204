@@ -187,6 +187,25 @@ describe("Fiche", () => {
     expect(modifs).toBe(3); // création + 2 modifications
   });
 
+  it("sexe : choisi, relu dans la Fiche, remis à « non précisé » ; valeur inconnue refusée", async () => {
+    const id = await nouveauPatient(cookieA);
+    const patch = (sexe: unknown) =>
+      appeler(modifierFiche, {
+        methode: "PATCH",
+        cookie: cookieA,
+        params: { id },
+        corps: { sexe },
+      });
+    const sexe = async () =>
+      (await appeler(lireFiche, { cookie: cookieA, params: { id } })).corps.fiche.sexe;
+    expect(await sexe()).toBeNull();
+    expect((await patch("FEMININ")).status).toBe(204);
+    expect(await sexe()).toBe("FEMININ");
+    expect((await patch("")).status).toBe(204);
+    expect(await sexe()).toBeNull();
+    expect((await patch("AUTRE")).status).toBe(400);
+  });
+
   it("montre les contacts et l'état de leur consentement", async () => {
     const parentOk = await creerCompte("PARENT", cabA.id);
     const parentSans = await creerCompte("PARENT", cabA.id);

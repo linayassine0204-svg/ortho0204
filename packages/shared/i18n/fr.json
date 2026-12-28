@@ -231,7 +231,14 @@
         "etatDesactivee": "désactivée",
         "aide": "L'historique des messages est gardé même si la messagerie est désactivée.",
         "enregistre": "Réglage enregistré."
-      }
+      },
+      "sexe": "Sexe",
+      "sexes": {
+        "FEMININ": "Féminin",
+        "MASCULIN": "Masculin",
+        "NON_PRECISE": "Non précisé"
+      },
+      "documentEnvoi": "Envoi en cours…"
     },
     "exercice": {
       "titreNouveau": "Nouvel exercice",
