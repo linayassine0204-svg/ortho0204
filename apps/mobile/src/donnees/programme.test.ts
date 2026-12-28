@@ -3,7 +3,7 @@ import { fauxServeur, MOT_DE_PASSE, programmeLea, VENDREDI } from "../../test/fi
 import { creerClientApi } from "../api/client";
 import { creerCacheChiffre, stockageMemoire } from "./cache";
 import { coffreMemoire } from "./coffre";
-import { chargerProgramme, cleCacheProgramme, exercicesDuJour } from "./programme";
+import { chargerProgramme, cleCacheProgramme, exercicesDuJour, finProgramme } from "./programme";
 
 async function monter() {
   const serveur = fauxServeur();
@@ -84,5 +84,23 @@ describe("exercices du jour", () => {
 
   it("pas de programme : listes vides", () => {
     expect(exercicesDuJour(null, VENDREDI).elements).toEqual([]);
+  });
+});
+
+describe("fin du programme (prochaine séance)", () => {
+  it("sans date : sans fin ; à venir ou le jour même : en cours ; ensuite : dépassée", () => {
+    expect(finProgramme(null, VENDREDI)).toEqual({ etat: "sansFin" });
+    expect(finProgramme({ ...programmeLea, jusquAu: null }, VENDREDI)).toEqual({ etat: "sansFin" });
+    expect(finProgramme({ ...programmeLea, jusquAu: "2026-12-08" }, VENDREDI)).toEqual({
+      etat: "enCours",
+      date: "2026-12-08",
+    });
+    expect(finProgramme({ ...programmeLea, jusquAu: "2026-11-27" }, VENDREDI)).toEqual({
+      etat: "enCours",
+      date: "2026-11-27",
+    });
+    expect(finProgramme({ ...programmeLea, jusquAu: "2026-11-26" }, VENDREDI)).toEqual({
+      etat: "depassee",
+    });
   });
 });

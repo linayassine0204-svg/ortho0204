@@ -13,7 +13,12 @@ import { CarteExercice, Vignette } from "../composants/CarteExercice";
 import { Etoiles } from "../composants/Etoiles";
 import { Message } from "../composants/Message";
 import { Titre } from "../composants/Titre";
-import { etatDuJour, fileEnfant, type ChargementProgramme } from "../donnees/programme";
+import {
+  etatDuJour,
+  fileEnfant,
+  finProgramme,
+  type ChargementProgramme,
+} from "../donnees/programme";
 import type { FaitLocal } from "../donnees/realisations";
 import { ETOILES_PAR_EXERCICE } from "../session/etoiles";
 import type { Profil } from "../session/types";
@@ -158,6 +163,22 @@ function Contenu({
         );
       }
       const etat = etatDuJour(resultat.programme, faits, maintenant);
+      const fin = finProgramme(resultat.programme, maintenant);
+      const ligneFin =
+        fin.etat === "enCours" ? (
+          <Text style={styles.fin}>
+            {t("mobile.aujourdhui.jusquAu", {
+              date: formatDate(new Date(`${fin.date}T12:00:00Z`), {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                timeZone: "UTC",
+              }),
+            })}
+          </Text>
+        ) : fin.etat === "depassee" ? (
+          <Message texte={t("mobile.aujourdhui.finDepassee")} />
+        ) : null;
       if (profil.modeEnfant) {
         return (
           <>
@@ -176,6 +197,7 @@ function Contenu({
       return (
         <>
           {bandeau}
+          {ligneFin}
           {etat.duJour.length === 0 ? (
             <Message texte={t("mobile.aujourdhui.aucunExercice")} type="succes" />
           ) : (
@@ -312,6 +334,15 @@ const styles = StyleSheet.create({
   },
   plein: { flex: 1, backgroundColor: palette.fond },
   contenu: { padding: 20 },
+  fin: {
+    fontFamily: police,
+    fontSize: fontSizes.corps,
+    color: palette.texte,
+    backgroundColor: palette.menthe,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
   date: {
     fontFamily: police,
     fontSize: fontSizes.corps,

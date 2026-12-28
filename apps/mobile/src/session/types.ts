@@ -48,5 +48,7 @@ export interface ProgrammeEnvoye {
   titre: string;
   version: number;
   envoyeLe: string;
+  /** À faire jusqu'à cette date (prochaine séance, AAAA-MM-JJ) ; absent ou null : sans fin. */
+  jusquAu?: string | null;
   elements: ElementEnvoye[];
 }

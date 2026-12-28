@@ -68,6 +68,19 @@ export async function chargerProgramme(
   }
 }
 
+/**
+ * Fin du programme (prochaine séance) : « à faire jusqu'au … » tant qu'elle est à venir
+ * (le jour de la séance compris) ; ensuite le programme continue en attendant la suite.
+ */
+export function finProgramme(
+  programme: ProgrammeEnvoye | null,
+  maintenant = new Date(),
+): { etat: "sansFin" } | { etat: "enCours"; date: string } | { etat: "depassee" } {
+  const fin = programme?.jusquAu;
+  if (!fin) return { etat: "sansFin" };
+  return jourLocal(maintenant).date <= fin ? { etat: "enCours", date: fin } : { etat: "depassee" };
+}
+
 /** Exercices du jour (jours fixés) et ceux à placer librement dans la semaine. */
 export function exercicesDuJour(programme: ProgrammeEnvoye | null, maintenant = new Date()) {
   const { date } = jourLocal(maintenant);

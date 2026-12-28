@@ -26,6 +26,29 @@ describe("<EcranAujourdhui>", () => {
     expect(screen.queryByText(/Hors connexion/)).toBeNull();
   });
 
+  it("prochaine séance : « à faire jusqu'au … », puis « la suite arrive » une fois passée", async () => {
+    afficher({
+      etat: "ok",
+      programme: { ...programmeLea, jusquAu: "2026-12-08" },
+      horsLigne: false,
+    });
+    expect(
+      await screen.findByText(/jusqu'à la prochaine séance, le mardi 8 décembre/),
+    ).toBeTruthy();
+    render(
+      <EcranAujourdhui
+        profil={profilLea}
+        charger={async () => ({
+          etat: "ok",
+          programme: { ...programmeLea, jusquAu: "2026-11-24" },
+          horsLigne: false,
+        })}
+        maintenant={() => VENDREDI}
+      />,
+    );
+    expect(await screen.findByText(/La date de la séance est passée/)).toBeTruthy();
+  });
+
   it("hors ligne : affiche le programme enregistré et le signale", async () => {
     afficher({
       etat: "ok",
