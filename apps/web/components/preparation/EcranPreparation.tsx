@@ -14,6 +14,7 @@ import {
   BibliothequeSelecteur,
   type CategorieFiltre,
 } from "@/components/bibliotheque/BibliothequeSelecteur";
+import { ApercuExercice } from "@/components/bibliotheque/ApercuExercice";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
 import { Message } from "@/components/Message";
 import type { MessageEcran } from "@/components/programme/useProgramme";
@@ -89,6 +90,8 @@ function Seance({
   const [bibliotheque, setBibliotheque] = useState(false);
   /** Ligne en cours d'enregistrement : ses boutons sont désactivés (pas de double clic). */
   const [enCours, setEnCours] = useState<string | null>(null);
+  /** Exercice ouvert dans la fenêtre de détail. */
+  const [detail, setDetail] = useState<ElementSeanceVue | null>(null);
   const base = `/api/patients/${encodeURIComponent(patient.id)}/seances/${encodeURIComponent(seance.id)}`;
 
   const plan = elements.filter((e) => e.retenu);
@@ -171,8 +174,15 @@ function Seance({
   }
 
   async function autresSuggestions() {
-    const d = await appel<{ elements: ElementSeanceVue[] }>(`${base}/proposition`, {});
-    if (d) setElements(d.elements);
+    const d = await appel<{ elements: ElementSeanceVue[]; aucuneAutre: boolean }>(
+      `${base}/proposition`,
+      {},
+    );
+    if (!d) return;
+    setElements(d.elements);
+    if (d.aucuneAutre) {
+      setMessage({ type: "info", texte: t(`${P}.plan.aucuneAutre`, { prenom: patient.prenom }) });
+    }
   }
 
   async function terminer() {
@@ -208,6 +218,7 @@ function Seance({
                   premier={i === 0}
                   dernier={i === plan.length - 1}
                   occupe={enCours !== null}
+                  onDetail={() => setDetail(el)}
                   onNiveau={(niveau) => modifier(el, { niveau })}
                   onDeplacer={(d) => deplacer(i, d)}
                   onRetirer={() => retirer(el)}
@@ -235,6 +246,7 @@ function Seance({
                     key={el.id}
                     el={el}
                     occupe={enCours === el.id}
+                    onDetail={() => setDetail(el)}
                     onAjouter={() => modifier(el, { retenu: true })}
                     onNiveau={(niveau) => modifier(el, { niveau })}
                     onEcarter={() => retirer(el)}
@@ -259,6 +271,18 @@ function Seance({
       </div>
 
       <APreparer base={base} plan={plan} seance={seance} onTerminer={terminer} />
+
+      <FenetreExercice
+        element={detail}
+        exercice={exercices.find((e) => e.id === detail?.exerciceId) ?? null}
+        onFermer={() => setDetail(null)}
+        onAjouter={async (niveau) => {
+          if (detail && (await modifier(detail, { retenu: true, niveau }))) setDetail(null);
+        }}
+        onNiveau={async (niveau) => {
+          if (detail && (await modifier(detail, { niveau }))) setDetail(null);
+        }}
+      />
 
       <TiroirBibliotheque
         ouvert={bibliotheque}
@@ -304,6 +328,7 @@ function LignePlan({
   premier,
   dernier,
   occupe,
+  onDetail,
   onNiveau,
   onDeplacer,
   onRetirer,
@@ -313,6 +338,7 @@ function LignePlan({
   premier: boolean;
   dernier: boolean;
   occupe: boolean;
+  onDetail: () => void;
   onNiveau: (n: Niveau) => void;
   onDeplacer: (d: -1 | 1) => void;
   onRetirer: () => void;
@@ -324,7 +350,7 @@ function LignePlan({
       </span>
       <IconeCategorie slug={el.categorie.slug} />
       <div className="ligne-plan-texte">
-        <strong>{el.titre}</strong>
+        <TitreCliquable titre={el.titre} onDetail={onDetail} />
         <span className="discret ligne-consigne">{el.consigne}</span>
       </div>
       <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
@@ -368,12 +394,14 @@ function LignePlan({
 function LigneSuggestion({
   el,
   occupe,
+  onDetail,
   onAjouter,
   onNiveau,
   onEcarter,
 }: {
   el: ElementSeanceVue;
   occupe: boolean;
+  onDetail: () => void;
   onAjouter: () => void;
   onNiveau: (n: Niveau) => void;
   onEcarter: () => void;
@@ -382,7 +410,7 @@ function LigneSuggestion({
     <li className="ligne-suggestion" aria-label={el.titre}>
       <IconeCategorie slug={el.categorie.slug} />
       <div className="ligne-plan-texte">
-        <strong>{el.titre}</strong>
+        <TitreCliquable titre={el.titre} onDetail={onDetail} />
         <span className="discret">
           {el.raison
             ? t(`${P}.seance.raisons.${el.raison}`)
@@ -409,6 +437,135 @@ function LigneSuggestion({
         {t(`${P}.plan.ecarter`)}
       </button>
     </li>
+  );
+}
+
+/** Nom de l'exercice : ouvre sa fenêtre de détail. */
+function TitreCliquable({ titre, onDetail }: { titre: string; onDetail: () => void }) {
+  return (
+    <button
+      type="button"
+      className="lien-exercice"
+      onClick={onDetail}
+      aria-label={`${t(`${P}.detail.voir`)} : ${titre}`}
+    >
+      {titre}
+    </button>
+  );
+}
+
+/** Ouvre / ferme un <dialog> (showModal : focus gardé dedans, Échap pour fermer). */
+function useFenetre(ref: React.RefObject<HTMLDialogElement | null>, ouvert: boolean) {
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (ouvert && !d.open) {
+      if (typeof d.showModal === "function") d.showModal();
+      else d.setAttribute("open", "");
+    } else if (!ouvert && d.open) {
+      if (typeof d.close === "function") d.close();
+      else d.removeAttribute("open");
+    }
+  }, [ref, ouvert]);
+}
+
+/**
+ * Détail d'un exercice du plan ou d'une suggestion : à quoi il sert, maquette (fictive)
+ * de l'écran, matériel, durée, et ses 3 niveaux. On peut l'ajouter au plan, ou en changer
+ * le niveau, sans quitter la fenêtre.
+ */
+function FenetreExercice({
+  element,
+  exercice,
+  onFermer,
+  onAjouter,
+  onNiveau,
+}: {
+  element: ElementSeanceVue | null;
+  exercice: ExerciceBibliotheque | null;
+  onFermer: () => void;
+  onAjouter: (niveau: Niveau) => void;
+  onNiveau: (niveau: Niveau) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useFenetre(ref, element !== null);
+  return (
+    <dialog
+      ref={ref}
+      className="fenetre-exercice"
+      aria-label={element ? `${t(`${P}.detail.titre`)} : ${element.titre}` : t(`${P}.detail.titre`)}
+      onClose={onFermer}
+    >
+      {element && (
+        <ContenuDetail
+          key={element.id}
+          element={element}
+          exercice={exercice}
+          onFermer={onFermer}
+          onAjouter={onAjouter}
+          onNiveau={onNiveau}
+        />
+      )}
+    </dialog>
+  );
+}
+
+function ContenuDetail({
+  element,
+  exercice,
+  onFermer,
+  onAjouter,
+  onNiveau,
+}: {
+  element: ElementSeanceVue;
+  exercice: ExerciceBibliotheque | null;
+  onFermer: () => void;
+  onAjouter: (niveau: Niveau) => void;
+  onNiveau: (niveau: Niveau) => void;
+}) {
+  const [niveau, setNiveau] = useState<Niveau>(element.niveau);
+  const suggestion = !element.retenu;
+  const niv = t("web.bibliotheque.niveauCourt", { niveau });
+  return (
+    <div className="fenetre-contenu">
+      <div className="fenetre-entete">
+        <p className="discret">
+          {suggestion
+            ? `${t(`${P}.plan.suggestions`)} · ${element.raison ? t(`${P}.seance.raisons.${element.raison}`) : ""}`
+            : t(`${P}.detail.dansLePlan`, { niveau: element.niveau })}
+        </p>
+        <button type="button" className="bouton-secondaire-vert" onClick={onFermer}>
+          {t(`${P}.detail.fermer`)}
+        </button>
+      </div>
+      {exercice ? (
+        <ApercuExercice
+          exercice={exercice}
+          niveau={niveau}
+          onNiveau={setNiveau}
+          nomGroupe={`detail-${element.id}`}
+          tousLesNiveaux
+        />
+      ) : (
+        <>
+          <h3 className="apercu-titre">{element.titre}</h3>
+          <p className="apercu-consigne">{element.consigne}</p>
+        </>
+      )}
+      <div className="fenetre-actions">
+        {suggestion ? (
+          <button type="button" className="bouton-accepter" onClick={() => onAjouter(niveau)}>
+            {t(`${P}.detail.ajouter`, { niveau: niv })}
+          </button>
+        ) : (
+          niveau !== element.niveau && (
+            <button type="button" className="bouton-accepter" onClick={() => onNiveau(niveau)}>
+              {t(`${P}.detail.changerNiveau`, { niveau: niv })}
+            </button>
+          )
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -502,18 +659,7 @@ function TiroirBibliotheque({
   onAjouter: (exercice: ExerciceBibliotheque, niveau: Niveau) => Promise<boolean>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (ouvert && !d.open) {
-      // showModal : focus gardé dans le panneau, Échap pour fermer (à défaut : simple ouverture).
-      if (typeof d.showModal === "function") d.showModal();
-      else d.setAttribute("open", "");
-    } else if (!ouvert && d.open) {
-      if (typeof d.close === "function") d.close();
-      else d.removeAttribute("open");
-    }
-  }, [ouvert]);
+  useFenetre(ref, ouvert);
 
   return (
     <dialog

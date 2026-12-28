@@ -302,26 +302,40 @@ describe("séance proposée (règles simples)", () => {
     expect(incomplet.status).toBe(400);
   });
 
-  it("« Proposer à nouveau » garde les retenus et ne les repropose pas", async () => {
+  it("« Autres suggestions » : d'autres exercices que ceux affichés ; le plan ne bouge pas", async () => {
     const { patient } = await patientPrepare();
     const { seance } = (await ouvrir(patient.id)).corps;
+    const params = { id: patient.id, seanceId: seance.id };
     const [b] = seance.elements;
     await appeler(modifierElement, {
       cookie: cookieOrtho,
       methode: "PATCH",
-      params: { id: patient.id, seanceId: seance.id, elementId: b.id },
+      params: { ...params, elementId: b.id },
       corps: { retenu: true },
     });
+    // Un exercice de plus, de la pathologie et de l'âge du patient : seul « autre » possible.
+    const nouveau = await exercice("Nouveau");
+    const r = await appeler(reproposer, { cookie: cookieOrtho, params, corps: {} });
+    expect(r.status).toBe(200);
+    expect(r.corps.aucuneAutre).toBe(false);
+    const elements = r.corps.elements as { exerciceId: string; retenu: boolean }[];
+    expect(elements.filter((e) => e.retenu).map((e) => e.exerciceId)).toEqual([exo.B]);
+    expect(elements.filter((e) => !e.retenu).map((e) => e.exerciceId)).toEqual([nouveau.id]);
+    await db().elementSeance.deleteMany({ where: { exerciceId: nouveau.id } });
+    await db().exercice.delete({ where: { id: nouveau.id } });
+  });
+
+  it("plus aucune autre suggestion : on le dit, et les suggestions affichées restent", async () => {
+    const { patient } = await patientPrepare();
+    const { seance } = (await ouvrir(patient.id)).corps;
+    const avant = (seance.elements as { exerciceId: string }[]).map((e) => e.exerciceId);
     const r = await appeler(reproposer, {
       cookie: cookieOrtho,
       params: { id: patient.id, seanceId: seance.id },
       corps: {},
     });
-    expect(r.status).toBe(200);
-    const elements = r.corps.elements as { exerciceId: string; retenu: boolean }[];
-    expect(elements.filter((e) => e.exerciceId === exo.B)).toHaveLength(1);
-    expect(elements.find((e) => e.exerciceId === exo.B)?.retenu).toBe(true);
-    expect(elements.filter((e) => !e.retenu)).toHaveLength(3);
+    expect(r.corps.aucuneAutre).toBe(true);
+    expect((r.corps.elements as { exerciceId: string }[]).map((e) => e.exerciceId)).toEqual(avant);
   });
 });
 

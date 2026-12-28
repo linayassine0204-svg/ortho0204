@@ -149,7 +149,12 @@
       "ageConseille": "Âge conseillé",
       "score": "Score",
       "scoreSur": "sur {{max}}",
-      "sansScore": "Pas de score"
+      "sansScore": "Pas de score",
+      "tousNiveauxListe": "Consignes des 3 niveaux",
+      "maquetteAlt": "Aperçu fictif de l'écran de la famille : {{titre}}, niveau {{niveau}}",
+      "maquetteAujourdhui": "Aujourd'hui",
+      "maquetteFait": "C'est fait",
+      "maquetteLegende": "Aperçu fictif de l'écran de la famille (pour se faire une idée)."
     },
     "nouveauPatient": {
       "titre": "Nouveau patient",
@@ -467,7 +472,8 @@
         "toutAjouter": "Tout ajouter",
         "autres": "Proposer d'autres suggestions",
         "aucuneSuggestion": "Pas de suggestion pour l'instant. Utilisez la bibliothèque, ou renseignez les pathologies dans la Fiche.",
-        "resumeUn": "{{n}} exercice · {{minutes}} min"
+        "resumeUn": "{{n}} exercice · {{minutes}} min",
+        "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles (pathologie, âge). Cherchez dans la bibliothèque."
       },
       "aPreparer": {
         "titre": "À préparer",
@@ -480,6 +486,14 @@
         "titre": "Bibliothèque",
         "fermer": "Fermer la bibliothèque",
         "ajouter": "Ajouter au plan"
+      },
+      "detail": {
+        "titre": "Détail de l'exercice",
+        "voir": "Voir le détail",
+        "fermer": "Fermer",
+        "dansLePlan": "Dans le plan, au niveau {{niveau}}",
+        "ajouter": "Ajouter au plan ({{niveau}})",
+        "changerNiveau": "Passer au {{niveau}}"
       }
     },
     "bilans": {

@@ -11,7 +11,7 @@ export interface EtatProgramme {
   destinataires: { id: string; prenom: string; nom: string }[];
 }
 
-export type MessageEcran = { type: "erreur" | "succes"; texte: string } | null;
+export type MessageEcran = { type: "erreur" | "succes" | "info"; texte: string } | null;
 
 /**
  * Programme à la maison d'un patient : état et appels à l'API.

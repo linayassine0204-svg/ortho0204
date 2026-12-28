@@ -13,6 +13,7 @@ import {
   type Niveau,
   type PatientBibliotheque,
 } from "@app/shared";
+import { ApercuExercice } from "./ApercuExercice";
 import { IconeCategorie } from "./IconeCategorie";
 
 export interface CategorieFiltre {
@@ -261,89 +262,27 @@ export function BibliothequeSelecteur(props: BibliothequeSelecteurProps) {
             <p>{t("web.bibliotheque.choisir")}</p>
           ) : (
             <div>
-              <div className="apercu-entete">
-                {choisi.apercuImage?.startsWith("/") ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- image locale, taille libre
-                  <img src={choisi.apercuImage} alt="" className="apercu-image" />
-                ) : (
-                  <IconeCategorie slug={choisi.categorie.slug} grande />
-                )}
-                <div>
-                  <h3 className="apercu-titre">{choisi.titre}</h3>
-                  <p className="discret">{choisi.categorie.nom}</p>
-                </div>
-                {onFavori && (
-                  <button
-                    type="button"
-                    className="bouton-favori"
-                    aria-pressed={choisi.favori}
-                    onClick={() => basculerFavori(choisi)}
-                  >
-                    {choisi.favori ? "★" : "☆"}{" "}
-                    {choisi.favori
-                      ? t("web.bibliotheque.favoriRetirer")
-                      : t("web.bibliotheque.favoriAjouter")}
-                  </button>
-                )}
-              </div>
-
-              {choisi.aValider && (
-                <p className="alerte">
-                  <strong>{t("web.bibliotheque.aValider")}</strong>
-                  <br />
-                  {t("web.bibliotheque.aValiderAide")}
-                </p>
-              )}
-
-              <p>{choisi.description}</p>
-              <p className="apercu-consigne">« {choisi.apercuConsigne} »</p>
-
-              <dl className="apercu-details">
-                <dt>{t("web.bibliotheque.materiel")}</dt>
-                <dd>
-                  {choisi.materiel.length > 0
-                    ? choisi.materiel.join(", ")
-                    : t("web.bibliotheque.aucunMateriel")}
-                </dd>
-                <dt>{t("web.bibliotheque.duree")}</dt>
-                <dd>{t("web.bibliotheque.minutes", { minutes: choisi.dureeMinutes })}</dd>
-                <dt>{t("web.bibliotheque.score")}</dt>
-                <dd>
-                  {choisi.scoreMax
-                    ? t("web.bibliotheque.scoreSur", { max: choisi.scoreMax })
-                    : t("web.bibliotheque.sansScore")}
-                </dd>
-                <dt>{t("web.bibliotheque.ageConseille")}</dt>
-                <dd>
-                  {choisi.ageMax >= 99
-                    ? t("web.bibliotheque.agesPlus", { min: choisi.ageMin })
-                    : t("web.bibliotheque.ages", { min: choisi.ageMin, max: choisi.ageMax })}
-                </dd>
-              </dl>
-
-              <fieldset className="choix-niveau">
-                <legend>{t("web.bibliotheque.niveaux")}</legend>
-                <div className="onglets-niveau">
-                  {NIVEAUX.map((n) => (
-                    <label key={n} className={`onglet-niveau ${niveauChoisi === n ? "actif" : ""}`}>
-                      <input
-                        type="radio"
-                        name={`${ids}-niveau`}
-                        value={n}
-                        checked={niveauChoisi === n}
-                        onChange={() => setNiveauChoisi(n)}
-                      />
-                      {t("web.bibliotheque.niveauCourt", { niveau: n })}
-                    </label>
-                  ))}
-                </div>
-                <p className="consigne-niveau" aria-live="polite">
-                  <span className="visuellement-cache">
-                    {t("web.bibliotheque.consigneNiveau", { niveau: niveauChoisi })} :{" "}
-                  </span>
-                  {consigneNiveau(choisi, niveauChoisi)}
-                </p>
-              </fieldset>
+              <ApercuExercice
+                exercice={choisi}
+                niveau={niveauChoisi}
+                onNiveau={setNiveauChoisi}
+                nomGroupe={`${ids}-niveau`}
+                actionEntete={
+                  onFavori && (
+                    <button
+                      type="button"
+                      className="bouton-favori"
+                      aria-pressed={choisi.favori}
+                      onClick={() => basculerFavori(choisi)}
+                    >
+                      {choisi.favori ? "★" : "☆"}{" "}
+                      {choisi.favori
+                        ? t("web.bibliotheque.favoriRetirer")
+                        : t("web.bibliotheque.favoriAjouter")}
+                    </button>
+                  )
+                }
+              />
 
               {props.mode === "selection" && (
                 <button

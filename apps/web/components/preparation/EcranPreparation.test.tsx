@@ -126,6 +126,7 @@ beforeEach(() => {
         return json({ element: { ...suggestion, retenu: true, niveau: corps.niveau ?? 2 } });
       }
       if (url.endsWith("/ordre")) return json({ elements: [] });
+      if (url.endsWith("/proposition")) return json({ elements: [suggestion], aucuneAutre: true });
       return new Response(null, { status: 204 });
     }),
   );
@@ -147,7 +148,7 @@ function afficher(elements: ElementSeanceVue[]) {
 }
 
 const plan = () => screen.queryByRole("list", { name: t(`${P}.plan.titre`) });
-const tiroir = () => screen.getByRole("dialog", { hidden: true });
+const tiroir = () => document.querySelector("dialog.tiroir-bibliotheque") as HTMLDialogElement;
 
 describe("<EcranPreparation> : depuis la dernière séance", () => {
   it("dit clairement ce qui a été travaillé à la maison, exercice par exercice", () => {
@@ -236,6 +237,49 @@ describe("<EcranPreparation> : plan de la séance", () => {
     expect(
       screen.queryByRole("button", { name: new RegExp(t("web.programme.ajouter")) }),
     ).toBeNull();
+  });
+});
+
+describe("<EcranPreparation> : détail d'un exercice", () => {
+  const fenetre = () => document.querySelector("dialog.fenetre-exercice") as HTMLDialogElement;
+
+  it("cliquer sur une suggestion ouvre son détail : à quoi elle sert, maquette, 3 niveaux", () => {
+    afficher([suggestion]);
+    expect(fenetre().hasAttribute("open")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.detail.voir`)} : Rimes` }));
+    expect(fenetre().hasAttribute("open")).toBe(true);
+    const f = within(fenetre());
+    expect(f.getByText("Description fictive.")).toBeTruthy();
+    expect(f.getByText(/Niveau suivant : derniers résultats bons/)).toBeTruthy();
+    expect(f.getByRole("img", { name: /Aperçu fictif.*Rimes, niveau 2/ })).toBeTruthy();
+    const niveaux = f.getByRole("list", { name: t("web.bibliotheque.tousNiveauxListe") });
+    expect(
+      within(niveaux)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Niv. 1 Rimes — 1", "Niv. 2 Rimes — 2", "Niv. 3 Rimes — 3"]);
+  });
+
+  it("depuis le détail : choisir le niveau 3 et ajouter au plan", async () => {
+    afficher([suggestion]);
+    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.detail.voir`)} : Rimes` }));
+    const f = within(fenetre());
+    fireEvent.click(f.getByLabelText(t("web.bibliotheque.niveauCourt", { niveau: 3 })));
+    expect(f.getByRole("img", { name: /niveau 3/ })).toBeTruthy();
+    fireEvent.click(
+      f.getByRole("button", { name: t(`${P}.detail.ajouter`, { niveau: "Niv. 3" }) }),
+    );
+    await waitFor(() =>
+      expect(appels[0]).toMatchObject({ methode: "PATCH", corps: { retenu: true, niveau: 3 } }),
+    );
+    await waitFor(() => expect(fenetre().hasAttribute("open")).toBe(false));
+  });
+
+  it("« Proposer d'autres suggestions » sans autre exercice possible : on le dit", async () => {
+    afficher([suggestion]);
+    fireEvent.click(screen.getByRole("button", { name: t(`${P}.plan.autres`) }));
+    expect(await screen.findByText(t(`${P}.plan.aucuneAutre`, { prenom: "Léa" }))).toBeTruthy();
+    expect(screen.getByRole("list", { name: t(`${P}.plan.suggestions`) })).toBeTruthy();
   });
 });
 

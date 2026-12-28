@@ -413,6 +413,12 @@ legend {
   color: var(--marine);
 }
 
+.message-info {
+  background: #eef2f7;
+  color: var(--marine);
+  border-left: 4px solid var(--marine);
+}
+
 .aide {
   font-size: 1rem;
   font-weight: 400;
@@ -2266,4 +2272,175 @@ legend {
     position: sticky;
     top: 0;
   }
+}
+
+/* ─── Aperçu : maquette fictive de l'écran de la famille ───────────────── */
+
+.apercu-milieu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.apercu-milieu .apercu-details {
+  flex: 1 1 14rem;
+}
+
+.maquette {
+  margin: 0;
+  flex: 0 0 13rem;
+}
+
+.maquette figcaption {
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.maquette-telephone {
+  border: 6px solid var(--marine);
+  border-radius: 1.4rem;
+  background: var(--menthe);
+  overflow: hidden;
+  min-height: 18rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.maquette-barre {
+  background: var(--vert);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.maquette-carte {
+  margin: 0.6rem;
+  background: #fff;
+  border-radius: 0.8rem;
+  padding: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.maquette-carte p {
+  margin: 0;
+}
+
+.maquette-titre {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.maquette-niveau {
+  align-self: flex-start;
+  background: var(--ambre);
+  color: var(--marine);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 1rem;
+  padding: 0 0.5rem;
+}
+
+.maquette-images {
+  display: flex;
+  justify-content: space-around;
+  font-size: 1.6rem;
+  padding: 0.3rem 0;
+}
+
+.maquette-consigne {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--texte-discret);
+}
+
+.maquette-bouton {
+  margin-top: auto;
+  background: var(--vert);
+  color: #fff;
+  text-align: center;
+  border-radius: 0.6rem;
+  padding: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tous-niveaux {
+  margin: 0.5rem 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tous-niveaux li {
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.4rem;
+}
+
+.tous-niveaux li.actif {
+  background: var(--menthe);
+}
+
+/* Nom d'exercice cliquable et fenêtre de détail (Préparation). */
+.lien-exercice {
+  all: unset;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--marine);
+  text-decoration: underline;
+  text-decoration-color: var(--bordure);
+  text-underline-offset: 3px;
+}
+
+.lien-exercice:hover {
+  text-decoration-color: var(--vert);
+}
+
+.lien-exercice:focus-visible {
+  outline: 3px solid var(--ambre);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+.fenetre-exercice {
+  width: min(48rem, 94vw);
+  max-height: 90vh;
+  border: 0;
+  border-top: 5px solid var(--vert);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.fenetre-exercice::backdrop {
+  background: rgba(27, 42, 65, 0.35);
+}
+
+.fenetre-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.fenetre-entete p {
+  margin: 0;
+}
+
+.fenetre-entete .bouton-secondaire-vert {
+  margin-top: 0;
+}
+
+.fenetre-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
 }

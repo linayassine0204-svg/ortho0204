@@ -18,6 +18,10 @@ Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
    - **+ Ajouter depuis la bibliothèque** ouvre la bibliothèque dans un **panneau latéral** : le
      composant `<BibliothequeSelecteur>` réutilisé tel quel (mode sélection, filtres pré-réglés sur le
      patient, liste et aperçu côte à côte), avec un seul bouton « Ajouter au plan ».
+   - **Cliquer sur le nom d'un exercice** (plan ou suggestion) ouvre sa **fenêtre de détail** :
+     à quoi il sert, consigne, maquette fictive de l'écran de la famille, matériel, durée, âge, et
+     les consignes des 3 niveaux ; on peut y choisir le niveau et l'ajouter au plan. C'est le même
+     aperçu (`<ApercuExercice>`) que dans la bibliothèque.
    - **Suggestions** juste en dessous (règles simples, voir plus bas) : chaque ligne donne la raison,
      un niveau modifiable, « Ajouter au plan » ou « Écarter » ; « Tout ajouter », « Proposer d'autres
      suggestions ».
@@ -109,7 +113,7 @@ Code : `apps/web/lib/client/dictee.ts`.
 | `PATCH /api/patients/:id/seances/:seanceId/elements/:elementId`  | `{ retenu: true }`, `{ niveau }` ou `{ exerciceId }` (remplacer) |
 | `DELETE /api/patients/:id/seances/:seanceId/elements/:elementId` | retirer                                                          |
 | `PUT /api/patients/:id/seances/:seanceId/ordre`                  | `{ elementIds }` : ordre du plan (tous les exercices retenus)    |
-| `POST /api/patients/:id/seances/:seanceId/proposition`           | proposer à nouveau (les retenus restent)                         |
+| `POST /api/patients/:id/seances/:seanceId/proposition`           | d'autres suggestions que celles affichées ; `aucuneAutre` sinon  |
 | `PATCH /api/patients/:id/seances/:seanceId`                      | `notes`, `pointsAReprendre`, `objectifs`, `materiel`             |
 | `POST /api/patients/:id/seances/:seanceId/terminer`              | terminer la séance                                               |
 | `POST /api/patients/:id/seances/:seanceId/reutiliser`            | réutiliser cette séance passée : préparation pré-remplie         |

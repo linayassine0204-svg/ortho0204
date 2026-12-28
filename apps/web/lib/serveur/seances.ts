@@ -192,6 +192,8 @@ async function insererPropositions(
   patientId: string,
   seanceId: string,
   maintenant: Date,
+  /** Exercices à ne pas reproposer en plus de ceux de la séance (« autres suggestions »). */
+  autresExclus: string[] = [],
 ) {
   const presents = await prisma.elementSeance.findMany({
     where: { seanceId },
@@ -201,7 +203,7 @@ async function insererPropositions(
     prisma,
     acteur,
     patientId,
-    presents.map((p) => p.exerciceId),
+    [...presents.map((p) => p.exerciceId), ...autresExclus],
     maintenant,
   );
   const depart = Math.max(0, ...presents.map((p) => p.ordre));
@@ -496,8 +498,9 @@ export async function retirerElementSeance(
 }
 
 /**
- * « Proposer à nouveau » : les propositions en attente sont remplacées par un nouveau
- * calcul ; les exercices retenus ne bougent pas et ne sont pas reproposés.
+ * « Proposer d'autres suggestions » : les suggestions affichées sont remplacées par
+ * d'AUTRES exercices (même règles : pathologie, âge). Les exercices du plan ne bougent pas.
+ * S'il n'en reste aucun autre, les suggestions actuelles sont gardées et `aucuneAutre` le dit.
  */
 export async function reproposer(
   prisma: PrismaClient,
@@ -508,12 +511,29 @@ export async function reproposer(
 ) {
   await autoriser(prisma, acteur, patientId);
   await seanceDuPatient(prisma, patientId, seanceId);
-  await prisma.$transaction(async (tx) => {
-    await tx.elementSeance.deleteMany({ where: { seanceId, retenu: false } });
-    await insererPropositions(tx, acteur, patientId, seanceId, maintenant);
-  });
-  return elementsDe(prisma, seanceId);
+  const affichees = (
+    await prisma.elementSeance.findMany({
+      where: { seanceId, retenu: false },
+      select: { exerciceId: true },
+    })
+  ).map((e) => e.exerciceId);
+  const remplacees = await prisma
+    .$transaction(async (tx) => {
+      await tx.elementSeance.deleteMany({ where: { seanceId, retenu: false } });
+      await insererPropositions(tx, acteur, patientId, seanceId, maintenant, affichees);
+      const nouvelles = await tx.elementSeance.count({ where: { seanceId, retenu: false } });
+      // Aucune autre suggestion possible : on annule (les suggestions affichées restent).
+      if (nouvelles === 0 && affichees.length > 0) throw new AucuneAutre();
+      return true;
+    })
+    .catch((e: unknown) => {
+      if (e instanceof AucuneAutre) return false;
+      throw e;
+    });
+  return { elements: await elementsDe(prisma, seanceId), aucuneAutre: !remplacees };
 }
+
+class AucuneAutre extends Error {}
 
 /**
  * Nouvel ordre du plan de séance : la liste doit contenir exactement les exercices retenus
