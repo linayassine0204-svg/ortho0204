@@ -17,6 +17,7 @@ import { can, type Acteur } from "./droits";
 import { erreurs } from "./erreurs";
 import { listerExercices } from "./exercices";
 import { journaliserAcces } from "./journal";
+import { enregistrerProchaineSeance, versDateIso } from "./prochaine-seance";
 import { ageEnAnnees, patientAutorise } from "./patients";
 import { ficheSeancePdf } from "./pdf-seance";
 
@@ -359,7 +360,15 @@ export async function lirePreparation(
     });
   }
 
+  const { prochaineSeance } = await prisma.patient.findUniqueOrThrow({
+    where: { id: patientId },
+    select: { prochaineSeance: true },
+  });
+
   return {
+    /** Prochaine séance déjà fixée (AAAA-MM-JJ) : proposée à la fin de la séance. */
+    prochaineSeance: versDateIso(prochaineSeance),
+    aujourdhui: jourLocal(maintenant).date,
     seance: {
       id: seance.id,
       date: seance.date,
@@ -614,20 +623,26 @@ export async function modifierSeance(
 /**
  * Fin de séance : elle ne se modifie plus, ses notes et points à reprendre
  * alimentent le résumé de la suivante. Les propositions jamais acceptées sont retirées.
+ * On peut fixer en même temps la date de la prochaine séance (fin du programme à la maison).
  */
 export async function terminerSeance(
   prisma: PrismaClient,
   acteur: Acteur,
   patientId: string,
   seanceId: string,
+  options: { prochaineSeance?: string | null } = {},
   maintenant = new Date(),
 ) {
   await autoriser(prisma, acteur, patientId);
   await seanceDuPatient(prisma, patientId, seanceId);
-  await prisma.$transaction([
-    prisma.elementSeance.deleteMany({ where: { seanceId, retenu: false } }),
-    prisma.seance.update({ where: { id: seanceId }, data: { termineeLe: maintenant } }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    // Date de la prochaine séance (facultative) : vérifiée avant de clore la séance.
+    if (options.prochaineSeance !== undefined) {
+      await enregistrerProchaineSeance(tx, patientId, options.prochaineSeance, maintenant);
+    }
+    await tx.elementSeance.deleteMany({ where: { seanceId, retenu: false } });
+    await tx.seance.update({ where: { id: seanceId }, data: { termineeLe: maintenant } });
+  });
   await journaliserAcces(prisma, {
     userId: acteur.id,
     patientId,

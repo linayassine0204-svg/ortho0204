@@ -185,6 +185,8 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       nom: "Exemple",
       medecinNom: "Dr Martin (fictif)",
       medecinContact: "01 00 00 00 00",
+      // Séances toutes les 2 semaines (fictif) : le programme est à faire jusque-là.
+      prochaineSeance: moinsJours(aujourdhui, -14),
       dateNaissance: naissance(aujourdhui, 7),
       notes: "Patiente fictive. Difficultés de conscience phonologique.",
       pathologies: {
@@ -338,6 +340,7 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
         numero: 1,
         envoyeLe: debutProgrammes,
         envoyeParId: ortho.id,
+        jusquAu: programme.id === programmeLea.id ? lea.prochaineSeance : null,
         contenu: JSON.parse(JSON.stringify(contenuProgramme(complet.elements))),
       },
     });

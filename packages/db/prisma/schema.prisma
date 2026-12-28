@@ -261,6 +261,8 @@ model Patient {
   /// Médecin prescripteur (nom, et un moyen de contact libre : téléphone, adresse…).
   medecinNom     String?
   medecinContact String?
+  /// Date de la prochaine séance (saisie par l'orthophoniste) : fin du programme à la maison.
+  prochaineSeance DateTime? @db.Date
   /// Compte de l'application pour un patient adolescent ou adulte (null pour un enfant).
   compteUserId   String?  @unique
   createdAt      DateTime @default(now())
@@ -475,6 +477,8 @@ model VersionProgramme {
   numero      Int
   envoyeLe    DateTime @default(now())
   envoyeParId String?
+  /// À faire jusqu'à cette date (prochaine séance au moment de l'envoi), ou sans fin.
+  jusquAu     DateTime? @db.Date
   /// Contenu figé (type ElementEnvoye[] de packages/shared/src/programme.ts).
   contenu     Json
 

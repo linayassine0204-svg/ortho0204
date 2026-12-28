@@ -114,6 +114,25 @@ export function routePublique(
 }
 
 /** Lit et valide le corps JSON. Erreur générique si invalide (sans écho des valeurs). */
+/** Comme lireCorps, mais un corps vide vaut `{}` (champs tous facultatifs). */
+export async function lireCorpsFacultatif<S extends z.ZodType>(
+  req: NextRequest,
+  schema: S,
+): Promise<z.output<S>> {
+  const texte = await req.text();
+  let brut: unknown = {};
+  if (texte.trim() !== "") {
+    try {
+      brut = JSON.parse(texte);
+    } catch {
+      throw erreurs.donneesInvalides();
+    }
+  }
+  const resultat = schema.safeParse(brut);
+  if (!resultat.success) throw erreurs.donneesInvalides();
+  return resultat.data;
+}
+
 export async function lireCorps<S extends z.ZodType>(
   req: NextRequest,
   schema: S,

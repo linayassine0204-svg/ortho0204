@@ -5,6 +5,7 @@ import type {
   PatientBibliotheque,
   RecherchePatients,
 } from "@app/shared";
+import { jourLocal } from "@app/shared";
 import {
   can,
   type Acteur,
@@ -346,6 +347,9 @@ export async function lireFiche(prisma: PrismaClient, acteur: Acteur, patientId:
     invitationsEnAttente: p.invitations,
     medecinNom: p.medecinNom,
     medecinContact: p.medecinContact,
+    /** Prochaine séance (AAAA-MM-JJ) ou null. */
+    prochaineSeance: p.prochaineSeance ? p.prochaineSeance.toISOString().slice(0, 10) : null,
+    aujourdhui: jourLocal(maintenant).date,
     documents: p.documents,
     notes: p.notes,
     messagerieActivee: messagerieActivee(base),

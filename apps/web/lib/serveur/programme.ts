@@ -14,6 +14,7 @@ import { can, type Acteur } from "./droits";
 import { erreurs } from "./erreurs";
 import { journaliserAcces } from "./journal";
 import { patientAutorise } from "./patients";
+import { versDateIso } from "./prochaine-seance";
 
 // Programme d'exercices à la maison.
 // - L'orthophoniste compose le programme ACTIF du patient (brouillon toujours modifiable).
@@ -59,6 +60,7 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
   const famille = await prisma.patient.findUniqueOrThrow({
     where: { id: patientId },
     select: {
+      prochaineSeance: true,
       tuteurs: { select: { parent: { select: { id: true, prenom: true, nom: true } } } },
       compte: { select: { id: true, prenom: true, nom: true } },
       consentements: {
@@ -92,6 +94,10 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
     destinataires: comptes
       .filter((c) => consentants.has(c.id))
       .map((c) => ({ id: c.id, prenom: c.prenom, nom: c.nom })),
+    /** Date de la prochaine séance (AAAA-MM-JJ) : fin du programme, ou null. */
+    prochaineSeance: versDateIso(famille.prochaineSeance),
+    /** Aujourd'hui (heure de Paris), pour les délais affichés. */
+    aujourdhui: jourLocal(new Date()).date,
     /** Exercices de la dernière séance terminée (servent aux suggestions). */
     vusEnSeance: derniereSeance?.elements ?? [],
   };
@@ -242,11 +248,18 @@ export async function envoyerProgramme(prisma: PrismaClient, acteur: Acteur, pat
     const programme = await programmeActif(tx, patientId);
     if (!programme || programme.elements.length === 0) throw erreurs.programmeVide();
     const numero = (programme.versions[0]?.numero ?? 0) + 1;
+    // La famille voit « à faire jusqu'au … » : la prochaine séance, si elle est à venir.
+    const { prochaineSeance } = await tx.patient.findUniqueOrThrow({
+      where: { id: patientId },
+      select: { prochaineSeance: true },
+    });
+    const jusquAu = versDateIso(prochaineSeance);
     return tx.versionProgramme.create({
       data: {
         programmeId: programme.id,
         numero,
         envoyeParId: acteur.id,
+        jusquAu: jusquAu && jusquAu > jourLocal(new Date()).date ? prochaineSeance : null,
         contenu: JSON.parse(JSON.stringify(contenuProgramme(programme.elements))),
       },
     });
@@ -257,7 +270,11 @@ export async function envoyerProgramme(prisma: PrismaClient, acteur: Acteur, pat
     section: "programme",
     action: "MODIFICATION",
   });
-  return { numero: version.numero, envoyeLe: version.envoyeLe };
+  return {
+    numero: version.numero,
+    envoyeLe: version.envoyeLe,
+    jusquAu: versDateIso(version.jusquAu),
+  };
 }
 
 // ─── Lecture par la famille (mobile, espace famille du web) ────────────────
@@ -278,6 +295,8 @@ export async function lireProgrammeEnvoye(prisma: PrismaClient, acteur: Acteur, 
     titre: programme.titre,
     version: version.numero,
     envoyeLe: version.envoyeLe,
+    /** À faire jusqu'à cette date (prochaine séance), ou null : sans date de fin. */
+    jusquAu: versDateIso(version.jusquAu),
     elements: version.contenu as unknown as ElementEnvoye[],
   };
 }

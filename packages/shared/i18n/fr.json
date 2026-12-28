@@ -317,35 +317,28 @@
         "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles. Cherchez dans la bibliothèque."
       },
       "etapes": {
-        "choisir": "Choisir les exercices",
-        "choisirAide": "Pour chaque exercice : le niveau, puis les jours (cliquez sur un jour). Sans jour coché, choisissez combien de fois par semaine. Cliquez sur un nom pour voir l'exercice.",
-        "verifier": "Vérifier la semaine de {{prenom}}",
-        "verifierAide": "Ce que la famille verra sur l'application, jour par jour, une fois le programme envoyé.",
         "envoyer": "Partager avec la famille"
       },
       "colonnes": {
         "exercice": "Exercice",
         "niveau": "Niveau",
-        "jours": "Jours"
+        "parSemaine": "/ sem.",
+        "total": "Total",
+        "totalLong": "Total d'ici la prochaine séance ({{date}})",
+        "actions": "Ordre et retrait"
       },
       "semaine": {
-        "vide": "Ajoutez des exercices pour voir la semaine.",
-        "repos": "Repos",
         "libre": "Quand vous voulez dans la semaine :"
       },
       "motAjouter": "Ajouter un mot pour la famille",
       "motModifier": "Modifier le mot pour la famille",
       "annuler": "Annuler",
-      "joursInitiales": {
-        "LUNDI": "Lu",
-        "MARDI": "Ma",
-        "MERCREDI": "Me",
-        "JEUDI": "Je",
-        "VENDREDI": "Ve",
-        "SAMEDI": "Sa",
-        "DIMANCHE": "Di"
-      },
-      "foisLibre": "fois / sem., au choix"
+      "semaineType": "Semaine type de {{prenom}}",
+      "tableauAide": "Cliquez sur les jours de chaque exercice. Sans jour coché, choisissez combien de fois par semaine (au choix de la famille). Cliquez sur un nom pour voir l'exercice.",
+      "parJour": "Par jour",
+      "reposCourt": "–",
+      "foisAuChoix": "Fois par semaine, au choix de la famille",
+      "foisTotal": "{{n}} fois"
     },
     "conseils": {
       "titre": "Conseils pour la famille",
@@ -498,7 +491,6 @@
         "pied": "Document confidentiel (données de santé) — page {{page}} sur {{total}}"
       },
       "terminer": "Terminer la séance",
-      "terminerConfirmer": "Terminer la séance ? Elle sera enregistrée dans la Fiche, et ses notes et points à reprendre serviront à préparer la suivante.",
       "plan": {
         "titre": "Plan de la séance",
         "vide": "Le plan est vide : ajoutez une suggestion ci-dessous, ou un exercice de la bibliothèque.",
@@ -886,6 +878,39 @@
       "detailVoir": "Voir le détail",
       "detailFermer": "Fermer",
       "changerNiveau": "Passer au {{niveau}}"
+    },
+    "prochaineSeance": {
+      "titre": "Prochaine séance",
+      "choix": {
+        "semaine": "Dans 1 semaine",
+        "deuxSemaines": "Dans 2 semaines",
+        "mois": "Dans 1 mois"
+      },
+      "autre": "Autre date",
+      "sansDate": "Pas encore fixée",
+      "modifier": "Modifier",
+      "fixer": "Fixer la date",
+      "delai": {
+        "demain": "demain",
+        "jours": "dans {{n}} jours",
+        "semaines": "dans {{n}} semaines"
+      },
+      "programme": {
+        "avecDate": "À faire jusqu'à la prochaine séance, le",
+        "sansDate": "Prochaine séance pas encore fixée : le programme continue jusqu'au prochain envoi."
+      },
+      "fiche": {
+        "avecDate": "Prochaine séance :",
+        "sansDate": "Prochaine séance : pas encore fixée."
+      },
+      "fin": {
+        "titre": "Terminer la séance",
+        "aide": "La séance sera enregistrée dans la Fiche. Ses notes et points à reprendre serviront à préparer la suivante.",
+        "question": "Quand a lieu la prochaine séance ?",
+        "questionAide": "Le programme à la maison sera à faire jusqu'à cette date.",
+        "confirmer": "✓ Terminer la séance",
+        "annuler": "Annuler"
+      }
     }
   },
   "mobile": {
@@ -942,7 +967,9 @@
       "horsLigne": "Hors connexion. Programme enregistré le {{date}}.",
       "horsLigneSansCache": "Pas de connexion internet et aucun programme enregistré sur ce téléphone.",
       "erreur": "Le programme n'a pas pu être chargé.",
-      "enAttente": "Réalisations en attente d'envoi : {{n}}. Elles partiront dès le retour du réseau."
+      "enAttente": "Réalisations en attente d'envoi : {{n}}. Elles partiront dès le retour du réseau.",
+      "jusquAu": "Programme à faire jusqu'à la prochaine séance, le {{date}}.",
+      "finDepassee": "La date de la séance est passée. Continuez le programme : votre {{terme.professionnel}} vous enverra bientôt la suite."
     },
     "exercice": {
       "niveau": "Niv. {{n}}",
@@ -1080,6 +1107,7 @@
     "exerciceUtilise": "Cet exercice est utilisé dans un programme : il ne peut pas être supprimé.",
     "niveauLimite": "Ce niveau ne peut pas aller plus loin (niveaux 1 à 3).",
     "programmeVide": "Ajoutez au moins un exercice avant d'envoyer le programme.",
+    "prochaineSeanceInvalide": "La prochaine séance doit être entre demain et dans un an.",
     "consentementAudioRequis": "Votre accord est nécessaire avant d'enregistrer la voix.",
     "audioTypeRefuse": "Ce format d'enregistrement n'est pas accepté.",
     "audioTropGros": "Cet enregistrement est trop long.",
