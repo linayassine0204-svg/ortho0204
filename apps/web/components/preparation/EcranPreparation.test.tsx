@@ -203,7 +203,9 @@ describe("<EcranPreparation> : plan de la séance", () => {
 
   it("réordonner le plan (↑ ↓) : l'ordre est envoyé au serveur", async () => {
     afficher([vue(ex("e2"), 1), vue(ex("e3"), 1)]);
-    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.plan.descendre`)} : Syllabes` }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${t("web.exercices.descendre")} : Syllabes` }),
+    );
     await waitFor(() =>
       expect(appels[0]).toMatchObject({
         url: "/api/patients/p1/seances/seance1/ordre",
@@ -221,7 +223,7 @@ describe("<EcranPreparation> : plan de la séance", () => {
     afficher([]);
     expect(tiroir().hasAttribute("open")).toBe(false);
     fireEvent.click(
-      screen.getByRole("button", { name: `+ ${t(`${P}.plan.ajouterBibliotheque`)}` }),
+      screen.getByRole("button", { name: `+ ${t("web.exercices.ajouterBibliotheque")}` }),
     );
     expect(tiroir().hasAttribute("open")).toBe(true);
     const panneau = within(tiroir());
@@ -252,7 +254,9 @@ describe("<EcranPreparation> : détail d'un exercice", () => {
   it("cliquer sur une suggestion ouvre son détail : à quoi elle sert, maquette, 3 niveaux", () => {
     afficher([suggestion]);
     expect(fenetre().hasAttribute("open")).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.detail.voir`)} : Rimes` }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${t("web.exercices.detailVoir")} : Rimes` }),
+    );
     expect(fenetre().hasAttribute("open")).toBe(true);
     const f = within(fenetre());
     expect(f.getByText("Description fictive.")).toBeTruthy();
@@ -268,7 +272,9 @@ describe("<EcranPreparation> : détail d'un exercice", () => {
 
   it("depuis le détail : choisir le niveau 3 et ajouter au plan", async () => {
     afficher([suggestion]);
-    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.detail.voir`)} : Rimes` }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${t("web.exercices.detailVoir")} : Rimes` }),
+    );
     const f = within(fenetre());
     fireEvent.click(f.getByLabelText(t("web.bibliotheque.niveauCourt", { niveau: 3 })));
     expect(f.getByRole("img", { name: /niveau 3/ })).toBeTruthy();

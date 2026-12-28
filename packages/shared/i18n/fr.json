@@ -460,11 +460,7 @@
         "titre": "Plan de la séance",
         "vide": "Le plan est vide : ajoutez une suggestion ci-dessous, ou un exercice de la bibliothèque.",
         "resume": "{{n}} exercices · {{minutes}} min",
-        "niveau": "Niveau",
-        "monter": "Monter",
-        "descendre": "Descendre",
         "retirer": "Retirer du plan",
-        "ajouterBibliotheque": "Ajouter depuis la bibliothèque",
         "suggestions": "Suggestions",
         "suggestionsAide": "Choisies par des règles simples : pathologie et âge de {{prenom}}, niveau suivant si les derniers résultats à la maison sont bons.",
         "ajouter": "Ajouter au plan",
@@ -486,17 +482,11 @@
         "retirer": "Retirer"
       },
       "tiroir": {
-        "titre": "Bibliothèque",
-        "fermer": "Fermer la bibliothèque",
         "ajouter": "Ajouter au plan"
       },
       "detail": {
-        "titre": "Détail de l'exercice",
-        "voir": "Voir le détail",
-        "fermer": "Fermer",
         "dansLePlan": "Dans le plan, au niveau {{niveau}}",
-        "ajouter": "Ajouter au plan ({{niveau}})",
-        "changerNiveau": "Passer au {{niveau}}"
+        "ajouter": "Ajouter au plan ({{niveau}})"
       },
       "barre": {
         "titre": "Séance en cours",
@@ -841,6 +831,18 @@
       "erreur": "La dictée s'est arrêtée. Vous pouvez réessayer.",
       "court": "Dictée indisponible.",
       "indisponible": "Dictée indisponible dans ce navigateur (il enverrait la voix à un service externe) : saisissez les notes au clavier."
+    },
+    "exercices": {
+      "niveau": "Niveau",
+      "monter": "Monter",
+      "descendre": "Descendre",
+      "panneauTitre": "Bibliothèque",
+      "panneauFermer": "Fermer la bibliothèque",
+      "ajouterBibliotheque": "Ajouter depuis la bibliothèque",
+      "detailTitre": "Détail de l'exercice",
+      "detailVoir": "Voir le détail",
+      "detailFermer": "Fermer",
+      "changerNiveau": "Passer au {{niveau}}"
     }
   },
   "mobile": {
