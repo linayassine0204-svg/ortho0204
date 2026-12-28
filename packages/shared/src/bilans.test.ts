@@ -57,6 +57,7 @@ const donnees: DonneesBilan = {
       {
         elementId: "e1",
         titre: "Rimes",
+        niveau: 1,
         prevues: 12,
         faites: 9,
         taux: 0.75,

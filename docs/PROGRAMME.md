@@ -5,15 +5,22 @@ la séance au cabinet).
 
 ## Écran `/patients/[id]/programme`
 
-- **À gauche, le programme actuel** : pour chaque exercice, le niveau (boutons − et + : « baisser
-  d'un niveau », « passer au niveau supérieur »), le rythme (fois par semaine, jours) et un mot pour
-  la famille. On peut aussi réordonner (↑ ↓) et retirer.
-- **À droite, le panneau Bibliothèque** : c'est le composant `<BibliothequeSelecteur>` de la tâche 4,
-  **réutilisé tel quel** en mode sélection. Ses filtres sont pré-réglés sur la pathologie et l'âge du
-  patient, et le bouton s'appelle « Ajouter au programme » (seule option ajoutée : `libelleAjouter`).
-- En haut : l'état de l'envoi (jamais envoyé, envoyé, modifications non envoyées), les personnes qui
-  verront le programme (seulement les comptes famille qui ont donné leur consentement), et le bouton
-  **Envoyer**.
+Même modèle que la Préparation (mêmes composants, dans `components/exercices/`) :
+
+- **Une liste compacte**, une ligne par exercice, colonnes alignées : numéro, icône, nom (et le mot
+  pour la famille, ou sinon la consigne), **niveau** (liste « Niv. 1 / 2 / 3 »), **rythme** en clair
+  (« Lun · Mer · Ven » ou « 3 fois / sem. »), puis ↑ ↓ ✕ discrets.
+- **Cliquer sur le rythme** ouvre les réglages sous la ligne : jours fixes, ou nombre de fois par
+  semaine, et le **mot pour la famille** (avec dictée locale *).
+- **Cliquer sur le nom** ouvre la fenêtre de détail : description, maquette fictive de l'écran de la
+  famille, matériel, les 3 niveaux ; on peut y changer de niveau.
+- **« + Ajouter depuis la bibliothèque »** ouvre un **panneau latéral** : c'est le composant
+  `<BibliothequeSelecteur>` de la tâche 4, **réutilisé tel quel** en mode sélection (filtres
+  pré-réglés sur la pathologie et l'âge du patient, bouton « Ajouter au programme »). Une croix le
+  ferme.
+- **Barre du bas, toujours visible** : l'état de l'envoi (jamais envoyé, envoyé le…, modifications
+  non envoyées), les personnes qui verront le programme (seulement les comptes famille qui ont donné
+  leur consentement), et le bouton **Envoyer à la famille** (« ✓ À jour » quand rien n'a changé).
 
 ## Règles
 
