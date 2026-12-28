@@ -376,8 +376,9 @@ function LignePlan({
           disabled={premier || occupe}
           onClick={() => onDeplacer(-1)}
           aria-label={`${t(`${P}.plan.monter`)} : ${el.titre}`}
+          title={t(`${P}.plan.monter`)}
         >
-          ↑
+          <IconeFleche sens="haut" />
         </button>
         <button
           type="button"
@@ -385,8 +386,9 @@ function LignePlan({
           disabled={dernier || occupe}
           onClick={() => onDeplacer(1)}
           aria-label={`${t(`${P}.plan.descendre`)} : ${el.titre}`}
+          title={t(`${P}.plan.descendre`)}
         >
-          ↓
+          <IconeFleche sens="bas" />
         </button>
         <button
           type="button"
@@ -394,8 +396,9 @@ function LignePlan({
           disabled={occupe}
           onClick={onRetirer}
           aria-label={`${t(`${P}.plan.retirer`)} : ${el.titre}`}
+          title={t(`${P}.plan.retirer`)}
         >
-          ✕
+          <IconeCroix />
         </button>
       </div>
     </li>
@@ -420,35 +423,74 @@ function LigneSuggestion({
 }) {
   return (
     <li className="ligne-suggestion" aria-label={el.titre}>
+      <span className="numero-plan numero-suggestion" aria-hidden="true">
+        +
+      </span>
       <IconeCategorie slug={el.categorie.slug} />
       <div className="ligne-plan-texte">
         <TitreCliquable titre={el.titre} onDetail={onDetail} />
-        <span className="discret">
+        <span className="discret ligne-consigne">
           {el.raison
             ? t(`${P}.seance.raisons.${el.raison}`)
             : t(`${P}.seance.origines.${el.origine}`)}
         </span>
       </div>
       <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
-      <button
-        type="button"
-        className="bouton-accepter"
-        disabled={occupe}
-        onClick={onAjouter}
-        aria-label={`${t(`${P}.plan.ajouter`)} : ${el.titre}`}
-      >
-        {t(`${P}.plan.ajouter`)}
-      </button>
-      <button
-        type="button"
-        className="bouton-lien"
-        disabled={occupe}
-        onClick={onEcarter}
-        aria-label={`${t(`${P}.plan.ecarter`)} : ${el.titre}`}
-      >
-        {t(`${P}.plan.ecarter`)}
-      </button>
+      <span className="duree-plan">
+        {t("web.bibliotheque.minutes", { minutes: el.dureeMinutes })}
+      </span>
+      <div className="ligne-plan-actions">
+        <button
+          type="button"
+          className="bouton-petit bouton-accepter"
+          disabled={occupe}
+          onClick={onAjouter}
+          aria-label={`${t(`${P}.plan.ajouter`)} : ${el.titre}`}
+        >
+          {t(`${P}.plan.ajouterCourt`)}
+        </button>
+        <button
+          type="button"
+          className="bouton-icone bouton-retirer"
+          disabled={occupe}
+          onClick={onEcarter}
+          aria-label={`${t(`${P}.plan.ecarter`)} : ${el.titre}`}
+          title={t(`${P}.plan.ecarter`)}
+        >
+          <IconeCroix />
+        </button>
+      </div>
     </li>
+  );
+}
+
+/** Petites icônes dessinées (traits), à la même taille partout. */
+function IconeFleche({ sens }: { sens: "haut" | "bas" }) {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+      <path
+        d={sens === "haut" ? "M10 16V4M5 9l5-5 5 5" : "M10 4v12M5 11l5 5 5-5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconeCroix() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+      <path
+        d="M5 5l10 10M15 5L5 15"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 

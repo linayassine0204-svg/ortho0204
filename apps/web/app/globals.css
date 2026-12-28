@@ -267,9 +267,9 @@ select,
 textarea,
 .lien {
   width: 100%;
-  min-height: 3rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--marine);
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #8796a8;
   border-radius: var(--rayon);
   background: #fff;
   color: var(--marine);
@@ -283,8 +283,8 @@ textarea {
 button,
 .bouton {
   display: inline-block;
-  min-height: 3rem;
-  padding: 0.75rem 1.4rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 1.1rem;
   border: none;
   border-radius: var(--rayon);
   background: var(--vert);
@@ -312,7 +312,7 @@ button:hover,
 .bouton-secondaire-vert {
   background: transparent;
   color: var(--vert-fonce);
-  border: 2px solid var(--vert);
+  border: 1.5px solid var(--vert);
   margin-top: 0.75rem;
 }
 
@@ -323,7 +323,7 @@ button:hover,
 .bouton-secondaire {
   background: transparent;
   color: var(--marine);
-  border: 2px solid var(--marine);
+  border: 1.5px solid var(--marine);
   width: 100%;
 }
 
@@ -746,13 +746,16 @@ legend {
   padding: 0.6rem;
 }
 
+/* Petites étiquettes : « Exemple » (le détail est au survol et dans l'aperçu), « Perso ». */
 .badge-a-valider,
 .badge-perso {
   align-self: flex-start;
   border-radius: 999px;
-  padding: 0.05rem 0.6rem;
-  font-size: 1rem;
-  margin-top: 0.2rem;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+  cursor: help;
 }
 
 .badge-a-valider {
@@ -836,7 +839,7 @@ legend {
 
 .onglet-niveau {
   position: relative;
-  min-height: 3rem;
+  min-height: 2.5rem;
   display: inline-flex;
   align-items: center;
   padding: 0.5rem 1.2rem;
@@ -987,9 +990,9 @@ legend {
 
 .bouton-icone,
 .bouton-niveau {
-  min-width: 3rem;
-  padding: 0.5rem;
-  font-size: 1.3rem;
+  min-width: 2.5rem;
+  padding: 0.4rem;
+  font-size: 1.15rem;
   line-height: 1;
 }
 
@@ -1036,8 +1039,8 @@ legend {
 
 .case-jour {
   position: relative;
-  min-width: 3rem;
-  min-height: 3rem;
+  min-width: 2.75rem;
+  min-height: 2.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1399,12 +1402,15 @@ legend {
   gap: 0.4rem;
 }
 
+/* Lignes du plan et des suggestions : mêmes colonnes, pour que niveau, durée et actions
+   tombent les uns sous les autres. */
 .ligne-plan,
 .ligne-suggestion {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) 5.75rem 3.75rem 7rem;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.75rem;
+  column-gap: 0.75rem;
+  padding: 0.45rem 0.6rem 0.45rem 0.75rem;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   background: #fff;
@@ -1414,52 +1420,128 @@ legend {
   border-left: 4px solid var(--vert);
 }
 
+.ligne-plan:hover {
+  border-color: #a9bfb9;
+  border-left-color: var(--vert);
+}
+
 .numero-plan {
-  flex: none;
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
   background: var(--vert);
   color: #fff;
   font-weight: 700;
+  font-size: 0.9rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
+.numero-suggestion {
+  background: transparent;
+  color: var(--vert-fonce);
+  border: 2px dashed var(--vert);
+  font-size: 1rem;
+}
+
+.ligne-plan .icone-exercice,
+.ligne-suggestion .icone-exercice {
+  justify-self: center;
+}
+
 .ligne-plan-texte {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  line-height: 1.35;
 }
 
 .ligne-consigne {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 0.95rem;
 }
 
 .choix-niveau-compact {
-  flex: none;
-  width: 6.5rem;
-  min-height: 2.5rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.95rem;
+  border-color: var(--bordure);
+}
+
+.choix-niveau-compact:hover {
+  border-color: var(--marine);
 }
 
 .duree-plan {
-  flex: none;
   color: var(--texte-discret);
   white-space: nowrap;
+  text-align: right;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .ligne-plan-actions {
-  flex: none;
   display: flex;
-  gap: 0.25rem;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.15rem;
 }
 
-.bouton-retirer {
+/* Boutons-icônes discrets : visibles, mais ils ne crient pas. */
+.ligne-plan-actions .bouton-icone {
+  width: 2.25rem;
+  min-width: 0;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--texte-discret);
+  border-radius: 0.4rem;
+}
+
+.ligne-plan-actions .bouton-icone:hover:not(:disabled) {
+  background: var(--menthe);
+  color: var(--marine);
+}
+
+.ligne-plan-actions .bouton-icone:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.ligne-plan-actions .bouton-retirer:hover:not(:disabled) {
+  background: #fbeaea;
   color: #8a1c13;
+}
+
+.bouton-petit {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.95rem;
+}
+
+/* Écran étroit : niveau et actions passent sous le titre. */
+@media (max-width: 56rem) {
+  .ligne-plan,
+  .ligne-suggestion {
+    grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) auto;
+    row-gap: 0.4rem;
+  }
+  .ligne-plan .choix-niveau-compact,
+  .ligne-suggestion .choix-niveau-compact {
+    grid-column: 3;
+    width: 6rem;
+  }
+  .ligne-plan-actions {
+    grid-column: 4;
+  }
 }
 
 .bouton-ajouter-plan {
@@ -1468,13 +1550,23 @@ legend {
   color: var(--marine);
 }
 
+/* Suggestions : même largeur que le plan (colonnes alignées), séparées par un filet. */
 .suggestions {
-  background: var(--menthe);
-  border-radius: var(--rayon);
-  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--bordure);
+  padding-top: 0.9rem;
+  margin-top: 0.4rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.suggestions > p {
+  color: var(--texte-discret);
+  font-size: 0.95rem;
+}
+
+.ligne-suggestion {
+  background: #fafcfb;
 }
 
 .suggestions h3,
@@ -1484,10 +1576,6 @@ legend {
 
 .ligne-suggestion {
   border-style: dashed;
-}
-
-.ligne-suggestion .bouton-accepter {
-  flex: none;
 }
 
 .bouton-accepter {
@@ -1504,13 +1592,6 @@ legend {
 
 .suggestions .bouton-secondaire-vert {
   margin-top: 0;
-}
-
-@media (max-width: 40rem) {
-  .ligne-plan,
-  .ligne-suggestion {
-    flex-wrap: wrap;
-  }
 }
 
 .a-preparer {

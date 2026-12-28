@@ -244,7 +244,9 @@ export function BibliothequeSelecteur(props: BibliothequeSelecteurProps) {
                       </span>
                     )}
                     {e.aValider && (
-                      <span className="badge-a-valider">{t("web.bibliotheque.aValider")}</span>
+                      <span className="badge-a-valider" title={t("web.bibliotheque.aValider")}>
+                        {t("web.bibliotheque.aValiderCourt")}
+                      </span>
                     )}
                     {e.perso && <span className="badge-perso">{t("web.bibliotheque.perso")}</span>}
                   </span>

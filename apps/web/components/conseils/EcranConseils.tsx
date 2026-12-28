@@ -273,7 +273,11 @@ function CarteModele({
         <span className="etiquette">{tranche(modele)}</span>
         {dejaEnvoye && <span className="badge-perso">{t("web.conseils.dejaEnvoye")}</span>}
       </div>
-      {modele.aValider && <span className="badge-a-valider">{t("web.conseils.aValider")}</span>}
+      {modele.aValider && (
+        <span className="badge-a-valider" title={t("web.conseils.aValider")}>
+          {t("web.conseils.aValiderCourt")}
+        </span>
+      )}
       <Blocs aFaire={modele.aFaire} aEviter={modele.aEviter} />
       <div className="actions-conseil">
         <button type="button" className="bouton" onClick={onTelQuel}>
@@ -494,7 +498,9 @@ function TableauEnvoyes({
                 <strong>{c.titre}</strong>
                 <span className="discret"> — {origine[c.origine]}</span>
                 {c.aValider && (
-                  <span className="badge-a-valider">{t("web.conseils.aValider")}</span>
+                  <span className="badge-a-valider" title={t("web.conseils.aValider")}>
+                    {t("web.conseils.aValiderCourt")}
+                  </span>
                 )}
               </td>
               <td data-titre={t("web.conseils.colEnvoi")}>

@@ -91,7 +91,8 @@ describe("<EcranConseils>", () => {
     expect(carte.getByText("3 à 8 ans")).toBeTruthy();
     expect(carte.getByText("À faire")).toBeTruthy();
     expect(carte.getByText("À éviter")).toBeTruthy();
-    expect(carte.getByText(/à valider par un orthophoniste/)).toBeTruthy();
+    // Étiquette courte « Exemple », le détail au survol.
+    expect(carte.getByTitle(/à valider par un orthophoniste/).textContent).toBe("Exemple");
     expect(screen.getByText(/Langage oral\) et âge \(7 ans\)/)).toBeTruthy();
   });
 

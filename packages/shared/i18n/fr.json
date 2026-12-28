@@ -154,7 +154,8 @@
       "maquetteAlt": "Aperçu fictif de l'écran de la famille : {{titre}}, niveau {{niveau}}",
       "maquetteAujourdhui": "Aujourd'hui",
       "maquetteFait": "C'est fait",
-      "maquetteLegende": "Aperçu fictif de l'écran de la famille (pour se faire une idée)."
+      "maquetteLegende": "Aperçu fictif de l'écran de la famille (pour se faire une idée).",
+      "aValiderCourt": "Exemple"
     },
     "nouveauPatient": {
       "titre": "Nouveau patient",
@@ -357,7 +358,8 @@
       "arretOk": "Répétition arrêtée.",
       "renvoyer": "Ré-envoyer",
       "destinataires": "Visibles par : {{noms}}.",
-      "aucunDestinataire": "Personne ne peut encore voir les conseils : aucun parent relié n'a donné son consentement. (Les conseils sont destinés aux parents.)"
+      "aucunDestinataire": "Personne ne peut encore voir les conseils : aucun parent relié n'a donné son consentement. (Les conseils sont destinés aux parents.)",
+      "aValiderCourt": "Exemple"
     },
     "preparation": {
       "titre": "Préparer la séance",
@@ -464,7 +466,8 @@
         "autres": "Proposer d'autres suggestions",
         "aucuneSuggestion": "Pas de suggestion pour l'instant. Utilisez la bibliothèque, ou renseignez les pathologies dans la Fiche.",
         "resumeUn": "{{n}} exercice · {{minutes}} min",
-        "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles (pathologie, âge). Cherchez dans la bibliothèque."
+        "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles (pathologie, âge). Cherchez dans la bibliothèque.",
+        "ajouterCourt": "Ajouter"
       },
       "aPreparer": {
         "titre": "À préparer",

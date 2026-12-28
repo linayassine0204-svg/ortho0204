@@ -119,7 +119,11 @@ function ElementProgramme({
         <div className="element-titre">
           <strong>{el.titre}</strong>
           <span className="discret">{el.consigne}</span>
-          {el.aValider && <span className="badge-a-valider">{t("web.bibliotheque.aValider")}</span>}
+          {el.aValider && (
+            <span className="badge-a-valider" title={t("web.bibliotheque.aValider")}>
+              {t("web.bibliotheque.aValiderCourt")}
+            </span>
+          )}
         </div>
         <div className="element-ordre">
           <button
