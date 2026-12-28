@@ -1632,24 +1632,81 @@ legend {
   align-items: center;
 }
 
-.dictee {
+.champ-notes-entete {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.3rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
 }
 
-.bouton-dictee {
+.champ-notes-entete label {
+  font-weight: 700;
+}
+
+.dictee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Micro : rond, assez grand pour le doigt ; rouge pendant l'écoute. */
+.bouton-micro {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--vert);
   background: #fff;
   color: var(--vert-fonce);
-  border: 2px solid var(--vert);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.bouton-dictee.actif {
+.bouton-micro:hover {
+  background: var(--menthe);
+}
+
+.bouton-micro sup {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--marine);
+}
+
+.bouton-micro.actif {
   background: #8a1c13;
   border-color: #8a1c13;
   color: #fff;
+  animation: micro-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes micro-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(138, 28, 19, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton-micro.actif {
+    animation: none;
+  }
+}
+
+.statut-ecoute {
+  color: #8a1c13;
+  font-weight: 700;
+}
+
+.note-dictee {
+  font-size: 0.95rem;
+  color: var(--texte-discret);
+  margin: 0.25rem 0 0.75rem;
 }
 
 /* Bibliothèque en panneau latéral. */
@@ -2520,4 +2577,8 @@ legend {
   display: flex;
   justify-content: flex-end;
   margin-top: 0.75rem;
+}
+
+.bloc-notes .champ-notes {
+  margin-bottom: 1rem;
 }

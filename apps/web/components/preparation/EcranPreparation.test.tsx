@@ -325,6 +325,27 @@ describe("<EcranPreparation> : à préparer et notes", () => {
     expect(screen.getByRole("complementary").textContent).not.toContain(t(`${P}.terminer`));
   });
 
+  it("dictée locale possible : un micro (*) par champ, la note expliquée une seule fois", () => {
+    class FausseReconnaissance {
+      static available() {
+        return Promise.resolve("available");
+      }
+      get processLocally() {
+        return true;
+      }
+    }
+    vi.stubGlobal("SpeechRecognition", FausseReconnaissance);
+    afficher([]);
+    fireEvent.click(screen.getByText(t(`${P}.notes.replier`)));
+    const micros = screen.getAllByRole("button", { name: /^Dicter : / });
+    expect(micros).toHaveLength(2);
+    expect(micros[0]?.getAttribute("aria-label")).toContain(t(`${P}.notes.dicteeLocale`));
+    expect(micros[0]?.querySelector("svg")).toBeTruthy();
+    expect(micros[0]?.textContent).toBe("*");
+    expect(screen.getAllByText(t(`${P}.notes.dicteeLocale`))).toHaveLength(1);
+    expect(screen.queryByText(t(`${P}.notes.dicteeIndisponible`))).toBeNull();
+  });
+
   it("notes repliables, enregistrées ; dictée annoncée indisponible sans reconnaissance locale", async () => {
     afficher([]);
     fireEvent.click(screen.getByText(t(`${P}.notes.replier`)));

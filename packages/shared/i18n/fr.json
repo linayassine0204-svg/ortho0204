@@ -425,7 +425,7 @@
         "points": "Points à reprendre la prochaine fois",
         "enregistrer": "Enregistrer les notes",
         "enregistrees": "Notes enregistrées.",
-        "dicteeIndisponible": "Dictée indisponible : ce navigateur ne sait pas reconnaître la voix sans l'envoyer à un service externe. Saisissez les notes au clavier.",
+        "dicteeIndisponible": "Dictée indisponible dans ce navigateur (il enverrait la voix à un service externe) : saisissez les notes au clavier.",
         "replier": "Notes de la séance",
         "dicter": "Dicter",
         "arreter": "Arrêter la dictée",
@@ -433,7 +433,8 @@
         "installer": "Installer la dictée sur cet ordinateur",
         "installation": "Installation de la dictée…",
         "dicteeLocale": "La voix est reconnue sur cet ordinateur : rien n'est envoyé ailleurs.",
-        "dicteeErreur": "La dictée s'est arrêtée. Vous pouvez réessayer."
+        "dicteeErreur": "La dictée s'est arrêtée. Vous pouvez réessayer.",
+        "dicteeCourt": "Dictée indisponible."
       },
       "pdf": {
         "exporter": "Exporter la fiche (PDF)",

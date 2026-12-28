@@ -12,10 +12,39 @@ import {
 
 const abonnementVide = () => () => {};
 
+/**
+ * La dictée locale est-elle possible dans ce navigateur ? null côté serveur (inconnu).
+ * Rien n'est lancé : on regarde seulement si le navigateur la propose.
+ */
+export function useDicteePossible(): boolean | null {
+  return useSyncExternalStore(
+    abonnementVide,
+    () => dicteeLocalePossible(constructeurDictee()),
+    () => null,
+  );
+}
+
+/** Icône de micro (dessin simple, sans texte). */
+function IconeMicro() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+      <path
+        d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 type Etat = "pret" | "verification" | "a-installer" | "installation" | "ecoute" | "indisponible";
 
 /**
- * Bouton « Dicter » à côté d'un champ de notes. La voix n'est reconnue que SUR
+ * Micro à côté d'un champ de notes (l'astérisque renvoie à la note « reconnue sur cet
+ * ordinateur », affichée une fois sous les champs). La voix n'est reconnue que SUR
  * l'ordinateur : si le navigateur ne le garantit pas, pas de dictée (saisie au clavier).
  * La disponibilité locale n'est vérifiée qu'au clic (rien n'est lancé à l'ouverture).
  */
@@ -26,12 +55,7 @@ export function Dictee({
   libelle: string;
   onTexte: (texte: string) => void;
 }) {
-  // Lu dans le navigateur seulement (le serveur ne le connaît pas) ; rien n'est lancé.
-  const possible = useSyncExternalStore(
-    abonnementVide,
-    () => dicteeLocalePossible(constructeurDictee()),
-    () => null,
-  );
+  const possible = useDicteePossible();
   const [etat, setEtat] = useState<Etat>("pret");
   const [erreur, setErreur] = useState(false);
   const arreter = useRef<(() => void) | null>(null);
@@ -39,10 +63,10 @@ export function Dictee({
   // Arrêt de la dictée en quittant la page.
   useEffect(() => () => arreter.current?.(), []);
 
-  if (possible === null) return null;
+  if (!possible) return null;
   const C = constructeurDictee();
   if (etat === "indisponible" || !dicteeLocalePossible(C)) {
-    return <p className="aide">{t("web.preparation.notes.dicteeIndisponible")}</p>;
+    return <span className="statut statut-attente">{t("web.preparation.notes.dicteeCourt")}</span>;
   }
 
   function demarrer(C: NonNullable<ReturnType<typeof constructeurDictee>>) {
@@ -92,26 +116,27 @@ export function Dictee({
   const ecoute = etat === "ecoute";
   const action = ecoute ? t("web.preparation.notes.arreter") : t("web.preparation.notes.dicter");
   return (
-    <div className="dictee">
+    <span className="dictee">
       <button
         type="button"
-        className={`bouton-dictee ${ecoute ? "actif" : ""}`}
+        className={`bouton-micro ${ecoute ? "actif" : ""}`}
         aria-pressed={ecoute}
-        aria-label={`${action} : ${libelle}`}
+        aria-label={`${action} : ${libelle} (${t("web.preparation.notes.dicteeLocale")})`}
+        title={`${action} — ${t("web.preparation.notes.dicteeLocale")}`}
         disabled={etat === "verification"}
         onClick={cliquer}
       >
-        {action}
+        <IconeMicro />
+        <sup aria-hidden="true">*</sup>
       </button>
       {ecoute && (
-        <span className="statut" role="status">
+        <span className="statut statut-ecoute" role="status">
           {t("web.preparation.notes.ecoute")}
         </span>
       )}
       {erreur && (
         <span className="statut statut-attente">{t("web.preparation.notes.dicteeErreur")}</span>
       )}
-      <span className="aide">{t("web.preparation.notes.dicteeLocale")}</span>
-    </div>
+    </span>
   );
 }
