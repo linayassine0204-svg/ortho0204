@@ -20,3 +20,24 @@ export function taille(octets: number): string {
   if (octets < 1024 * 1024) return `${Math.max(1, Math.round(octets / 1024))} Ko`;
   return `${(octets / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;
 }
+
+/** Date AAAA-MM-JJ en clair : « mardi 23 décembre » (avec l'année si ce n'est pas celle de `reference`). */
+export function dateLongue(iso: string, reference?: string): string {
+  const memeAnnee = !reference || reference.slice(0, 4) === iso.slice(0, 4);
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(memeAnnee ? {} : { year: "numeric" }),
+  });
+}
+
+/** Date AAAA-MM-JJ courte : « mar. 23/12 ». */
+export function dateCourte(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const jour = d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short" });
+  const jj = iso.slice(8, 10);
+  const mm = iso.slice(5, 7);
+  return `${jour} ${jj}/${mm}`;
+}

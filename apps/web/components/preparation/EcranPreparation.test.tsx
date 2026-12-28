@@ -60,6 +60,8 @@ function vue(e: ExerciceBibliotheque, niveau: 1 | 2 | 3, autres: Partial<Element
 }
 
 const preparation = (elements: ElementSeanceVue[]): Preparation => ({
+  prochaineSeance: null,
+  aujourdhui: "2026-12-01",
   seance: {
     id: "seance1",
     date: new Date("2026-11-27T09:00:00Z"),
@@ -334,6 +336,42 @@ describe("<EcranPreparation> : à préparer et notes", () => {
     expect(within(barre).getByRole("button", { name: `✓ ${t(`${P}.terminer`)}` })).toBeTruthy();
     expect(within(barre).getByRole("link", { name: t(`${P}.pdf.exporter`) })).toBeTruthy();
     expect(screen.getByRole("complementary").textContent).not.toContain(t(`${P}.terminer`));
+  });
+
+  it("« Terminer la séance » : fenêtre avec la date de la prochaine séance, puis fin", async () => {
+    afficher([vue(ex("e2"), 1)]);
+    const fenetre = () => document.querySelector("dialog.fenetre-fin-seance") as HTMLDialogElement;
+    expect(fenetre().hasAttribute("open")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: `✓ ${t(`${P}.terminer`)}` }));
+    expect(fenetre().hasAttribute("open")).toBe(true);
+    const f = within(fenetre());
+    // Choix rapide : dans 2 semaines (aujourd'hui = mardi 1er décembre 2026).
+    fireEvent.click(f.getByRole("button", { name: /Dans 2 semaines/ }));
+    expect(f.getByRole("button", { name: /Dans 2 semaines/ }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    fireEvent.click(f.getByRole("button", { name: t("web.prochaineSeance.fin.confirmer") }));
+    await waitFor(() =>
+      expect(appels.find((a) => a.url.endsWith("/terminer"))).toMatchObject({
+        url: "/api/patients/p1/seances/seance1/terminer",
+        methode: "POST",
+        corps: { prochaineSeance: "2026-12-15" },
+      }),
+    );
+    await waitFor(() => expect(fenetre().hasAttribute("open")).toBe(false));
+  });
+
+  it("« Terminer la séance » : « Annuler » ne termine rien", () => {
+    afficher([vue(ex("e2"), 1)]);
+    fireEvent.click(screen.getByRole("button", { name: `✓ ${t(`${P}.terminer`)}` }));
+    const fenetre = document.querySelector("dialog.fenetre-fin-seance") as HTMLDialogElement;
+    fireEvent.click(
+      within(fenetre).getAllByRole("button", {
+        name: t("web.prochaineSeance.fin.annuler"),
+      })[0] as HTMLElement,
+    );
+    expect(fenetre.hasAttribute("open")).toBe(false);
+    expect(appels.some((a) => a.url.endsWith("/terminer"))).toBe(false);
   });
 
   it("dictée locale possible : un micro (*) par champ, la note expliquée une seule fois", () => {

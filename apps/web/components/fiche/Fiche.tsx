@@ -13,6 +13,7 @@ import { Documents } from "./Documents";
 import { FormulaireFiche } from "./FormulaireFiche";
 import { MessageriePatient } from "./MessageriePatient";
 import { SeancesFiche } from "./SeancesFiche";
+import { ProchaineSeance } from "@/components/seances/ProchaineSeance";
 
 /** Sous-partie Fiche du dossier patient. */
 export function Fiche({
@@ -81,6 +82,12 @@ export function Fiche({
       <div className="fiche-colonne">
         <section id="seances" className="carte" aria-labelledby="titre-seances">
           <h2 id="titre-seances">{t("web.fiche.seances.titre")}</h2>
+          <ProchaineSeance
+            patientId={fiche.id}
+            initial={fiche.prochaineSeance}
+            aujourdhui={fiche.aujourdhui}
+            variante="fiche"
+          />
           <SeancesFiche patientId={fiche.id} seances={seances} />
         </section>
         <section className="carte" aria-labelledby="titre-notes">

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contenuProgramme, t, type ExerciceBibliotheque } from "@app/shared";
+import { contenuProgramme, t, type ElementEnvoye, type ExerciceBibliotheque } from "@app/shared";
 import { EditeurProgramme } from "./EditeurProgramme";
 
 // Écran Programme (même modèle que la Préparation) : liste compacte, bibliothèque dans un
@@ -78,6 +78,7 @@ beforeEach(() => {
       }
       if (url.endsWith("/envoi"))
         return json({ version: { numero: 1, envoyeLe: "2026-11-27T10:00:00Z" } }, 201);
+      if (url.endsWith("/prochaine-seance")) return json({ date: corps.date });
       return new Response(null, { status: 204 });
     }),
   );
@@ -92,6 +93,7 @@ const G = "web.programme";
 function afficher(
   elements = [] as ReturnType<typeof element>[],
   vusEnSeance: { exerciceId: string; niveau: number }[] = [],
+  prochaineSeance: string | null = null,
 ) {
   render(
     <EditeurProgramme
@@ -102,6 +104,9 @@ function afficher(
         modifieDepuisEnvoi: false,
         destinataires: [{ id: "u1", prenom: "Julie", nom: "Exemple" }],
         vusEnSeance,
+        prochaineSeance,
+        // Mardi 1er décembre 2026.
+        aujourdhui: "2026-12-01",
       }}
       exercices={exercices}
       categories={[categorie]}
@@ -111,7 +116,8 @@ function afficher(
 
 const panneau = () => document.querySelector("dialog.tiroir-bibliotheque") as HTMLDialogElement;
 const fenetre = () => document.querySelector("dialog.fenetre-exercice") as HTMLDialogElement;
-const liste = () => screen.getByRole("list", { name: t(`${G}.actuel`) });
+const tableau = () => screen.getByRole("table", { name: t(`${G}.actuel`) });
+const ligne = (titre: string) => within(tableau()).getByRole("row", { name: titre });
 const ouvrirBibliotheque = () =>
   fireEvent.click(
     screen.getByRole("button", { name: `+ ${t("web.exercices.ajouterBibliotheque")}` }),
@@ -132,7 +138,7 @@ describe("<EditeurProgramme> : composer", () => {
       fireEvent.click(p.getByRole("button", { name: new RegExp(ex.titre) }));
       fireEvent.click(p.getByLabelText(t("web.bibliotheque.niveauCourt", { niveau: i + 1 })));
       fireEvent.click(p.getByRole("button", { name: new RegExp(`^${t(`${G}.ajouter`)}`) }));
-      await screen.findByRole("listitem", { name: ex.titre });
+      await screen.findByRole("row", { name: ex.titre });
     }
     expect(appels.filter((a) => a.url.endsWith("/programme/elements")).map((a) => a.corps)).toEqual(
       [
@@ -141,22 +147,22 @@ describe("<EditeurProgramme> : composer", () => {
         { exerciceId: "e3", niveau: 3 },
       ],
     );
-    expect(within(liste()).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText(/3 exercices · 9 fois par semaine en tout/)).toBeTruthy();
     // La croix ferme le panneau.
     fireEvent.click(p.getByRole("button", { name: t("web.exercices.panneauFermer") }));
     expect(panneau().hasAttribute("open")).toBe(false);
   });
 
-  it("niveau changé dans la liste (PATCH), ordre ↓ (PUT), retrait (DELETE)", async () => {
+  it("tableau : niveau 1 · 2 · 3 en un clic (PATCH), ordre ↑ (PUT), retrait (DELETE)", async () => {
     afficher([
       element(exercices[0] as ExerciceBibliotheque, 1, 1),
       element(exercices[2] as ExerciceBibliotheque, 1, 2),
     ]);
-    fireEvent.change(
-      screen.getByRole("combobox", { name: `${t("web.exercices.niveau")} : Sons ch / j` }),
-      { target: { value: "2" } },
-    );
+    const niveau2 = within(ligne("Sons ch / j")).getByRole("button", {
+      name: t("web.bibliotheque.niveauCourt", { niveau: 2 }),
+    });
+    expect(niveau2.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(niveau2);
     await waitFor(() =>
       expect(appels[0]).toMatchObject({
         url: "/api/patients/p1/programme/elements/el1",
@@ -165,45 +171,69 @@ describe("<EditeurProgramme> : composer", () => {
       }),
     );
     fireEvent.click(
-      screen.getByRole("button", { name: `${t("web.exercices.descendre")} : Grimaces` }),
+      screen.getByRole("button", { name: `${t("web.exercices.monter")} : Grimaces` }),
     );
-    expect(
-      screen.getByRole("button", { name: `${t("web.exercices.descendre")} : Grimaces` }),
-    ).toBeTruthy();
+    await waitFor(() => expect(appels.at(-1)?.url).toBe("/api/patients/p1/programme/ordre"));
     fireEvent.click(screen.getByRole("button", { name: `${t(`${G}.retirer`)} : Grimaces` }));
     await waitFor(() => expect(appels.at(-1)?.methode).toBe("DELETE"));
     await waitFor(() =>
-      expect(within(liste()).queryByRole("listitem", { name: "Grimaces" })).toBeNull(),
+      expect(within(tableau()).queryByRole("row", { name: "Grimaces" })).toBeNull(),
     );
   });
 
-  it("jours dans la ligne : un clic coche le jour ; sans jour, on choisit le nombre de fois", async () => {
+  it("une case par jour : un clic coche ; sans jour, on choisit le nombre de fois ; total par jour", async () => {
     afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
-    const semaine = () => screen.getByRole("list", { name: "Vérifier la semaine de Léa" });
-    const ligne = () => within(liste()).getByRole("listitem", { name: "Le lion qui ronronne" });
-    // Sans jour fixe : nombre de fois au choix, « quand vous voulez » dans la semaine.
-    const fois = within(ligne()).getByRole("combobox", { name: /Fois par semaine : Le lion/ });
+    const l = () => ligne("Le lion qui ronronne");
+    // Sans jour fixe : nombre de fois au choix, listé « quand vous voulez ».
+    const fois = within(l()).getByRole("combobox", { name: /Fois par semaine : Le lion/ });
     expect((fois as HTMLSelectElement).value).toBe("3");
+    expect(screen.getByText(/Le lion qui ronronne \(3 fois \/ sem\.\)/)).toBeTruthy();
     fireEvent.change(fois, { target: { value: "5" } });
     await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ foisParSemaine: 5 }));
-    expect(within(semaine()).getAllByText(t(`${G}.semaine.repos`))).toHaveLength(7);
 
-    const lundi = within(ligne()).getByRole("button", { name: t(`${G}.joursLongs.LUNDI`) });
-    expect(lundi.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(lundi);
+    const lundi = () =>
+      within(l()).getByRole("button", {
+        name: `${t(`${G}.joursLongs.LUNDI`)} : Le lion qui ronronne`,
+      });
+    expect(lundi().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(lundi());
     await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ jours: ["LUNDI"] }));
-    await waitFor(() =>
-      expect(
-        within(ligne())
-          .getByRole("button", { name: t(`${G}.joursLongs.LUNDI`) })
-          .getAttribute("aria-pressed"),
-      ).toBe("true"),
-    );
+    await waitFor(() => expect(lundi().getAttribute("aria-pressed")).toBe("true"));
     // Un jour coché : le nombre de fois suit les jours, plus de liste.
-    expect(within(ligne()).queryByRole("combobox", { name: /Fois par semaine/ })).toBeNull();
-    expect(within(ligne()).getByText("1 fois / sem.")).toBeTruthy();
-    const jourLundi = within(semaine()).getByRole("listitem", { name: "Lundi" });
-    expect(within(jourLundi).getByText("Le lion qui ronronne")).toBeTruthy();
+    expect(within(l()).queryByRole("combobox", { name: /Fois par semaine/ })).toBeNull();
+    const pied = within(tableau()).getAllByRole("row").at(-1) as HTMLElement;
+    expect(within(pied).getAllByRole("cell")[0]?.textContent).toBe("1");
+  });
+
+  it("prochaine séance : « jusqu'au … », total d'ici là, et modification (PUT)", async () => {
+    // Lun · Mer · Ven, prochaine séance dans 3 semaines (mardi 22 décembre).
+    const el = {
+      ...(element(exercices[1] as ExerciceBibliotheque, 2, 1) as ElementEnvoye),
+      jours: ["LUNDI", "MERCREDI", "VENDREDI"] as ("LUNDI" | "MERCREDI" | "VENDREDI")[],
+    };
+    afficher([el], [], "2026-12-22");
+    expect(screen.getByText("mardi 22 décembre")).toBeTruthy();
+    expect(screen.getByText(/dans 3 semaines/)).toBeTruthy();
+    expect(within(ligne("Le lion qui ronronne")).getByText("9 fois")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: t("web.prochaineSeance.modifier") }));
+    fireEvent.click(screen.getByRole("button", { name: /Dans 1 semaine/ }));
+    await waitFor(() =>
+      expect(appels.at(-1)).toMatchObject({
+        url: "/api/patients/p1/prochaine-seance",
+        methode: "PUT",
+        corps: { date: "2026-12-08" },
+      }),
+    );
+    await screen.findByText("mardi 8 décembre");
+    expect(within(ligne("Le lion qui ronronne")).getByText("3 fois")).toBeTruthy();
+  });
+
+  it("sans prochaine séance : pas de total, on peut fixer la date", () => {
+    afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
+    expect(screen.getByText(t("web.prochaineSeance.programme.sansDate"))).toBeTruthy();
+    expect(within(tableau()).queryByText("Total")).toBeNull();
+    expect(screen.getByRole("button", { name: t("web.prochaineSeance.fixer") })).toBeTruthy();
   });
 
   it("mot pour la famille : visible sous le nom ; clic → écrire, enregistrer", async () => {
@@ -226,17 +256,6 @@ describe("<EditeurProgramme> : composer", () => {
       screen.getByRole("button", { name: `${t(`${G}.motModifier`)} : Le lion qui ronronne` })
         .textContent,
     ).toContain("« Après le goûter (fictif). »");
-  });
-
-  it("3 étapes : choisir, vérifier la semaine, envoyer", () => {
-    afficher();
-    expect(screen.getByRole("heading", { name: /Choisir les exercices/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Vérifier la semaine de Léa/ })).toBeTruthy();
-    expect(
-      within(screen.getByRole("region", { name: t(`${G}.barre`) })).getByText(
-        t(`${G}.etapes.envoyer`),
-      ),
-    ).toBeTruthy();
   });
 
   it("cliquer sur le nom ouvre le détail (maquette, 3 niveaux) ; on peut y changer le niveau", async () => {
@@ -284,7 +303,7 @@ describe("<EditeurProgramme> : suggestions", () => {
     fireEvent.click(
       within(lion).getByRole("button", { name: `${t(`${G}.ajouter`)} : Le lion qui ronronne` }),
     );
-    await screen.findByRole("listitem", { name: "Le lion qui ronronne" });
+    await screen.findByRole("row", { name: "Le lion qui ronronne" });
     expect(appels.at(-1)?.corps).toEqual({ exerciceId: "e2", niveau: 3 });
     expect(noms()).not.toContain("Le lion qui ronronne");
   });

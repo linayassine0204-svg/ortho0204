@@ -9,6 +9,10 @@ export interface EtatProgramme {
   derniereVersion: { numero: number; envoyeLe: Date | string } | null;
   modifieDepuisEnvoi: boolean;
   destinataires: { id: string; prenom: string; nom: string }[];
+  /** Prochaine séance (AAAA-MM-JJ) : la semaine type se répète jusqu'à cette date. */
+  prochaineSeance: string | null;
+  /** Aujourd'hui (heure de Paris). */
+  aujourdhui: string;
   /** Exercices de la dernière séance au cabinet (pour les suggestions). */
   vusEnSeance: { exerciceId: string; niveau: number }[];
 }
@@ -129,7 +133,13 @@ export function useProgramme(patientId: string, initial: EtatProgramme) {
     setMessage({ type: "succes", texte: t("web.programme.envoiOk", { numero: d.version.numero }) });
   }
 
+  /** La date de fin a changé : la version envoyée n'est plus à jour. */
+  function marquerModifie() {
+    if (derniere) setModifie(true);
+  }
+
   return {
+    marquerModifie,
     elements,
     derniere,
     modifie,

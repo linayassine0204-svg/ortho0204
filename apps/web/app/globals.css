@@ -1106,59 +1106,6 @@ legend {
   border-radius: 0.2rem;
 }
 
-/* Étape 2 : la semaine vue par la famille. */
-.apercu-semaine {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--bordure);
-}
-
-.grille-semaine {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.4rem;
-}
-
-.grille-semaine > li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-height: 5.5rem;
-  padding: 0.5rem 0.55rem;
-  background: var(--menthe);
-  border: 1px solid #cfe5dd;
-  border-radius: 0.5rem;
-}
-
-.grille-semaine > li.repos {
-  background: #fff;
-  border-style: dashed;
-  border-color: var(--bordure);
-}
-
-.grille-semaine ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.grille-semaine ul li {
-  font-size: 0.9rem;
-  line-height: 1.25;
-  padding: 0.2rem 0.35rem;
-  background: #fff;
-  border-radius: 0.3rem;
-  border-left: 3px solid var(--vert);
-}
-
 .libre-semaine {
   margin: 0;
   padding: 0.5rem 0.75rem;
@@ -1176,66 +1123,325 @@ legend {
 }
 
 @media (max-width: 56rem) {
-  .grille-semaine {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .ligne-plan.entete-colonnes {
     display: none;
   }
 }
 
-/* Jours dans la ligne : 7 petites pastilles, un clic coche / décoche. */
-.jours-ligne {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
+/* ─── Tableau « semaine type » (Programme) : compact, une case par jour ─── */
 
-.jours-puces {
-  display: flex;
-  gap: 0.2rem;
-}
-
-.puce-jour {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 2rem;
-  padding: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--marine);
-  background: #fff;
+.tableau-programme-cadre {
+  overflow-x: auto;
   border: 1px solid var(--bordure);
-  border-radius: 0.4rem;
+  border-radius: var(--rayon);
+  background: #fff;
 }
 
-.puce-jour:hover {
+.tableau-programme {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tableau-programme th,
+.tableau-programme td {
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.tableau-programme thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--texte-discret);
+  border-bottom: 1px solid var(--bordure);
+  white-space: nowrap;
+}
+
+.tableau-programme thead abbr {
+  text-decoration: none;
+}
+
+.tableau-programme .col-exercice {
+  text-align: left;
+  padding-left: 0.75rem;
+  font-weight: inherit;
+}
+
+.tableau-programme .col-actions {
+  width: 1%;
+  white-space: nowrap;
+  padding-right: 0.5rem;
+}
+
+.tableau-programme .col-actions .ligne-plan-actions {
+  gap: 0;
+}
+
+.tableau-programme tbody tr + tr > *,
+.tableau-programme tbody .ligne-mot td {
+  border-top: 1px solid #e8edf2;
+}
+
+.tableau-programme tbody tr.ouverte {
+  background: #fbfdfc;
+}
+
+.cellule-exercice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 13rem;
+}
+
+.cellule-exercice .ligne-plan-texte {
+  min-width: 0;
+}
+
+.col-jour {
+  width: 2.1rem;
+}
+
+.case-semaine {
+  width: 1.85rem;
+  height: 1.85rem;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0.4rem;
+  background: #fff;
+  border: 1.5px solid #c3cdd8;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.case-semaine:hover {
   background: var(--menthe);
   border-color: var(--vert);
 }
 
-.puce-jour.actif {
+.case-semaine.actif {
+  background: var(--vert);
+  border-color: var(--vert);
+}
+
+.case-semaine.actif:hover {
+  background: var(--vert-fonce);
+}
+
+.niveau-segmente {
+  display: inline-flex;
+  border: 1px solid #c3cdd8;
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.niveau-segmente button {
+  min-width: 1.7rem;
+  min-height: 1.75rem;
+  padding: 0 0.35rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--marine);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.niveau-segmente button + button {
+  border-left: 1px solid #c3cdd8;
+}
+
+.niveau-segmente button:hover {
+  background: var(--menthe);
+}
+
+.niveau-segmente button.actif {
+  background: var(--vert);
+  color: #fff;
+}
+
+.col-fois {
+  min-width: 3.4rem;
+  font-weight: 600;
+}
+
+.fois-compact {
+  width: 3.1rem;
+  min-height: 1.75rem;
+  padding: 0 0.2rem;
+  font-size: 0.85rem;
+}
+
+.col-total {
+  white-space: nowrap;
+  color: var(--texte-discret);
+  font-size: 0.88rem;
+}
+
+.tableau-programme .ligne-plan-actions .bouton-icone {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+}
+
+/* Suggestions du programme : boutons plus petits, comme le tableau. */
+.programme-ecran .suggestions .bouton-petit,
+.programme-ecran .suggestions .actions button,
+.programme-ecran .suggestions .choix-niveau-compact {
+  min-height: 2rem;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.programme-ecran .suggestions .ligne-suggestion {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
+.tableau-programme tfoot th,
+.tableau-programme tfoot td {
+  font-size: 0.82rem;
+  color: var(--texte-discret);
+  border-top: 2px solid var(--marine);
+}
+
+.tableau-programme tfoot th {
+  text-align: left;
+  padding-left: 0.75rem;
+  font-weight: 600;
+}
+
+.tableau-programme .ligne-mot td {
+  text-align: left;
+  padding: 0 0.75rem 0.6rem;
+}
+
+.tableau-programme .reglages-programme {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 0;
+}
+
+/* Prochaine séance : une ligne, et le choix de la date en dessous. */
+.prochaine-seance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.prochaine-seance-programme {
+  padding: 0.5rem 0.75rem;
+  background: var(--menthe);
+  border-radius: 0.5rem;
+}
+
+.prochaine-seance-ligne {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.bouton-modifier-date {
+  margin-left: 0.4rem;
+  font-size: 0.92rem;
+}
+
+.choix-date-seance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.puce-choix {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 0;
+  height: 2rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #c3cdd8;
+  background: #fff;
+  color: var(--marine);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.puce-choix:hover {
+  background: #fff;
+  border-color: var(--vert);
+}
+
+.puce-choix.actif {
   background: var(--vert);
   border-color: var(--vert);
   color: #fff;
 }
 
-.puce-jour.actif:hover {
-  background: var(--vert-fonce);
+.puce-date {
+  font-size: 0.8rem;
+  opacity: 0.8;
 }
 
-.fois-libre {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.85rem;
+.puce-autre span {
+  white-space: nowrap;
 }
 
-.fois-libre select {
-  min-height: 1.75rem;
-  width: 3.25rem;
+.puce-autre input {
+  min-height: 0;
+  height: 1.6rem;
   padding: 0 0.3rem;
   font-size: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.fenetre-fin-seance {
+  width: min(36rem, 94vw);
+  border: 0;
+  border-top: 5px solid var(--vert);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+}
+
+.fenetre-fin-seance::backdrop {
+  background: rgba(27, 42, 65, 0.45);
+}
+
+.fenetre-fin-seance h2 {
+  margin: 0;
+}
+
+.question-fin {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+}
+
+/* Barre d'envoi du programme : plus basse. */
+.programme-ecran .barre-seance {
+  padding: 0.5rem 0.9rem;
+}
+
+.programme-ecran .barre-seance .bouton-terminer {
+  min-height: 2.25rem;
+  padding: 0.3rem 1rem;
+  font-size: 0.95rem;
+}
+
+.programme-ecran .bouton-ajouter-plan {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.95rem;
 }
 
 .texte-ok {
@@ -1250,9 +1456,6 @@ legend {
   .ligne-plan.ligne-programme,
   .ligne-suggestion.ligne-programme {
     grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) auto;
-  }
-  .ligne-programme .jours-ligne {
-    grid-column: 3 / -1;
   }
   .reglages-programme {
     margin-left: 0;

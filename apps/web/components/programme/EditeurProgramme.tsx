@@ -3,9 +3,9 @@
 import { useState } from "react";
 import {
   JOURS,
+  NIVEAUX,
   SUGGESTIONS_PROGRAMME_AFFICHEES,
-  jourLocal,
-  planSemaine,
+  foisJusquA,
   rythme,
   suggererProgramme,
   t,
@@ -28,7 +28,8 @@ import {
 import { FenetreExercice, PanneauBibliotheque } from "@/components/exercices/Fenetres";
 import { Message } from "@/components/Message";
 import { useProgramme, type EtatProgramme } from "./useProgramme";
-import { dateFr } from "@/lib/format";
+import { dateCourte, dateFr } from "@/lib/format";
+import { ProchaineSeance } from "@/components/seances/ProchaineSeance";
 
 export type { EtatProgramme } from "./useProgramme";
 
@@ -61,12 +62,19 @@ export function EditeurProgramme({
   const { elements, ajouter, modifier, deplacer, retirer } = programme;
   const [bibliotheque, setBibliotheque] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
-  /** Lignes dont une zone est ouverte sous la ligne : les jours, ou le mot pour la famille. */
-  const [ouverts, setOuverts] = useState<Record<string, Zone | undefined>>({});
-  const basculer = (id: string, zone: Zone) =>
-    setOuverts((o) => ({ ...o, [id]: o[id] === zone ? undefined : zone }));
+  /** Lignes dont le mot pour la famille est ouvert (zone sous la ligne). */
+  const [motsOuverts, setMotsOuverts] = useState<Set<string>>(new Set());
+  const basculerMot = (id: string) =>
+    setMotsOuverts((o) => {
+      const n = new Set(o);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const [prochaine, setProchaine] = useState(initial.prochaineSeance);
+  const jusquAu = prochaine && prochaine > initial.aujourdhui ? prochaine : null;
   const seancesSemaine = elements.reduce((n, e) => n + rythme(e.foisParSemaine, e.jours), 0);
-  const motOuvert = Object.values(ouverts).includes("mot");
+  const libres = elements.filter((e) => e.jours.length === 0);
 
   return (
     <div className="programme-ecran">
@@ -76,7 +84,7 @@ export function EditeurProgramme({
             <span className="numero-etape" aria-hidden="true">
               1
             </span>
-            {t(`${G}.etapes.choisir`)}
+            {t(`${G}.semaineType`, { prenom: patient.prenom })}
           </h2>
           {elements.length > 0 && (
             <span className="discret">
@@ -87,43 +95,99 @@ export function EditeurProgramme({
             </span>
           )}
         </div>
-        <p className="aide">{t(`${G}.etapes.choisirAide`)}</p>
+        <ProchaineSeance
+          patientId={patient.id}
+          initial={initial.prochaineSeance}
+          aujourdhui={initial.aujourdhui}
+          onChange={(d) => {
+            setProchaine(d);
+            programme.marquerModifie();
+          }}
+        />
 
         {elements.length === 0 ? (
           <p className="plan-vide">{t(`${G}.vide`)}</p>
         ) : (
           <>
-            <div className="ligne-plan ligne-programme entete-colonnes" aria-hidden="true">
-              <span />
-              <span />
-              <span>{t(`${G}.colonnes.exercice`)}</span>
-              <span>{t(`${G}.colonnes.niveau`)}</span>
-              <span>{t(`${G}.colonnes.jours`)}</span>
-              <span />
+            <p className="aide">{t(`${G}.tableauAide`)}</p>
+            <div className="tableau-programme-cadre">
+              <table className="tableau-programme" aria-label={t(`${G}.actuel`)}>
+                <thead>
+                  <tr>
+                    <th scope="col" className="col-exercice">
+                      {t(`${G}.colonnes.exercice`)}
+                    </th>
+                    <th scope="col">{t(`${G}.colonnes.niveau`)}</th>
+                    {JOURS.map((j) => (
+                      <th key={j} scope="col" className="col-jour">
+                        <abbr title={t(`${G}.joursLongs.${j}`)}>{t(`${G}.joursCourts.${j}`)}</abbr>
+                      </th>
+                    ))}
+                    <th scope="col" className="col-fois">
+                      {t(`${G}.colonnes.parSemaine`)}
+                    </th>
+                    {jusquAu && (
+                      <th scope="col" className="col-total">
+                        <abbr title={t(`${G}.colonnes.totalLong`, { date: dateCourte(jusquAu) })}>
+                          {t(`${G}.colonnes.total`)}
+                        </abbr>
+                      </th>
+                    )}
+                    <th scope="col" className="col-actions">
+                      <span className="visuellement-cache">{t(`${G}.colonnes.actions`)}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {elements.map((el, i) => (
+                    <LigneTableau
+                      key={el.elementId}
+                      el={el}
+                      premier={i === 0}
+                      dernier={i === elements.length - 1}
+                      jusquAu={jusquAu}
+                      aujourdhui={initial.aujourdhui}
+                      motOuvert={motsOuverts.has(el.elementId)}
+                      onBasculerMot={() => basculerMot(el.elementId)}
+                      onDetail={() => setDetail({ type: "element", el })}
+                      onModifier={(champs) => modifier(el, champs)}
+                      onDeplacer={(d) => deplacer(i, d)}
+                      onRetirer={() => retirer(el)}
+                    />
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colSpan={2}>
+                      {t(`${G}.parJour`)}
+                    </th>
+                    {JOURS.map((j) => {
+                      const n = elements.filter((e) => e.jours.includes(j)).length;
+                      return (
+                        <td key={j} className={n === 0 ? "repos" : ""}>
+                          {n === 0 ? t(`${G}.reposCourt`) : n}
+                        </td>
+                      );
+                    })}
+                    <td colSpan={jusquAu ? 3 : 2} />
+                  </tr>
+                </tfoot>
+              </table>
             </div>
-            <ol className="liste-plan" aria-label={t(`${G}.actuel`)}>
-              {elements.map((el, i) => (
-                <LigneProgramme
-                  key={el.elementId}
-                  el={el}
-                  numero={i + 1}
-                  premier={i === 0}
-                  dernier={i === elements.length - 1}
-                  ouvert={ouverts[el.elementId]}
-                  onBasculer={(zone) => basculer(el.elementId, zone)}
-                  onDetail={() => setDetail({ type: "element", el })}
-                  onModifier={(champs) => modifier(el, champs)}
-                  onDeplacer={(d) => deplacer(i, d)}
-                  onRetirer={() => retirer(el)}
-                />
-              ))}
-            </ol>
+            {libres.length > 0 && (
+              <p className="libre-semaine">
+                <strong>{t(`${G}.semaine.libre`)}</strong>{" "}
+                {libres
+                  .map((e) => `${e.titre} (${t(`${G}.foisSemaine`, { n: e.foisParSemaine })})`)
+                  .join(" · ")}
+              </p>
+            )}
           </>
         )}
         <button type="button" className="bouton-ajouter-plan" onClick={() => setBibliotheque(true)}>
           + {t("web.exercices.ajouterBibliotheque")}
         </button>
-        {motOuvert && <NoteDictee />}
+        {motsOuverts.size > 0 && <NoteDictee />}
 
         <Suggestions
           patient={patient}
@@ -134,8 +198,6 @@ export function EditeurProgramme({
           onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
         />
       </section>
-
-      <ApercuSemaine elements={elements} prenom={patient.prenom} />
 
       <BarreEnvoi programme={programme} destinataires={initial.destinataires} />
 
@@ -332,141 +394,146 @@ function Suggestions({
   );
 }
 
-type Zone = "mot";
-
 /**
- * Une ligne du programme : numéro, exercice (nom cliquable → détail) et, en dessous, le mot
- * pour la famille (ou un lien pour en écrire un), niveau, jours (clic : choix des jours sous
- * la ligne), ↑ ↓ ✕.
+ * Une ligne du tableau : exercice (nom → détail ; mot pour la famille dessous), niveau
+ * 1 · 2 · 3, une case par jour (un clic coche, enregistré tout de suite), fois par semaine
+ * (choisi seulement sans jour coché), total d'ici la prochaine séance, ↑ ↓ ✕.
  */
-function LigneProgramme({
+function LigneTableau({
   el,
-  numero,
   premier,
   dernier,
-  ouvert,
-  onBasculer,
+  jusquAu,
+  aujourdhui,
+  motOuvert,
+  onBasculerMot,
   onDetail,
   onModifier,
   onDeplacer,
   onRetirer,
 }: {
   el: ElementEnvoye;
-  numero: number;
   premier: boolean;
   dernier: boolean;
-  ouvert: Zone | undefined;
-  onBasculer: (zone: Zone) => void;
+  jusquAu: string | null;
+  aujourdhui: string;
+  motOuvert: boolean;
+  onBasculerMot: () => void;
   onDetail: () => void;
   onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
   onDeplacer: (decalage: -1 | 1) => void;
   onRetirer: () => void;
 }) {
-  const idZone = `zone-${el.elementId}`;
-  return (
-    <li className={`ligne-plan ligne-programme ${ouvert ? "ouverte" : ""}`} aria-label={el.titre}>
-      <span className="numero-plan" aria-hidden="true">
-        {numero}
-      </span>
-      <IconeCategorie slug={el.categorie.slug} />
-      <div className="ligne-plan-texte">
-        <TitreCliquable titre={el.titre} onDetail={onDetail} />
-        <button
-          type="button"
-          className={`lien-mot ${el.motFamille ? "" : "vide"}`}
-          aria-expanded={ouvert === "mot"}
-          aria-controls={idZone}
-          aria-label={`${t(el.motFamille ? `${G}.motModifier` : `${G}.motAjouter`)} : ${el.titre}`}
-          onClick={() => onBasculer("mot")}
-        >
-          <span aria-hidden="true">💬 </span>
-          {el.motFamille ? `« ${el.motFamille} »` : t(`${G}.motAjouter`)}
-        </button>
-      </div>
-      <ChoixNiveau
-        niveau={el.niveau}
-        titre={el.titre}
-        onNiveau={(niveau) => void onModifier({ niveau })}
-      />
-      <JoursLigne el={el} onModifier={onModifier} />
-      <ActionsLigne
-        titre={el.titre}
-        premier={premier}
-        dernier={dernier}
-        libelleRetirer={t(`${G}.retirer`)}
-        onDeplacer={onDeplacer}
-        onRetirer={onRetirer}
-      />
-      {ouvert === "mot" && (
-        <MotFamille
-          id={idZone}
-          el={el}
-          onModifier={onModifier}
-          onFermer={() => onBasculer("mot")}
-        />
-      )}
-    </li>
-  );
-}
-
-/**
- * Jours de l'exercice, directement dans la ligne : un clic sur un jour le coche ou le
- * décoche (enregistré tout de suite). Sans jour coché, on choisit juste en dessous combien
- * de fois dans la semaine la famille le fait, quand elle veut.
- */
-function JoursLigne({
-  el,
-  onModifier,
-}: {
-  el: ElementEnvoye;
-  onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
-}) {
+  const idMot = `zone-mot-${el.elementId}`;
   const basculerJour = (jour: Jour) => {
     const jours = el.jours.includes(jour)
       ? el.jours.filter((j) => j !== jour)
       : [...el.jours, jour];
     void onModifier({ jours });
   };
-  const libre = el.jours.length === 0;
+  const colonnes = jusquAu ? 13 : 12;
   return (
-    <div className="jours-ligne">
-      <div className="jours-puces" role="group" aria-label={`${t(`${G}.jours`)} : ${el.titre}`}>
+    <>
+      <tr className={`ligne-tableau ${motOuvert ? "ouverte" : ""}`} aria-label={el.titre}>
+        <th scope="row" className="col-exercice">
+          <div className="cellule-exercice">
+            <IconeCategorie slug={el.categorie.slug} />
+            <div className="ligne-plan-texte">
+              <TitreCliquable titre={el.titre} onDetail={onDetail} />
+              <button
+                type="button"
+                className={`lien-mot ${el.motFamille ? "" : "vide"}`}
+                aria-expanded={motOuvert}
+                aria-controls={idMot}
+                aria-label={`${t(el.motFamille ? `${G}.motModifier` : `${G}.motAjouter`)} : ${el.titre}`}
+                onClick={onBasculerMot}
+              >
+                <span aria-hidden="true">💬 </span>
+                {el.motFamille ? `« ${el.motFamille} »` : t(`${G}.motAjouter`)}
+              </button>
+            </div>
+          </div>
+        </th>
+        <td>
+          <div
+            className="niveau-segmente"
+            role="group"
+            aria-label={`${t("web.exercices.niveau")} : ${el.titre}`}
+          >
+            {NIVEAUX.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={el.niveau === n ? "actif" : ""}
+                aria-pressed={el.niveau === n}
+                aria-label={t("web.bibliotheque.niveauCourt", { niveau: n })}
+                onClick={() => el.niveau !== n && void onModifier({ niveau: n })}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </td>
         {JOURS.map((jour) => {
           const actif = el.jours.includes(jour);
           return (
-            <button
-              key={jour}
-              type="button"
-              className={`puce-jour ${actif ? "actif" : ""}`}
-              aria-pressed={actif}
-              aria-label={t(`${G}.joursLongs.${jour}`)}
-              title={t(`${G}.joursLongs.${jour}`)}
-              onClick={() => basculerJour(jour)}
-            >
-              {t(`${G}.joursInitiales.${jour}`)}
-            </button>
+            <td key={jour} className="col-jour">
+              <button
+                type="button"
+                className={`case-semaine ${actif ? "actif" : ""}`}
+                aria-pressed={actif}
+                aria-label={`${t(`${G}.joursLongs.${jour}`)} : ${el.titre}`}
+                title={t(`${G}.joursLongs.${jour}`)}
+                onClick={() => basculerJour(jour)}
+              >
+                <span aria-hidden="true">{actif ? "✓" : ""}</span>
+              </button>
+            </td>
           );
         })}
-      </div>
-      {libre ? (
-        <label className="fois-libre">
-          <select
-            value={el.foisParSemaine}
-            aria-label={`${t(`${G}.fois`)} : ${el.titre}`}
-            onChange={(e) => void onModifier({ foisParSemaine: Number(e.currentTarget.value) })}
-          >
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-          <span>{t(`${G}.foisLibre`)}</span>
-        </label>
-      ) : (
-        <span className="fois-libre discret">{t(`${G}.foisSemaine`, { n: el.jours.length })}</span>
+        <td className="col-fois">
+          {el.jours.length > 0 ? (
+            <span>{el.jours.length}</span>
+          ) : (
+            <select
+              className="fois-compact"
+              value={el.foisParSemaine}
+              aria-label={`${t(`${G}.fois`)} : ${el.titre}`}
+              title={t(`${G}.foisAuChoix`)}
+              onChange={(e) => void onModifier({ foisParSemaine: Number(e.currentTarget.value) })}
+            >
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          )}
+        </td>
+        {jusquAu && (
+          <td className="col-total">
+            {t(`${G}.foisTotal`, { n: foisJusquA(el, aujourdhui, jusquAu) })}
+          </td>
+        )}
+        <td className="col-actions">
+          <ActionsLigne
+            titre={el.titre}
+            premier={premier}
+            dernier={dernier}
+            libelleRetirer={t(`${G}.retirer`)}
+            onDeplacer={onDeplacer}
+            onRetirer={onRetirer}
+          />
+        </td>
+      </tr>
+      {motOuvert && (
+        <tr className="ligne-mot">
+          <td colSpan={colonnes}>
+            <MotFamille id={idMot} el={el} onModifier={onModifier} onFermer={onBasculerMot} />
+          </td>
+        </tr>
       )}
-    </div>
+    </>
   );
 }
 
@@ -513,59 +580,6 @@ function MotFamille({
   );
 }
 
-/**
- * Étape 2 : la semaine telle que la famille la verra (lundi → dimanche), recalculée à chaque
- * changement. Les exercices sans jour fixe sont listés à part (« quand vous voulez »).
- */
-function ApercuSemaine({ elements, prenom }: { elements: ElementEnvoye[]; prenom: string }) {
-  const plan = planSemaine(elements, jourLocal(new Date()).date);
-  return (
-    <section className="etape apercu-semaine" aria-labelledby="titre-semaine">
-      <h2 id="titre-semaine">
-        <span className="numero-etape" aria-hidden="true">
-          2
-        </span>
-        {t(`${G}.etapes.verifier`, { prenom })}
-      </h2>
-      <p className="aide">{t(`${G}.etapes.verifierAide`)}</p>
-      {elements.length === 0 ? (
-        <p className="discret">{t(`${G}.semaine.vide`)}</p>
-      ) : (
-        <>
-          <ol className="grille-semaine" aria-label={t(`${G}.etapes.verifier`, { prenom })}>
-            {plan.jours.map((j) => (
-              <li
-                key={j.jour}
-                className={j.elements.length === 0 ? "repos" : ""}
-                aria-label={t(`${G}.joursLongs.${j.jour}`)}
-              >
-                <strong>{t(`${G}.joursCourts.${j.jour}`)}</strong>
-                {j.elements.length === 0 ? (
-                  <span className="discret">{t(`${G}.semaine.repos`)}</span>
-                ) : (
-                  <ul>
-                    {j.elements.map((e) => (
-                      <li key={e.elementId}>{e.titre}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ol>
-          {plan.sansJourFixe.length > 0 && (
-            <p className="libre-semaine">
-              <strong>{t(`${G}.semaine.libre`)}</strong>{" "}
-              {plan.sansJourFixe
-                .map((e) => `${e.titre} (${t(`${G}.foisSemaine`, { n: e.foisParSemaine })})`)
-                .join(" · ")}
-            </p>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
-
 /** Barre du bas, toujours visible : état de l'envoi, destinataires, « Envoyer à la famille ». */
 function BarreEnvoi({
   programme,
@@ -584,7 +598,7 @@ function BarreEnvoi({
   return (
     <div className="barre-seance" role="region" aria-label={t(`${G}.barre`)}>
       <span className="numero-etape" aria-hidden="true">
-        3
+        2
       </span>
       <div className="barre-seance-texte">
         <span className="etiquette-etape">{t(`${G}.etapes.envoyer`)}</span>

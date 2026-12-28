@@ -22,6 +22,7 @@ import {
 import { FenetreExercice, PanneauBibliotheque } from "@/components/exercices/Fenetres";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
 import { Message } from "@/components/Message";
+import { FenetreFinSeance } from "@/components/seances/FinSeance";
 import type { MessageEcran } from "@/components/programme/useProgramme";
 import { envoyerJson } from "@/lib/client/api";
 import { jourFr } from "@/lib/format";
@@ -96,6 +97,8 @@ function Seance({
   const [enCours, setEnCours] = useState<string | null>(null);
   /** Exercice ouvert dans la fenêtre de détail. */
   const [detail, setDetail] = useState<ElementSeanceVue | null>(null);
+  /** Fenêtre « Terminer la séance » (avec la date de la prochaine séance). */
+  const [fin, setFin] = useState(false);
   const base = `/api/patients/${encodeURIComponent(patient.id)}/seances/${encodeURIComponent(seance.id)}`;
 
   const plan = elements.filter((e) => e.retenu);
@@ -189,11 +192,6 @@ function Seance({
     }
   }
 
-  async function terminer() {
-    if (!window.confirm(t(`${P}.terminerConfirmer`))) return;
-    if (await appel(`${base}/terminer`, {})) await onTerminee();
-  }
-
   return (
     <div className="preparation-zones">
       <div className="preparation-centre">
@@ -283,7 +281,16 @@ function Seance({
           plan.length > 1 ? `${P}.plan.resume` : `${P}.plan.resumeUn`,
           { n: plan.length, minutes: dureeSeance(plan) },
         )}`}
-        onTerminer={terminer}
+        onTerminer={() => setFin(true)}
+      />
+
+      <FenetreFinSeance
+        ouvert={fin}
+        urlTerminer={`${base}/terminer`}
+        prochaineSeance={preparation.prochaineSeance}
+        aujourdhui={preparation.aujourdhui}
+        onFermer={() => setFin(false)}
+        onTerminee={onTerminee}
       />
 
       <FenetreExercice
