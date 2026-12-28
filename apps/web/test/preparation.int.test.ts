@@ -591,7 +591,7 @@ describe("fiche de séance en PDF", () => {
       cookie: cookieOrtho,
       methode: "PATCH",
       params,
-      corps: { notes: "Notes fictives écrites pendant la séance.", materiel: "Sablier" },
+      corps: { notes: "Notes fictives écrites pendant la séance.", materiel: "Sablier\nFeuille" },
     });
 
     const reponse = await telecharger(patient.id, seance.id);
@@ -619,7 +619,9 @@ describe("fiche de séance en PDF", () => {
     // « miroir » (B) et « Miroir » (A) : une seule ligne, pour les deux exercices.
     expect(texte.match(/^miroir$/gim)).toHaveLength(1);
     expect(texte).toContain("Cartes images");
-    expect(texte).toContain("En plus : Sablier");
+    // Matériel en plus : une case à cocher par objet.
+    expect(texte.match(/^Sablier$/gm)).toHaveLength(1);
+    expect(texte.match(/^Feuille$/gm)).toHaveLength(1);
     expect(texte).toContain("Notes fictives écrites pendant la séance.");
     expect(texte).toContain("Point fictif à reprendre.");
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { t } from "@app/shared";
+import { listeMaterielEnPlus, t } from "@app/shared";
 import { Message } from "@/components/Message";
 import { envoyerJson } from "@/lib/client/api";
 import { jourFr } from "@/lib/format";
@@ -100,7 +100,9 @@ export function SeancesFiche({
                       {s.materiel.map((m) => (
                         <li key={m.nom}>{m.nom}</li>
                       ))}
-                      {s.materielEnPlus && <li>{s.materielEnPlus}</li>}
+                      {listeMaterielEnPlus(s.materielEnPlus).map((nom) => (
+                        <li key={`plus-${nom}`}>{nom}</li>
+                      ))}
                     </ul>
                   )}
                   <div className="actions">

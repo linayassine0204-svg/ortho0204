@@ -185,7 +185,8 @@ describe("<EcranPreparation> : plan de la séance", () => {
       expect(within(plan() as HTMLElement).getByRole("listitem", { name: "Rimes" })).toBeTruthy(),
     );
     expect(appels[0]).toMatchObject({ methode: "PATCH", corps: { retenu: true } });
-    expect(screen.getByText(/1 exercice · 10 min/)).toBeTruthy();
+    const section = screen.getByRole("region", { name: t(`${P}.plan.titre`) });
+    expect(within(section).getByText(/1 exercice · 10 min/)).toBeTruthy();
   });
 
   it("écarter une suggestion la retire", async () => {
@@ -293,6 +294,35 @@ describe("<EcranPreparation> : à préparer et notes", () => {
       "/api/patients/p1/seances/seance1/pdf",
     );
     expect(screen.queryByRole("heading", { name: t("web.programme.titre") })).toBeNull();
+  });
+
+  it("matériel en plus : ajouté à la liste (Entrée), enregistré, retirable", async () => {
+    afficher([vue(ex("e2"), 1)]);
+    const champ = screen.getByLabelText(t(`${P}.aPreparer.enPlus`));
+    fireEvent.change(champ, { target: { value: "Feuille" } });
+    fireEvent.submit(champ.closest("form") as HTMLFormElement);
+    const materiel = screen.getByRole("list", { name: t(`${P}.materiel.titre`) });
+    await waitFor(() => expect(within(materiel).getByText("Feuille")).toBeTruthy());
+    expect(appels.at(-1)).toMatchObject({
+      url: "/api/patients/p1/seances/seance1",
+      methode: "PATCH",
+      corps: { materiel: "Feuille" },
+    });
+    expect((champ as HTMLInputElement).value).toBe("");
+    fireEvent.click(
+      screen.getByRole("button", { name: `${t(`${P}.aPreparer.retirer`)} : Feuille` }),
+    );
+    await waitFor(() => expect(within(materiel).queryByText("Feuille")).toBeNull());
+    expect(appels.at(-1)?.corps).toEqual({ materiel: "" });
+  });
+
+  it("barre du bas : « Terminer la séance » et la fiche PDF, avec la durée du plan", () => {
+    afficher([vue(ex("e2"), 1)]);
+    const barre = screen.getByRole("region", { name: t(`${P}.barre.titre`) });
+    expect(within(barre).getByText(/1 exercice · 10 min/)).toBeTruthy();
+    expect(within(barre).getByRole("button", { name: `✓ ${t(`${P}.terminer`)}` })).toBeTruthy();
+    expect(within(barre).getByRole("link", { name: t(`${P}.pdf.exporter`) })).toBeTruthy();
+    expect(screen.getByRole("complementary").textContent).not.toContain(t(`${P}.terminer`));
   });
 
   it("notes repliables, enregistrées ; dictée annoncée indisponible sans reconnaissance locale", async () => {

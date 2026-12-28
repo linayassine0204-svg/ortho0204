@@ -316,6 +316,27 @@ export interface MaterielAPreparer {
  * Matériel de tous les exercices de la séance, sans doublon (majuscules, accents et
  * espaces ignorés pour comparer), trié par ordre alphabétique.
  */
+/**
+ * « Matériel en plus » (écrit à la main) : une ligne par objet dans le texte enregistré.
+ * Vide, doublons (sans tenir compte des majuscules) et espaces retirés.
+ */
+export function listeMaterielEnPlus(texte: string | null | undefined): string[] {
+  const vus = new Set<string>();
+  const liste: string[] = [];
+  for (const brut of (texte ?? "").split("\n")) {
+    const nom = brut.trim();
+    if (!nom || vus.has(nom.toLocaleLowerCase("fr"))) continue;
+    vus.add(nom.toLocaleLowerCase("fr"));
+    liste.push(nom);
+  }
+  return liste;
+}
+
+/** Texte à enregistrer pour une liste de « matériel en plus ». */
+export function texteMaterielEnPlus(liste: readonly string[]): string {
+  return listeMaterielEnPlus(liste.join("\n")).join("\n");
+}
+
 export function materielSeance(
   exercices: readonly { titre: string; materiel: readonly string[] }[],
 ): MaterielAPreparer[] {

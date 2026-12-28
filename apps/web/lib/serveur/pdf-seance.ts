@@ -1,4 +1,4 @@
-import { dureeSeance, t, type MaterielAPreparer } from "@app/shared";
+import { dureeSeance, listeMaterielEnPlus, t, type MaterielAPreparer } from "@app/shared";
 import { jourFr, libelleAge } from "@/lib/format";
 import { COULEURS, nouveauPdf, piedDePage } from "./pdf-outils";
 
@@ -83,7 +83,7 @@ export async function ficheSeancePdf(d: DonneesFiche): Promise<Uint8Array> {
   for (const m of d.materiel) {
     r.caseACocher(m.nom, t("web.preparation.materiel.pour", { exercices: m.exercices.join(", ") }));
   }
-  if (d.materielEnPlus) r.caseACocher(t(`${p}.materielEnPlus`, { texte: d.materielEnPlus }), "");
+  for (const nom of listeMaterielEnPlus(d.materielEnPlus)) r.caseACocher(nom, "");
 
   r.titreSection(t(`${p}.notes`));
   if (d.notes) r.texte(d.notes);

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   dureeSeance,
   joursEntre,
+  listeMaterielEnPlus,
   materielSeance,
+  texteMaterielEnPlus,
   modificationSeanceSchema,
   proposerSeance,
   realisationsPrevues,
@@ -370,5 +372,16 @@ describe("formats de l'API", () => {
   it("notes vides enregistrées comme absentes", () => {
     expect(modificationSeanceSchema.parse({ notes: "  " })).toEqual({ notes: null });
     expect(modificationSeanceSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("matériel en plus (une ligne par objet)", () => {
+  it("liste : lignes vides, espaces et doublons retirés", () => {
+    expect(listeMaterielEnPlus(" Feuille \n\nfeuille\nCrayons ")).toEqual(["Feuille", "Crayons"]);
+    expect(listeMaterielEnPlus(null)).toEqual([]);
+  });
+  it("texte : l'inverse, sans doublon", () => {
+    expect(texteMaterielEnPlus(["Feuille", " crayons", "FEUILLE"])).toBe("Feuille\ncrayons");
+    expect(listeMaterielEnPlus(texteMaterielEnPlus(["A", "B"]))).toEqual(["A", "B"]);
   });
 });

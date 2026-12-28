@@ -17,7 +17,8 @@ Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
    consigne, ↑ ↓ pour réordonner, ✕ pour retirer), avec le nombre d'exercices et la durée totale.
    - **+ Ajouter depuis la bibliothèque** ouvre la bibliothèque dans un **panneau latéral** : le
      composant `<BibliothequeSelecteur>` réutilisé tel quel (mode sélection, filtres pré-réglés sur le
-     patient, liste et aperçu côte à côte), avec un seul bouton « Ajouter au plan ».
+     patient, liste complète et aperçu côte à côte), avec un seul bouton « Ajouter au plan ». Son
+     en-tête (titre et croix ✕ pour fermer) reste visible quand on fait défiler.
    - **Cliquer sur le nom d'un exercice** (plan ou suggestion) ouvre sa **fenêtre de détail** :
      à quoi il sert, consigne, maquette fictive de l'écran de la famille, matériel, durée, âge, et
      les consignes des 3 niveaux ; on peut y choisir le niveau et l'ajouter au plan. C'est le même
@@ -25,9 +26,12 @@ Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
    - **Suggestions** juste en dessous (règles simples, voir plus bas) : chaque ligne donne la raison,
      un niveau modifiable, « Ajouter au plan » ou « Écarter » ; « Tout ajouter », « Proposer d'autres
      suggestions ».
-3. **À préparer** (colonne de droite) : le matériel du plan, à cocher, le matériel en plus, **Exporter
-   la fiche (PDF)** et **Terminer la séance**.
-4. **Notes de la séance** (repliables) : objectifs, notes, points à reprendre, au clavier ou en dictée
+3. **À préparer** (colonne de droite) : le matériel du plan, à cocher ; **matériel en plus** ajouté un
+   par un (Entrée ou « Ajouter », ✕ pour retirer), enregistré aussitôt (une ligne par objet dans
+   `Seance.materiel`), repris dans la fiche PDF et la Fiche.
+4. **Barre du bas, toujours visible** : date, nombre d'exercices et durée, **Exporter la fiche (PDF)** et
+   **Terminer la séance** (la séance est enregistrée dans la Fiche du patient).
+5. **Notes de la séance** (repliables) : objectifs, notes, points à reprendre, au clavier ou en dictée
    locale.
 
 Le programme à la maison se compose dans **Programme** ; l'historique est dans la **Fiche**.

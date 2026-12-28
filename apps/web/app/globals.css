@@ -1537,16 +1537,69 @@ legend {
   margin-top: 0;
 }
 
+.a-preparer .materiel-en-plus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ajout-materiel {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.ajout-materiel .champ {
+  flex: 1;
+  margin: 0;
+}
+
+.ajout-materiel .bouton-secondaire-vert {
+  margin-top: 0;
+}
+
+/* Barre du bas, toujours visible : fin de séance. */
+.barre-seance {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid var(--bordure);
+  border-top: 4px solid var(--vert);
+  border-radius: var(--rayon) var(--rayon) 0 0;
+  box-shadow: 0 -4px 14px rgba(27, 42, 65, 0.1);
+}
+
+.barre-seance-texte {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+}
+
 .bouton-exporter {
-  background: var(--marine);
-  color: #fff;
+  background: #fff;
+  color: var(--marine);
+  border: 2px solid var(--marine);
   text-decoration: none;
   text-align: center;
 }
 
 .bouton-terminer {
-  background: var(--vert-fonce);
+  background: var(--vert);
   color: #fff;
+  font-size: 1.1rem;
+  padding-inline: 1.5rem;
+}
+
+.bouton-terminer:hover {
+  background: var(--vert-fonce);
 }
 
 /* Notes de la séance : repliables. */
@@ -1604,11 +1657,11 @@ legend {
   margin: 0 0 0 auto;
   height: 100vh;
   max-height: 100vh;
-  width: min(60rem, 96vw);
+  width: min(64rem, 96vw);
   max-width: 96vw;
   border: 0;
   border-left: 3px solid var(--vert);
-  padding: 1rem 1.25rem;
+  padding: 0 1.25rem 1rem;
   overflow-y: auto;
 }
 
@@ -1616,20 +1669,40 @@ legend {
   background: rgba(27, 42, 65, 0.35);
 }
 
+/* En-tête du panneau : reste visible en haut quand on fait défiler. */
 .tiroir-entete {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 0.75rem;
+  padding: 0.75rem 0;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.bouton-fermer {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--marine);
+  background: #fff;
+  color: var(--marine);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.bouton-fermer:hover {
+  background: var(--menthe);
 }
 
 .tiroir-entete h2 {
   margin: 0;
-}
-
-.tiroir-entete .bouton-secondaire-vert {
-  margin-top: 0;
 }
 
 /* ─── Bilans et comptes rendus ─────────────────────────────────────────── */
@@ -2265,12 +2338,16 @@ legend {
   .tiroir-bibliotheque .bibliotheque-selection .bibliotheque-colonnes {
     grid-template-columns: minmax(16rem, 2fr) 3fr;
   }
+  /* La liste prend toute sa hauteur (le panneau défile) ; l'aperçu reste visible à côté. */
   .tiroir-bibliotheque .bibliotheque-selection .liste-exercices {
-    max-height: calc(100vh - 20rem);
+    max-height: none;
+    overflow: visible;
   }
   .tiroir-bibliotheque .apercu {
     position: sticky;
-    top: 0;
+    top: 4.75rem;
+    max-height: calc(100vh - 5.75rem);
+    overflow-y: auto;
   }
 }
 

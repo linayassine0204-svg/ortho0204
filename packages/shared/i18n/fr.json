@@ -448,14 +448,13 @@
         "materielExercice": "Matériel : {{materiel}}",
         "aValider": "Exemple à valider par un {{terme.professionnel}}.",
         "materiel": "Matériel à préparer",
-        "materielEnPlus": "En plus : {{texte}}",
         "aucunMateriel": "Aucun matériel.",
         "aucunExercice": "Aucun exercice retenu.",
         "notes": "Notes",
         "pied": "Document confidentiel (données de santé) — page {{page}} sur {{total}}"
       },
       "terminer": "Terminer la séance",
-      "terminerConfirmer": "Terminer la séance ? Ses notes et points à reprendre serviront à préparer la suivante.",
+      "terminerConfirmer": "Terminer la séance ? Elle sera enregistrée dans la Fiche, et ses notes et points à reprendre serviront à préparer la suivante.",
       "plan": {
         "titre": "Plan de la séance",
         "vide": "Le plan est vide : ajoutez une suggestion ci-dessous, ou un exercice de la bibliothèque.",
@@ -477,10 +476,12 @@
       },
       "aPreparer": {
         "titre": "À préparer",
-        "aucun": "Aucun matériel pour les exercices du plan.",
+        "aucun": "Aucun matériel pour l'instant.",
         "pour": "pour {{exercices}}",
         "enPlus": "Matériel en plus",
-        "enregistrerEnPlus": "Enregistrer"
+        "enPlusAide": "ex. feuille, crayons",
+        "ajouter": "Ajouter",
+        "retirer": "Retirer"
       },
       "tiroir": {
         "titre": "Bibliothèque",
@@ -494,6 +495,10 @@
         "dansLePlan": "Dans le plan, au niveau {{niveau}}",
         "ajouter": "Ajouter au plan ({{niveau}})",
         "changerNiveau": "Passer au {{niveau}}"
+      },
+      "barre": {
+        "titre": "Séance en cours",
+        "aide": "En terminant, la séance est enregistrée dans la Fiche de {{prenom}}."
       }
     },
     "bilans": {

@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   NIVEAUX,
   dureeSeance,
+  listeMaterielEnPlus,
   materielSeance,
+  texteMaterielEnPlus,
   t,
   type ExerciceBibliotheque,
   type Niveau,
@@ -270,7 +272,17 @@ function Seance({
         <NotesSeance base={base} seance={seance} />
       </div>
 
-      <APreparer base={base} plan={plan} seance={seance} onTerminer={terminer} />
+      <APreparer base={base} plan={plan} seance={seance} />
+
+      <BarreSeance
+        base={base}
+        prenom={patient.prenom}
+        resume={`${t(`${P}.seanceDu`, { date: jourFr(seance.date) })} · ${t(
+          plan.length > 1 ? `${P}.plan.resume` : `${P}.plan.resumeUn`,
+          { n: plan.length, minutes: dureeSeance(plan) },
+        )}`}
+        onTerminer={terminer}
+      />
 
       <FenetreExercice
         element={detail}
@@ -574,20 +586,41 @@ function APreparer({
   base,
   plan,
   seance,
-  onTerminer,
 }: {
   base: string;
   plan: ElementSeanceVue[];
   seance: Preparation["seance"];
-  onTerminer: () => void;
 }) {
   const materiel = materielSeance(plan);
-  const [enPlus, setEnPlus] = useState(seance.materiel ?? "");
-  const [enregistre, setEnregistre] = useState(seance.materiel ?? "");
+  const [enPlus, setEnPlus] = useState(() => listeMaterielEnPlus(seance.materiel));
+  const [saisie, setSaisie] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function enregistrer(liste: string[]) {
+    const avant = enPlus;
+    setEnPlus(liste);
+    setErreur(null);
+    const r = await envoyerJson(base, { materiel: texteMaterielEnPlus(liste) }, "PATCH");
+    if (!r.ok) {
+      setEnPlus(avant);
+      setErreur(r.message);
+      return false;
+    }
+    return true;
+  }
+
+  async function ajouter(e: React.FormEvent) {
+    e.preventDefault();
+    const nom = saisie.trim();
+    if (!nom) return;
+    if (await enregistrer(listeMaterielEnPlus([...enPlus, nom].join("\n")))) setSaisie("");
+  }
+
+  const rien = materiel.length === 0 && enPlus.length === 0;
   return (
     <aside className="a-preparer" aria-labelledby="titre-a-preparer">
       <h2 id="titre-a-preparer">{t(`${P}.aPreparer.titre`)}</h2>
-      {materiel.length === 0 ? (
+      {rien ? (
         <p className="discret">{t(`${P}.aPreparer.aucun`)}</p>
       ) : (
         <ul className="liste-materiel" aria-label={t(`${P}.materiel.titre`)}>
@@ -605,37 +638,71 @@ function APreparer({
               </label>
             </li>
           ))}
+          {enPlus.map((nom) => (
+            <li key={`plus-${nom}`} className="materiel-en-plus">
+              <label className="choix">
+                <input type="checkbox" />
+                <span>
+                  <strong>{nom}</strong>
+                </span>
+              </label>
+              <button
+                type="button"
+                className="bouton-icone bouton-retirer"
+                aria-label={`${t(`${P}.aPreparer.retirer`)} : ${nom}`}
+                onClick={() => enregistrer(enPlus.filter((x) => x !== nom))}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
-      <label className="champ">
-        <span>{t(`${P}.aPreparer.enPlus`)}</span>
-        <input
-          type="text"
-          maxLength={300}
-          value={enPlus}
-          placeholder={t(`${P}.materiel.enPlusAide`)}
-          onChange={(e) => setEnPlus(e.currentTarget.value)}
-        />
-      </label>
-      {enPlus !== enregistre && (
-        <button
-          type="button"
-          className="bouton-secondaire-vert"
-          onClick={async () => {
-            const r = await envoyerJson(base, { materiel: enPlus }, "PATCH");
-            if (r.ok) setEnregistre(enPlus);
-          }}
-        >
-          {t(`${P}.aPreparer.enregistrerEnPlus`)}
+      <form className="ajout-materiel" onSubmit={ajouter}>
+        <label className="champ">
+          <span>{t(`${P}.aPreparer.enPlus`)}</span>
+          <input
+            type="text"
+            maxLength={100}
+            value={saisie}
+            placeholder={t(`${P}.aPreparer.enPlusAide`)}
+            onChange={(e) => setSaisie(e.currentTarget.value)}
+          />
+        </label>
+        <button type="submit" className="bouton-secondaire-vert" disabled={!saisie.trim()}>
+          {t(`${P}.aPreparer.ajouter`)}
         </button>
-      )}
+      </form>
+      {erreur && <Message type="erreur" texte={erreur} />}
+    </aside>
+  );
+}
+
+/** Barre du bas, toujours visible : résumé de la séance, fiche PDF et « Terminer la séance ». */
+function BarreSeance({
+  base,
+  prenom,
+  resume,
+  onTerminer,
+}: {
+  base: string;
+  prenom: string;
+  resume: string;
+  onTerminer: () => void;
+}) {
+  return (
+    <div className="barre-seance" role="region" aria-label={t(`${P}.barre.titre`)}>
+      <div className="barre-seance-texte">
+        <strong>{resume}</strong>
+        <span className="discret">{t(`${P}.barre.aide`, { prenom })}</span>
+      </div>
       <a className="bouton bouton-exporter" href={`${base}/pdf`} target="_blank" rel="noopener">
         {t(`${P}.pdf.exporter`)}
       </a>
       <button type="button" className="bouton-terminer" onClick={onTerminer}>
-        {t(`${P}.terminer`)}
+        ✓ {t(`${P}.terminer`)}
       </button>
-    </aside>
+    </div>
   );
 }
 
@@ -670,8 +737,14 @@ function TiroirBibliotheque({
     >
       <div className="tiroir-entete">
         <h2>{t(`${P}.tiroir.titre`)}</h2>
-        <button type="button" className="bouton-secondaire-vert" onClick={onFermer}>
-          {t(`${P}.tiroir.fermer`)}
+        <button
+          type="button"
+          className="bouton-fermer"
+          aria-label={t(`${P}.tiroir.fermer`)}
+          title={t(`${P}.tiroir.fermer`)}
+          onClick={onFermer}
+        >
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
       {ouvert && (
