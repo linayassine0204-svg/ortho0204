@@ -1085,6 +1085,161 @@ legend {
   margin: 0;
 }
 
+/* Étapes 1 · 2 · 3 du programme. */
+.etape h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.numero-etape {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--marine);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.programme-ecran .aide {
+  margin: 0;
+}
+
+/* Titres des colonnes, alignés sur la grille des lignes. */
+.ligne-plan.entete-colonnes {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Mot pour la famille, sous le nom : visible, cliquable, discret. */
+.lien-mot {
+  all: unset;
+  cursor: pointer;
+  color: var(--texte);
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lien-mot.vide {
+  color: var(--vert-fonce);
+  text-decoration: underline;
+  text-decoration-color: var(--bordure);
+  text-underline-offset: 3px;
+}
+
+.lien-mot:hover {
+  background: none;
+  color: var(--vert-fonce);
+  text-decoration: underline;
+  text-decoration-color: var(--vert);
+}
+
+.lien-mot:focus-visible {
+  outline: 3px solid var(--ambre);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+.reglages-rythme .ou {
+  align-self: center;
+  padding-top: 1.4rem;
+}
+
+/* Étape 2 : la semaine vue par la famille. */
+.apercu-semaine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.grille-semaine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.grille-semaine > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 5.5rem;
+  padding: 0.5rem 0.55rem;
+  background: var(--menthe);
+  border: 1px solid #cfe5dd;
+  border-radius: 0.5rem;
+}
+
+.grille-semaine > li.repos {
+  background: #fff;
+  border-style: dashed;
+  border-color: var(--bordure);
+}
+
+.grille-semaine ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.grille-semaine ul li {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  padding: 0.2rem 0.35rem;
+  background: #fff;
+  border-radius: 0.3rem;
+  border-left: 3px solid var(--vert);
+}
+
+.libre-semaine {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: #fdf6e8;
+  border-left: 4px solid var(--ambre);
+  border-radius: 0.3rem;
+}
+
+.etiquette-etape {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--texte-discret);
+}
+
+@media (max-width: 56rem) {
+  .grille-semaine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ligne-plan.entete-colonnes {
+    display: none;
+  }
+}
+
 .texte-ok {
   color: var(--vert-fonce);
 }

@@ -177,22 +177,56 @@ describe("<EditeurProgramme> : composer", () => {
     );
   });
 
-  it("rythme : clic → réglages sous la ligne ; jours cochés et mot pour la famille", async () => {
+  it("jours : clic → choix des jours sous la ligne, la semaine se met à jour", async () => {
     afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
-    const rythme = screen.getByRole("button", { name: /Rythme et mot pour la famille : Le lion/ });
-    expect(rythme.textContent).toContain("3 fois / sem.");
-    expect(rythme.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(rythme);
-    expect(rythme.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(screen.getByLabelText(t(`${G}.joursLongs.LUNDI`)));
+    const semaine = () => screen.getByRole("list", { name: "Vérifier la semaine de Léa" });
+    // Sans jour fixe : « quand vous voulez », et tous les jours au repos.
+    expect(screen.getByText(/Le lion qui ronronne \(3 fois \/ sem\.\)/)).toBeTruthy();
+    expect(within(semaine()).getAllByText(t(`${G}.semaine.repos`))).toHaveLength(7);
+
+    const jours = screen.getByRole("button", { name: /Choisir les jours : Le lion/ });
+    expect(jours.textContent).toContain("3 fois / sem.");
+    fireEvent.click(jours);
+    expect(jours.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(within(liste()).getByLabelText(t(`${G}.joursLongs.LUNDI`)));
     await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ jours: ["LUNDI"] }));
-    await waitFor(() => expect(rythme.textContent).toContain("Lun"));
+    await waitFor(() => expect(jours.textContent).toContain("Lun"));
+    const lundi = within(semaine()).getByRole("listitem", { name: "Lundi" });
+    expect(within(lundi).getByText("Le lion qui ronronne")).toBeTruthy();
+    expect(within(semaine()).getAllByText(t(`${G}.semaine.repos`))).toHaveLength(6);
+  });
+
+  it("mot pour la famille : visible sous le nom ; clic → écrire, enregistrer", async () => {
+    afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
+    const lien = screen.getByRole("button", {
+      name: `${t(`${G}.motAjouter`)} : Le lion qui ronronne`,
+    });
+    expect(lien.textContent).toContain(t(`${G}.motAjouter`));
+    fireEvent.click(lien);
     fireEvent.change(screen.getByLabelText(t(`${G}.mot`)), {
       target: { value: "Après le goûter (fictif)." },
     });
     fireEvent.click(screen.getByRole("button", { name: t(`${G}.enregistrerMot`) }));
-    await screen.findByText(t(`${G}.motEnregistre`));
-    expect(appels.at(-1)?.corps).toEqual({ motFamille: "Après le goûter (fictif)." });
+    await waitFor(() =>
+      expect(appels.at(-1)?.corps).toEqual({ motFamille: "Après le goûter (fictif)." }),
+    );
+    // La zone se referme et le mot s'affiche sous le nom.
+    await waitFor(() => expect(screen.queryByLabelText(t(`${G}.mot`))).toBeNull());
+    expect(
+      screen.getByRole("button", { name: `${t(`${G}.motModifier`)} : Le lion qui ronronne` })
+        .textContent,
+    ).toContain("« Après le goûter (fictif). »");
+  });
+
+  it("3 étapes : choisir, vérifier la semaine, envoyer", () => {
+    afficher();
+    expect(screen.getByRole("heading", { name: /Choisir les exercices/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Vérifier la semaine de Léa/ })).toBeTruthy();
+    expect(
+      within(screen.getByRole("region", { name: t(`${G}.barre`) })).getByText(
+        t(`${G}.etapes.envoyer`),
+      ),
+    ).toBeTruthy();
   });
 
   it("cliquer sur le nom ouvre le détail (maquette, 3 niveaux) ; on peut y changer le niveau", async () => {

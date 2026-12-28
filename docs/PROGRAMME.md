@@ -5,13 +5,21 @@ la séance au cabinet).
 
 ## Écran `/patients/[id]/programme`
 
-Même modèle que la Préparation (mêmes composants, dans `components/exercices/`) :
+Même modèle que la Préparation (mêmes composants, dans `components/exercices/`), en **3 étapes
+numérotées** : 1. Choisir les exercices, 2. Vérifier la semaine, 3. Partager avec la famille.
+
+- **Titres de colonnes** au-dessus de la liste : Exercice, Niveau, Jours.
+- **Le mot pour la famille est visible sous le nom** (ou un lien « Ajouter un mot pour la famille ») ;
+  un clic ouvre la zone d'écriture sous la ligne (Enregistrer / Annuler).
+- **Étape 2, la semaine** : lundi → dimanche, ce que la famille verra chaque jour (fonction
+  `planSemaine`, recalculée à chaque changement) ; « Repos » les jours sans exercice ; les exercices
+  sans jour fixe sont listés à part (« quand vous voulez dans la semaine »).
 
 - **Une liste compacte**, une ligne par exercice, colonnes alignées : numéro, icône, nom (et le mot
   pour la famille, ou sinon la consigne), **niveau** (liste « Niv. 1 / 2 / 3 »), **rythme** en clair
   (« Lun · Mer · Ven » ou « 3 fois / sem. »), puis ↑ ↓ ✕ discrets.
-- **Cliquer sur le rythme** ouvre les réglages sous la ligne : jours fixes, ou nombre de fois par
-  semaine, et le **mot pour la famille** (avec dictée locale *).
+- **Cliquer sur les jours** ouvre le choix sous la ligne : jours fixes, ou nombre de fois par
+  semaine.
 - **Suggestions**, sous la liste (règles simples, pas d'IA ; fonction pure `suggererProgramme`) :
   d'abord les exercices travaillés à la **dernière séance terminée** au cabinet, au même niveau ;
   puis des exercices **nouveaux** de la pathologie et de l'âge du patient, au niveau 1, en alternant

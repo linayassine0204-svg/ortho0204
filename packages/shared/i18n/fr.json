@@ -265,11 +265,10 @@
       "ajouter": "Ajouter au programme",
       "fois": "Fois par semaine",
       "jours": "Jours",
-      "joursAide": "Cochez des jours fixes, ou laissez vide et choisissez combien de fois dans la semaine.",
+      "joursAide": "Sans jour coché, la famille place l'exercice quand elle veut, le nombre de fois choisi.",
       "mot": "Mot pour la famille",
       "motAide": "Par exemple : « Faites-le après le goûter. »",
       "enregistrerMot": "Enregistrer le mot",
-      "motEnregistre": "Mot enregistré.",
       "retirer": "Retirer du programme",
       "envoyer": "Envoyer à la famille",
       "renvoyer": "Envoyer les modifications",
@@ -300,7 +299,7 @@
       "resume": "{{n}} exercices · {{fois}} fois par semaine en tout",
       "resumeUn": "{{n}} exercice · {{fois}} fois par semaine",
       "foisSemaine": "{{n}} fois / sem.",
-      "reglages": "Rythme et mot pour la famille",
+      "reglages": "Choisir les jours",
       "dansLeProgramme": "Dans le programme, au niveau {{niveau}}",
       "barre": "Envoi à la famille",
       "aJour": "À jour",
@@ -318,7 +317,28 @@
         "autres": "Proposer d'autres suggestions",
         "aucune": "Pas de suggestion pour l'instant. Utilisez la bibliothèque, ou renseignez les pathologies dans la Fiche.",
         "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles. Cherchez dans la bibliothèque."
-      }
+      },
+      "etapes": {
+        "choisir": "Choisir les exercices",
+        "choisirAide": "Pour chaque exercice : le niveau, les jours, et si vous voulez un mot pour la famille. Cliquez sur un nom pour voir l'exercice.",
+        "verifier": "Vérifier la semaine de {{prenom}}",
+        "verifierAide": "Ce que la famille verra sur l'application, jour par jour, une fois le programme envoyé.",
+        "envoyer": "Partager avec la famille"
+      },
+      "colonnes": {
+        "exercice": "Exercice",
+        "niveau": "Niveau",
+        "jours": "Jours"
+      },
+      "semaine": {
+        "vide": "Ajoutez des exercices pour voir la semaine.",
+        "repos": "Repos",
+        "libre": "Quand vous voulez dans la semaine :"
+      },
+      "motAjouter": "Ajouter un mot pour la famille",
+      "motModifier": "Modifier le mot pour la famille",
+      "annuler": "Annuler",
+      "ou": "ou"
     },
     "conseils": {
       "titre": "Conseils pour la famille",

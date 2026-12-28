@@ -4,6 +4,8 @@ import { useState } from "react";
 import {
   JOURS,
   SUGGESTIONS_PROGRAMME_AFFICHEES,
+  jourLocal,
+  planSemaine,
   rythme,
   suggererProgramme,
   t,
@@ -59,22 +61,23 @@ export function EditeurProgramme({
   const { elements, ajouter, modifier, deplacer, retirer } = programme;
   const [bibliotheque, setBibliotheque] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
-  /** Lignes dont les réglages (rythme, jours, mot) sont ouverts. */
-  const [ouverts, setOuverts] = useState<Set<string>>(new Set());
-  const basculer = (id: string) =>
-    setOuverts((o) => {
-      const n = new Set(o);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  /** Lignes dont une zone est ouverte sous la ligne : les jours, ou le mot pour la famille. */
+  const [ouverts, setOuverts] = useState<Record<string, Zone | undefined>>({});
+  const basculer = (id: string, zone: Zone) =>
+    setOuverts((o) => ({ ...o, [id]: o[id] === zone ? undefined : zone }));
   const seancesSemaine = elements.reduce((n, e) => n + rythme(e.foisParSemaine, e.jours), 0);
+  const motOuvert = Object.values(ouverts).includes("mot");
 
   return (
     <div className="programme-ecran">
-      <section className="plan-seance" aria-labelledby="titre-programme">
+      <section className="plan-seance etape" aria-labelledby="titre-programme">
         <div className="entete-plan">
-          <h2 id="titre-programme">{t(`${G}.actuel`)}</h2>
+          <h2 id="titre-programme">
+            <span className="numero-etape" aria-hidden="true">
+              1
+            </span>
+            {t(`${G}.etapes.choisir`)}
+          </h2>
           {elements.length > 0 && (
             <span className="discret">
               {t(elements.length > 1 ? `${G}.resume` : `${G}.resumeUn`, {
@@ -84,32 +87,43 @@ export function EditeurProgramme({
             </span>
           )}
         </div>
+        <p className="aide">{t(`${G}.etapes.choisirAide`)}</p>
 
         {elements.length === 0 ? (
           <p className="plan-vide">{t(`${G}.vide`)}</p>
         ) : (
-          <ol className="liste-plan" aria-label={t(`${G}.actuel`)}>
-            {elements.map((el, i) => (
-              <LigneProgramme
-                key={el.elementId}
-                el={el}
-                numero={i + 1}
-                premier={i === 0}
-                dernier={i === elements.length - 1}
-                ouvert={ouverts.has(el.elementId)}
-                onBasculer={() => basculer(el.elementId)}
-                onDetail={() => setDetail({ type: "element", el })}
-                onModifier={(champs) => modifier(el, champs)}
-                onDeplacer={(d) => deplacer(i, d)}
-                onRetirer={() => retirer(el)}
-              />
-            ))}
-          </ol>
+          <>
+            <div className="ligne-plan ligne-programme entete-colonnes" aria-hidden="true">
+              <span />
+              <span />
+              <span>{t(`${G}.colonnes.exercice`)}</span>
+              <span>{t(`${G}.colonnes.niveau`)}</span>
+              <span>{t(`${G}.colonnes.jours`)}</span>
+              <span />
+            </div>
+            <ol className="liste-plan" aria-label={t(`${G}.actuel`)}>
+              {elements.map((el, i) => (
+                <LigneProgramme
+                  key={el.elementId}
+                  el={el}
+                  numero={i + 1}
+                  premier={i === 0}
+                  dernier={i === elements.length - 1}
+                  ouvert={ouverts[el.elementId]}
+                  onBasculer={(zone) => basculer(el.elementId, zone)}
+                  onDetail={() => setDetail({ type: "element", el })}
+                  onModifier={(champs) => modifier(el, champs)}
+                  onDeplacer={(d) => deplacer(i, d)}
+                  onRetirer={() => retirer(el)}
+                />
+              ))}
+            </ol>
+          </>
         )}
         <button type="button" className="bouton-ajouter-plan" onClick={() => setBibliotheque(true)}>
           + {t("web.exercices.ajouterBibliotheque")}
         </button>
-        {ouverts.size > 0 && <NoteDictee />}
+        {motOuvert && <NoteDictee />}
 
         <Suggestions
           patient={patient}
@@ -120,6 +134,8 @@ export function EditeurProgramme({
           onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
         />
       </section>
+
+      <ApercuSemaine elements={elements} prenom={patient.prenom} />
 
       <BarreEnvoi programme={programme} destinataires={initial.destinataires} />
 
@@ -323,9 +339,12 @@ function libelleRythme(el: ElementEnvoye) {
     : t(`${G}.foisSemaine`, { n: el.foisParSemaine });
 }
 
+type Zone = "jours" | "mot";
+
 /**
- * Une ligne du programme : numéro, exercice (nom cliquable → détail), niveau, rythme
- * (clic : réglages en dessous — fois par semaine, jours, mot pour la famille), ↑ ↓ ✕.
+ * Une ligne du programme : numéro, exercice (nom cliquable → détail) et, en dessous, le mot
+ * pour la famille (ou un lien pour en écrire un), niveau, jours (clic : choix des jours sous
+ * la ligne), ↑ ↓ ✕.
  */
 function LigneProgramme({
   el,
@@ -343,14 +362,14 @@ function LigneProgramme({
   numero: number;
   premier: boolean;
   dernier: boolean;
-  ouvert: boolean;
-  onBasculer: () => void;
+  ouvert: Zone | undefined;
+  onBasculer: (zone: Zone) => void;
   onDetail: () => void;
   onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
   onDeplacer: (decalage: -1 | 1) => void;
   onRetirer: () => void;
 }) {
-  const idReglages = `reglages-${el.elementId}`;
+  const idZone = `zone-${el.elementId}`;
   return (
     <li className={`ligne-plan ligne-programme ${ouvert ? "ouverte" : ""}`} aria-label={el.titre}>
       <span className="numero-plan" aria-hidden="true">
@@ -359,9 +378,17 @@ function LigneProgramme({
       <IconeCategorie slug={el.categorie.slug} />
       <div className="ligne-plan-texte">
         <TitreCliquable titre={el.titre} onDetail={onDetail} />
-        <span className="discret ligne-consigne">
-          {el.motFamille ? `💬 ${el.motFamille}` : el.consigne}
-        </span>
+        <button
+          type="button"
+          className={`lien-mot ${el.motFamille ? "" : "vide"}`}
+          aria-expanded={ouvert === "mot"}
+          aria-controls={idZone}
+          aria-label={`${t(el.motFamille ? `${G}.motModifier` : `${G}.motAjouter`)} : ${el.titre}`}
+          onClick={() => onBasculer("mot")}
+        >
+          <span aria-hidden="true">💬 </span>
+          {el.motFamille ? `« ${el.motFamille} »` : t(`${G}.motAjouter`)}
+        </button>
       </div>
       <ChoixNiveau
         niveau={el.niveau}
@@ -371,14 +398,14 @@ function LigneProgramme({
       <button
         type="button"
         className="bouton-rythme"
-        aria-expanded={ouvert}
-        aria-controls={idReglages}
+        aria-expanded={ouvert === "jours"}
+        aria-controls={idZone}
         aria-label={`${t(`${G}.reglages`)} : ${el.titre} (${libelleRythme(el)})`}
-        onClick={onBasculer}
+        onClick={() => onBasculer("jours")}
       >
         <span>{libelleRythme(el)}</span>
         <span aria-hidden="true" className="chevron">
-          {ouvert ? "▴" : "▾"}
+          {ouvert === "jours" ? "▴" : "▾"}
         </span>
       </button>
       <ActionsLigne
@@ -389,13 +416,21 @@ function LigneProgramme({
         onDeplacer={onDeplacer}
         onRetirer={onRetirer}
       />
-      {ouvert && <Reglages id={idReglages} el={el} onModifier={onModifier} />}
+      {ouvert === "jours" && <ChoixJours id={idZone} el={el} onModifier={onModifier} />}
+      {ouvert === "mot" && (
+        <MotFamille
+          id={idZone}
+          el={el}
+          onModifier={onModifier}
+          onFermer={() => onBasculer("mot")}
+        />
+      )}
     </li>
   );
 }
 
-/** Réglages d'un exercice : fois par semaine ou jours fixes, mot pour la famille. */
-function Reglages({
+/** Jours fixes, ou nombre de fois par semaine. Enregistré à chaque clic. */
+function ChoixJours({
   id,
   el,
   onModifier,
@@ -404,8 +439,6 @@ function Reglages({
   el: ElementEnvoye;
   onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
 }) {
-  const [mot, setMot] = useState(el.motFamille ?? "");
-  const [motOk, setMotOk] = useState(false);
   const basculerJour = (jour: Jour) => {
     const jours = el.jours.includes(jour)
       ? el.jours.filter((j) => j !== jour)
@@ -429,6 +462,7 @@ function Reglages({
             </label>
           ))}
         </fieldset>
+        <span className="discret ou">{t(`${G}.ou`)}</span>
         <label className="champ champ-court">
           <span>{t(`${G}.fois`)}</span>
           <select
@@ -445,6 +479,25 @@ function Reglages({
         </label>
       </div>
       <p className="aide">{t(`${G}.joursAide`)}</p>
+    </div>
+  );
+}
+
+/** Mot pour la famille : écrit (ou dicté) sous la ligne, enregistré avec « Enregistrer ». */
+function MotFamille({
+  id,
+  el,
+  onModifier,
+  onFermer,
+}: {
+  id: string;
+  el: ElementEnvoye;
+  onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
+  onFermer: () => void;
+}) {
+  const [mot, setMot] = useState(el.motFamille ?? "");
+  return (
+    <div className="reglages-programme" id={id}>
       <ChampDicte
         id={`mot-${el.elementId}`}
         libelle={t(`${G}.mot`)}
@@ -452,23 +505,77 @@ function Reglages({
         maxLength={500}
         value={mot}
         placeholder={t(`${G}.motAide`)}
-        onChange={(v) => {
-          setMot(v);
-          setMotOk(false);
-        }}
+        onChange={setMot}
       />
       <div className="actions">
         <button
           type="button"
-          className="bouton-petit bouton-secondaire-vert"
+          className="bouton-petit bouton-accepter"
           disabled={mot === (el.motFamille ?? "")}
-          onClick={async () => setMotOk(await onModifier({ motFamille: mot }))}
+          onClick={async () => {
+            if (await onModifier({ motFamille: mot })) onFermer();
+          }}
         >
           {t(`${G}.enregistrerMot`)}
         </button>
-        {motOk && <span className="statut statut-ok">{t(`${G}.motEnregistre`)}</span>}
+        <button type="button" className="bouton-lien" onClick={onFermer}>
+          {t(`${G}.annuler`)}
+        </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Étape 2 : la semaine telle que la famille la verra (lundi → dimanche), recalculée à chaque
+ * changement. Les exercices sans jour fixe sont listés à part (« quand vous voulez »).
+ */
+function ApercuSemaine({ elements, prenom }: { elements: ElementEnvoye[]; prenom: string }) {
+  const plan = planSemaine(elements, jourLocal(new Date()).date);
+  return (
+    <section className="etape apercu-semaine" aria-labelledby="titre-semaine">
+      <h2 id="titre-semaine">
+        <span className="numero-etape" aria-hidden="true">
+          2
+        </span>
+        {t(`${G}.etapes.verifier`, { prenom })}
+      </h2>
+      <p className="aide">{t(`${G}.etapes.verifierAide`)}</p>
+      {elements.length === 0 ? (
+        <p className="discret">{t(`${G}.semaine.vide`)}</p>
+      ) : (
+        <>
+          <ol className="grille-semaine" aria-label={t(`${G}.etapes.verifier`, { prenom })}>
+            {plan.jours.map((j) => (
+              <li
+                key={j.jour}
+                className={j.elements.length === 0 ? "repos" : ""}
+                aria-label={t(`${G}.joursLongs.${j.jour}`)}
+              >
+                <strong>{t(`${G}.joursCourts.${j.jour}`)}</strong>
+                {j.elements.length === 0 ? (
+                  <span className="discret">{t(`${G}.semaine.repos`)}</span>
+                ) : (
+                  <ul>
+                    {j.elements.map((e) => (
+                      <li key={e.elementId}>{e.titre}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+          {plan.sansJourFixe.length > 0 && (
+            <p className="libre-semaine">
+              <strong>{t(`${G}.semaine.libre`)}</strong>{" "}
+              {plan.sansJourFixe
+                .map((e) => `${e.titre} (${t(`${G}.foisSemaine`, { n: e.foisParSemaine })})`)
+                .join(" · ")}
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -489,7 +596,11 @@ function BarreEnvoi({
   }
   return (
     <div className="barre-seance" role="region" aria-label={t(`${G}.barre`)}>
+      <span className="numero-etape" aria-hidden="true">
+        3
+      </span>
       <div className="barre-seance-texte">
+        <span className="etiquette-etape">{t(`${G}.etapes.envoyer`)}</span>
         <strong className={aJour ? "texte-ok" : "texte-attente"}>{statut}</strong>
         <span className="discret">
           {destinataires.length > 0
