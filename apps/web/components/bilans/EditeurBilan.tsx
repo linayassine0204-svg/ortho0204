@@ -10,6 +10,7 @@ import {
   t,
   type SectionDocument,
 } from "@app/shared";
+import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import { Message } from "@/components/Message";
 import type { MessageEcran } from "@/components/programme/useProgramme";
 import { envoyerJson, type ResultatApi } from "@/lib/client/api";
@@ -129,6 +130,7 @@ export function EditeurBilan({
           />
         ))}
       </ol>
+      <NoteDictee />
 
       <section className="carte partage-bilan" aria-labelledby="titre-partage">
         <h2 id="titre-partage">{t(`${B}.partage.titre`)}</h2>
@@ -247,16 +249,15 @@ function Partie({
         {modifie && <span className="statut statut-attente">{t(`${B}.editeur.modifie`)}</span>}
       </div>
       {section.type === "AUTO" && <p className="aide">{t(`${B}.editeur.automatiqueAide`)}</p>}
-      <label className="visuellement-cache" htmlFor={id}>
-        {section.titre}
-      </label>
-      <textarea
+      <ChampDicte
         id={id}
+        libelle={section.titre}
+        libelleCache
         rows={Math.min(14, Math.max(4, texte.split("\n").length + 1))}
         maxLength={20_000}
         value={texte}
         placeholder={section.aide ?? undefined}
-        onChange={(e) => setTexte(e.currentTarget.value)}
+        onChange={setTexte}
       />
       <p className="aide">{t(`${B}.editeur.listeAide`)}</p>
       <div className="actions">

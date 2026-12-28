@@ -1622,7 +1622,7 @@ legend {
   margin-bottom: 0.5rem;
 }
 
-.champ-notes textarea {
+.champ-dicte textarea {
   width: 100%;
 }
 
@@ -1632,7 +1632,8 @@ legend {
   align-items: center;
 }
 
-.champ-notes-entete {
+/* Champ avec micro : libellé à gauche, micro à droite, au-dessus de la zone de texte. */
+.champ-dicte-entete {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1640,8 +1641,17 @@ legend {
   min-height: 2.75rem;
 }
 
-.champ-notes-entete label {
+.champ-dicte-entete.seul {
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.champ-dicte-entete label {
   font-weight: 700;
+}
+
+.champ-dicte textarea {
+  width: 100%;
 }
 
 .dictee {
@@ -2579,6 +2589,6 @@ legend {
   margin-top: 0.75rem;
 }
 
-.bloc-notes .champ-notes {
+.bloc-notes .champ-dicte {
   margin-bottom: 1rem;
 }

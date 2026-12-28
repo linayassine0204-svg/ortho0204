@@ -338,12 +338,12 @@ describe("<EcranPreparation> : à préparer et notes", () => {
     afficher([]);
     fireEvent.click(screen.getByText(t(`${P}.notes.replier`)));
     const micros = screen.getAllByRole("button", { name: /^Dicter : / });
-    expect(micros).toHaveLength(2);
-    expect(micros[0]?.getAttribute("aria-label")).toContain(t(`${P}.notes.dicteeLocale`));
+    expect(micros).toHaveLength(3);
+    expect(micros[0]?.getAttribute("aria-label")).toContain(t("web.dictee.locale"));
     expect(micros[0]?.querySelector("svg")).toBeTruthy();
     expect(micros[0]?.textContent).toBe("*");
-    expect(screen.getAllByText(t(`${P}.notes.dicteeLocale`))).toHaveLength(1);
-    expect(screen.queryByText(t(`${P}.notes.dicteeIndisponible`))).toBeNull();
+    expect(screen.getAllByText(t("web.dictee.locale"))).toHaveLength(1);
+    expect(screen.queryByText(t("web.dictee.indisponible"))).toBeNull();
   });
 
   it("notes repliables, enregistrées ; dictée annoncée indisponible sans reconnaissance locale", async () => {
@@ -359,8 +359,6 @@ describe("<EcranPreparation> : à préparer et notes", () => {
       methode: "PATCH",
       corps: { notes: "Notes fictives." },
     });
-    expect((await screen.findAllByText(t(`${P}.notes.dicteeIndisponible`))).length).toBeGreaterThan(
-      0,
-    );
+    expect((await screen.findAllByText(t("web.dictee.indisponible"))).length).toBeGreaterThan(0);
   });
 });

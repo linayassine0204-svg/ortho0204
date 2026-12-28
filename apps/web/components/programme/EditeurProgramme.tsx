@@ -14,6 +14,7 @@ import {
   type CategorieFiltre,
 } from "@/components/bibliotheque/BibliothequeSelecteur";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
+import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import { Message } from "@/components/Message";
 import { useProgramme, type EtatProgramme } from "./useProgramme";
 import { dateFr } from "@/lib/format";
@@ -47,20 +48,23 @@ export function EditeurProgramme({
         {elements.length === 0 ? (
           <p className="carte">{t("web.programme.vide")}</p>
         ) : (
-          <ol className="liste-programme" aria-label={t("web.programme.actuel")}>
-            {elements.map((el, i) => (
-              <ElementProgramme
-                key={el.elementId}
-                el={el}
-                premier={i === 0}
-                dernier={i === elements.length - 1}
-                onAjuster={(sens) => ajuster(el, sens)}
-                onModifier={(champs) => modifier(el, champs)}
-                onDeplacer={(d) => deplacer(i, d)}
-                onRetirer={() => retirer(el)}
-              />
-            ))}
-          </ol>
+          <>
+            <ol className="liste-programme" aria-label={t("web.programme.actuel")}>
+              {elements.map((el, i) => (
+                <ElementProgramme
+                  key={el.elementId}
+                  el={el}
+                  premier={i === 0}
+                  dernier={i === elements.length - 1}
+                  onAjuster={(sens) => ajuster(el, sens)}
+                  onModifier={(champs) => modifier(el, champs)}
+                  onDeplacer={(d) => deplacer(i, d)}
+                  onRetirer={() => retirer(el)}
+                />
+              ))}
+            </ol>
+            <NoteDictee />
+          </>
         )}
       </section>
 
@@ -193,19 +197,18 @@ function ElementProgramme({
         {el.jours.length === 0 && <p className="aide">{t("web.programme.joursAide")}</p>}
       </div>
 
-      <label className="champ">
-        <span>{t("web.programme.mot")}</span>
-        <textarea
-          rows={2}
-          maxLength={500}
-          value={mot}
-          placeholder={t("web.programme.motAide")}
-          onChange={(e) => {
-            setMot(e.currentTarget.value);
-            setMotOk(false);
-          }}
-        />
-      </label>
+      <ChampDicte
+        id={`mot-${el.elementId}`}
+        libelle={t("web.programme.mot")}
+        rows={2}
+        maxLength={500}
+        value={mot}
+        placeholder={t("web.programme.motAide")}
+        onChange={(v) => {
+          setMot(v);
+          setMotOk(false);
+        }}
+      />
       <div className="actions">
         <button
           type="button"

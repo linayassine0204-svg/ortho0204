@@ -10,6 +10,7 @@ import {
   type Planification,
   type RepetitionConseil,
 } from "@app/shared";
+import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import { Message } from "@/components/Message";
 import { envoyerJson } from "@/lib/client/api";
 import { dateFr, jourFr } from "@/lib/format";
@@ -359,22 +360,21 @@ function EditeurConseil({
                 onChange={(e) => setTitre(e.currentTarget.value)}
               />
             </label>
-            <label className="champ">
-              <span>{t("web.conseils.champAFaire")}</span>
-              <textarea
-                rows={4}
-                value={aFaire}
-                onChange={(e) => setAFaire(e.currentTarget.value)}
-              />
-            </label>
-            <label className="champ">
-              <span>{t("web.conseils.champAEviter")}</span>
-              <textarea
-                rows={3}
-                value={aEviter}
-                onChange={(e) => setAEviter(e.currentTarget.value)}
-              />
-            </label>
+            <ChampDicte
+              id="conseil-a-faire"
+              libelle={t("web.conseils.champAFaire")}
+              rows={4}
+              value={aFaire}
+              onChange={setAFaire}
+            />
+            <ChampDicte
+              id="conseil-a-eviter"
+              libelle={t("web.conseils.champAEviter")}
+              rows={3}
+              value={aEviter}
+              onChange={setAEviter}
+            />
+            <NoteDictee />
           </>
         ) : (
           <>

@@ -93,12 +93,19 @@ neutres ; nom de fichier `fiche-seance-AAAA-MM-JJ.pdf` (sans le nom du patient).
 ## Dictée vocale : uniquement sur l'ordinateur
 
 La reconnaissance vocale de certains navigateurs (Chrome par défaut) **envoie l'audio à un service
-externe** : c'est interdit pour des notes de séance. Le bouton « Dicter » n'apparaît donc que si le
+externe** : c'est interdit pour des notes de séance. Le micro (\*) n'apparaît donc que si le
 navigateur propose la reconnaissance **locale** (`processLocally` de l'API Web Speech) ; au clic, il
 vérifie que le français est disponible sur l'ordinateur (`SpeechRecognition.available`), sinon propose
 de l'installer (téléchargement du modèle, aucun audio envoyé) ou affiche « Dictée indisponible ».
 Aujourd'hui, cela concerne surtout les versions récentes de Chrome ; ailleurs, saisie au clavier.
 Code : `apps/web/lib/client/dictee.ts`.
+
+**Où il y a un micro** : sur les textes que l'on rédige, avec le même composant
+`<ChampDicte>` (`apps/web/components/dictee/`) — Préparation (objectifs, notes, points à reprendre),
+Bilans (chaque partie), Fiche (notes), Programme (mot pour la famille), Conseils (à faire, à éviter).
+**Pas de micro** sur les champs courts (matériel, nom, téléphone, recherche) ni dans la Messagerie (un
+message dicté partirait sans relecture). La note « \* La voix est reconnue sur cet ordinateur… » est
+affichée une seule fois par écran (`<NoteDictee>`).
 
 ## Droits et journal
 

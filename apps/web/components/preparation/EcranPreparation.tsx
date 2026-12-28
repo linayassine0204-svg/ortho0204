@@ -17,13 +17,13 @@ import {
   type CategorieFiltre,
 } from "@/components/bibliotheque/BibliothequeSelecteur";
 import { ApercuExercice } from "@/components/bibliotheque/ApercuExercice";
+import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
 import { Message } from "@/components/Message";
 import type { MessageEcran } from "@/components/programme/useProgramme";
 import { envoyerJson } from "@/lib/client/api";
 import { jourFr } from "@/lib/format";
 import type { ElementSeanceVue, Preparation } from "@/lib/serveur/seances";
-import { Dictee, useDicteePossible } from "./Dictee";
 import { ResumeAvantSeance } from "./ResumeAvantSeance";
 
 const P = "web.preparation";
@@ -769,14 +769,11 @@ function NotesSeance({ base, seance }: { base: string; seance: Preparation["sean
     pointsAReprendre: seance.pointsAReprendre ?? "",
   });
   const [etat, setEtat] = useState<MessageEcran>(null);
-  const dicteePossible = useDicteePossible();
   type Champ = keyof typeof valeurs;
   const changer = (champ: Champ, valeur: string) => {
     setValeurs((v) => ({ ...v, [champ]: valeur }));
     setEtat(null);
   };
-  const ajouterDicte = (champ: Champ) => (texte: string) =>
-    setValeurs((v) => ({ ...v, [champ]: v[champ] ? `${v[champ]} ${texte}` : texte }));
 
   async function enregistrer() {
     const r = await envoyerJson(base, valeurs, "PATCH");
@@ -787,22 +784,16 @@ function NotesSeance({ base, seance }: { base: string; seance: Preparation["sean
     );
   }
 
-  // Libellé et micro sur la même ligne, au-dessus du champ (pas de bouton dans le <label>).
-  const champ = (nom: Champ, libelle: string, lignes: number, dictee: boolean, aide?: string) => (
-    <div className="champ champ-notes">
-      <div className="champ-notes-entete">
-        <label htmlFor={`notes-${nom}`}>{libelle}</label>
-        {dictee && <Dictee libelle={libelle} onTexte={ajouterDicte(nom)} />}
-      </div>
-      <textarea
-        id={`notes-${nom}`}
-        rows={lignes}
-        maxLength={10_000}
-        value={valeurs[nom]}
-        placeholder={aide}
-        onChange={(e) => changer(nom, e.currentTarget.value)}
-      />
-    </div>
+  const champ = (nom: Champ, libelle: string, lignes: number, aide?: string) => (
+    <ChampDicte
+      id={`notes-${nom}`}
+      libelle={libelle}
+      rows={lignes}
+      maxLength={10_000}
+      value={valeurs[nom]}
+      placeholder={aide}
+      onChange={(v) => changer(nom, v)}
+    />
   );
 
   const remplies = Boolean(valeurs.objectifs || valeurs.notes || valeurs.pointsAReprendre);
@@ -811,21 +802,10 @@ function NotesSeance({ base, seance }: { base: string; seance: Preparation["sean
       <summary>
         <h2>{t(`${P}.notes.replier`)}</h2>
       </summary>
-      {champ("objectifs", t(`${P}.notes.objectifs`), 2, false)}
-      {champ("notes", t(`${P}.notes.notes`), 4, true, t(`${P}.notes.notesAide`))}
-      {champ("pointsAReprendre", t(`${P}.notes.points`), 2, true)}
-      {dicteePossible !== null && (
-        <p className="note-dictee">
-          {dicteePossible ? (
-            <>
-              <span aria-hidden="true">* </span>
-              {t(`${P}.notes.dicteeLocale`)}
-            </>
-          ) : (
-            t(`${P}.notes.dicteeIndisponible`)
-          )}
-        </p>
-      )}
+      {champ("objectifs", t(`${P}.notes.objectifs`), 2)}
+      {champ("notes", t(`${P}.notes.notes`), 4, t(`${P}.notes.notesAide`))}
+      {champ("pointsAReprendre", t(`${P}.notes.points`), 2)}
+      <NoteDictee />
       <div className="actions">
         <button type="button" onClick={enregistrer}>
           {t(`${P}.notes.enregistrer`)}

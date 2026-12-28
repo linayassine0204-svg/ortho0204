@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { t } from "@app/shared";
 import { Champ } from "@/components/Champ";
+import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import { dateFr, libelleAge } from "@/lib/format";
 import type { Categorie } from "@/lib/serveur/categories";
 import { AGE_MIN_COMPTE_PATIENT } from "@/lib/serveur/invitations";
@@ -151,10 +152,16 @@ export function Fiche({
         <section className="carte carte-large" aria-labelledby="titre-notes">
           <h2 id="titre-notes">{t("web.fiche.notes")}</h2>
           <FormulaireFiche patientId={fiche.id}>
-            <label className="champ">
-              <span className="visuellement-cache">{t("web.fiche.notes")}</span>
-              <textarea name="notes" rows={8} defaultValue={fiche.notes ?? ""} maxLength={20000} />
-            </label>
+            <ChampDicte
+              id="fiche-notes"
+              name="notes"
+              libelle={t("web.fiche.notes")}
+              libelleCache
+              rows={8}
+              defaultValue={fiche.notes ?? ""}
+              maxLength={20000}
+            />
+            <NoteDictee />
           </FormulaireFiche>
         </section>
       </div>

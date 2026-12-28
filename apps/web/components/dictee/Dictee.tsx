@@ -66,7 +66,7 @@ export function Dictee({
   if (!possible) return null;
   const C = constructeurDictee();
   if (etat === "indisponible" || !dicteeLocalePossible(C)) {
-    return <span className="statut statut-attente">{t("web.preparation.notes.dicteeCourt")}</span>;
+    return <span className="statut statut-attente">{t("web.dictee.court")}</span>;
   }
 
   function demarrer(C: NonNullable<ReturnType<typeof constructeurDictee>>) {
@@ -106,23 +106,21 @@ export function Dictee({
           setEtat((await installerDictee(C)) ? "pret" : "indisponible");
         }}
       >
-        {etat === "installation"
-          ? t("web.preparation.notes.installation")
-          : t("web.preparation.notes.installer")}
+        {etat === "installation" ? t("web.dictee.installation") : t("web.dictee.installer")}
       </button>
     );
   }
 
   const ecoute = etat === "ecoute";
-  const action = ecoute ? t("web.preparation.notes.arreter") : t("web.preparation.notes.dicter");
+  const action = ecoute ? t("web.dictee.arreter") : t("web.dictee.dicter");
   return (
     <span className="dictee">
       <button
         type="button"
         className={`bouton-micro ${ecoute ? "actif" : ""}`}
         aria-pressed={ecoute}
-        aria-label={`${action} : ${libelle} (${t("web.preparation.notes.dicteeLocale")})`}
-        title={`${action} — ${t("web.preparation.notes.dicteeLocale")}`}
+        aria-label={`${action} : ${libelle} (${t("web.dictee.locale")})`}
+        title={`${action} — ${t("web.dictee.locale")}`}
         disabled={etat === "verification"}
         onClick={cliquer}
       >
@@ -131,12 +129,10 @@ export function Dictee({
       </button>
       {ecoute && (
         <span className="statut statut-ecoute" role="status">
-          {t("web.preparation.notes.ecoute")}
+          {t("web.dictee.ecoute")}
         </span>
       )}
-      {erreur && (
-        <span className="statut statut-attente">{t("web.preparation.notes.dicteeErreur")}</span>
-      )}
+      {erreur && <span className="statut statut-attente">{t("web.dictee.erreur")}</span>}
     </span>
   );
 }
