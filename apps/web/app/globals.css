@@ -1012,47 +1012,15 @@ legend {
   gap: 0.6rem;
 }
 
-/* La colonne « durée » de la Préparation devient « rythme » (plus large). */
+/* La colonne « durée » de la Préparation devient « jours » (7 pastilles). */
 .ligne-plan.ligne-programme,
 .ligne-suggestion.ligne-programme {
-  grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) 5.75rem 10rem 7rem;
+  grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) 5.75rem 15.5rem 7rem;
 }
 
 .ligne-programme.ouverte {
   border-color: var(--vert);
   box-shadow: 0 2px 10px rgba(27, 42, 65, 0.08);
-}
-
-.bouton-rythme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.6rem;
-  background: #fff;
-  color: var(--marine);
-  border: 1px solid var(--bordure);
-  font-weight: 500;
-  font-size: 0.95rem;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.bouton-rythme:hover,
-.bouton-rythme[aria-expanded="true"] {
-  background: var(--menthe);
-  border-color: var(--vert);
-}
-
-.bouton-rythme span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.chevron {
-  color: var(--texte-discret);
-  font-size: 0.8rem;
 }
 
 /* Réglages d'une ligne : sous la ligne, sur toute la largeur. */
@@ -1064,25 +1032,6 @@ legend {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.reglages-rythme {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1.25rem;
-}
-
-.reglages-rythme .champ {
-  margin: 0;
-}
-
-.reglages-rythme select {
-  width: 5rem;
-}
-
-.reglages-programme .aide {
-  margin: 0;
 }
 
 /* Étapes 1 · 2 · 3 du programme. */
@@ -1155,11 +1104,6 @@ legend {
   outline: 3px solid var(--ambre);
   outline-offset: 2px;
   border-radius: 0.2rem;
-}
-
-.reglages-rythme .ou {
-  align-self: center;
-  padding-top: 1.4rem;
 }
 
 /* Étape 2 : la semaine vue par la famille. */
@@ -1240,6 +1184,60 @@ legend {
   }
 }
 
+/* Jours dans la ligne : 7 petites pastilles, un clic coche / décoche. */
+.jours-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.jours-puces {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.puce-jour {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--marine);
+  background: #fff;
+  border: 1px solid var(--bordure);
+  border-radius: 0.4rem;
+}
+
+.puce-jour:hover {
+  background: var(--menthe);
+  border-color: var(--vert);
+}
+
+.puce-jour.actif {
+  background: var(--vert);
+  border-color: var(--vert);
+  color: #fff;
+}
+
+.puce-jour.actif:hover {
+  background: var(--vert-fonce);
+}
+
+.fois-libre {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.fois-libre select {
+  min-height: 1.75rem;
+  width: 3.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.85rem;
+}
+
 .texte-ok {
   color: var(--vert-fonce);
 }
@@ -1253,8 +1251,8 @@ legend {
   .ligne-suggestion.ligne-programme {
     grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) auto;
   }
-  .ligne-programme .bouton-rythme {
-    grid-column: 3;
+  .ligne-programme .jours-ligne {
+    grid-column: 3 / -1;
   }
   .reglages-programme {
     margin-left: 0;

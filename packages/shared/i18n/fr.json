@@ -265,7 +265,6 @@
       "ajouter": "Ajouter au programme",
       "fois": "Fois par semaine",
       "jours": "Jours",
-      "joursAide": "Sans jour coché, la famille place l'exercice quand elle veut, le nombre de fois choisi.",
       "mot": "Mot pour la famille",
       "motAide": "Par exemple : « Faites-le après le goûter. »",
       "enregistrerMot": "Enregistrer le mot",
@@ -299,7 +298,6 @@
       "resume": "{{n}} exercices · {{fois}} fois par semaine en tout",
       "resumeUn": "{{n}} exercice · {{fois}} fois par semaine",
       "foisSemaine": "{{n}} fois / sem.",
-      "reglages": "Choisir les jours",
       "dansLeProgramme": "Dans le programme, au niveau {{niveau}}",
       "barre": "Envoi à la famille",
       "aJour": "À jour",
@@ -320,7 +318,7 @@
       },
       "etapes": {
         "choisir": "Choisir les exercices",
-        "choisirAide": "Pour chaque exercice : le niveau, les jours, et si vous voulez un mot pour la famille. Cliquez sur un nom pour voir l'exercice.",
+        "choisirAide": "Pour chaque exercice : le niveau, puis les jours (cliquez sur un jour). Sans jour coché, choisissez combien de fois par semaine. Cliquez sur un nom pour voir l'exercice.",
         "verifier": "Vérifier la semaine de {{prenom}}",
         "verifierAide": "Ce que la famille verra sur l'application, jour par jour, une fois le programme envoyé.",
         "envoyer": "Partager avec la famille"
@@ -338,7 +336,16 @@
       "motAjouter": "Ajouter un mot pour la famille",
       "motModifier": "Modifier le mot pour la famille",
       "annuler": "Annuler",
-      "ou": "ou"
+      "joursInitiales": {
+        "LUNDI": "Lu",
+        "MARDI": "Ma",
+        "MERCREDI": "Me",
+        "JEUDI": "Je",
+        "VENDREDI": "Ve",
+        "SAMEDI": "Sa",
+        "DIMANCHE": "Di"
+      },
+      "foisLibre": "fois / sem., au choix"
     },
     "conseils": {
       "titre": "Conseils pour la famille",

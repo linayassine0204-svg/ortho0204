@@ -332,14 +332,7 @@ function Suggestions({
   );
 }
 
-/** Rythme en clair : « Lun · Mer · Ven » si des jours sont fixés, sinon « 3 fois / sem. ». */
-function libelleRythme(el: ElementEnvoye) {
-  return el.jours.length > 0
-    ? el.jours.map((j) => t(`${G}.joursCourts.${j}`)).join(" · ")
-    : t(`${G}.foisSemaine`, { n: el.foisParSemaine });
-}
-
-type Zone = "jours" | "mot";
+type Zone = "mot";
 
 /**
  * Une ligne du programme : numéro, exercice (nom cliquable → détail) et, en dessous, le mot
@@ -395,19 +388,7 @@ function LigneProgramme({
         titre={el.titre}
         onNiveau={(niveau) => void onModifier({ niveau })}
       />
-      <button
-        type="button"
-        className="bouton-rythme"
-        aria-expanded={ouvert === "jours"}
-        aria-controls={idZone}
-        aria-label={`${t(`${G}.reglages`)} : ${el.titre} (${libelleRythme(el)})`}
-        onClick={() => onBasculer("jours")}
-      >
-        <span>{libelleRythme(el)}</span>
-        <span aria-hidden="true" className="chevron">
-          {ouvert === "jours" ? "▴" : "▾"}
-        </span>
-      </button>
+      <JoursLigne el={el} onModifier={onModifier} />
       <ActionsLigne
         titre={el.titre}
         premier={premier}
@@ -416,7 +397,6 @@ function LigneProgramme({
         onDeplacer={onDeplacer}
         onRetirer={onRetirer}
       />
-      {ouvert === "jours" && <ChoixJours id={idZone} el={el} onModifier={onModifier} />}
       {ouvert === "mot" && (
         <MotFamille
           id={idZone}
@@ -429,13 +409,15 @@ function LigneProgramme({
   );
 }
 
-/** Jours fixes, ou nombre de fois par semaine. Enregistré à chaque clic. */
-function ChoixJours({
-  id,
+/**
+ * Jours de l'exercice, directement dans la ligne : un clic sur un jour le coche ou le
+ * décoche (enregistré tout de suite). Sans jour coché, on choisit juste en dessous combien
+ * de fois dans la semaine la famille le fait, quand elle veut.
+ */
+function JoursLigne({
   el,
   onModifier,
 }: {
-  id: string;
   el: ElementEnvoye;
   onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
 }) {
@@ -445,29 +427,32 @@ function ChoixJours({
       : [...el.jours, jour];
     void onModifier({ jours });
   };
+  const libre = el.jours.length === 0;
   return (
-    <div className="reglages-programme" id={id}>
-      <div className="reglages-rythme">
-        <fieldset className="jours">
-          <legend>{t(`${G}.jours`)}</legend>
-          {JOURS.map((jour) => (
-            <label key={jour} className={`case-jour ${el.jours.includes(jour) ? "actif" : ""}`}>
-              <input
-                type="checkbox"
-                checked={el.jours.includes(jour)}
-                onChange={() => basculerJour(jour)}
-                aria-label={t(`${G}.joursLongs.${jour}`)}
-              />
-              <span aria-hidden="true">{t(`${G}.joursCourts.${jour}`)}</span>
-            </label>
-          ))}
-        </fieldset>
-        <span className="discret ou">{t(`${G}.ou`)}</span>
-        <label className="champ champ-court">
-          <span>{t(`${G}.fois`)}</span>
+    <div className="jours-ligne">
+      <div className="jours-puces" role="group" aria-label={`${t(`${G}.jours`)} : ${el.titre}`}>
+        {JOURS.map((jour) => {
+          const actif = el.jours.includes(jour);
+          return (
+            <button
+              key={jour}
+              type="button"
+              className={`puce-jour ${actif ? "actif" : ""}`}
+              aria-pressed={actif}
+              aria-label={t(`${G}.joursLongs.${jour}`)}
+              title={t(`${G}.joursLongs.${jour}`)}
+              onClick={() => basculerJour(jour)}
+            >
+              {t(`${G}.joursInitiales.${jour}`)}
+            </button>
+          );
+        })}
+      </div>
+      {libre ? (
+        <label className="fois-libre">
           <select
             value={el.foisParSemaine}
-            disabled={el.jours.length > 0}
+            aria-label={`${t(`${G}.fois`)} : ${el.titre}`}
             onChange={(e) => void onModifier({ foisParSemaine: Number(e.currentTarget.value) })}
           >
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
@@ -476,9 +461,11 @@ function ChoixJours({
               </option>
             ))}
           </select>
+          <span>{t(`${G}.foisLibre`)}</span>
         </label>
-      </div>
-      <p className="aide">{t(`${G}.joursAide`)}</p>
+      ) : (
+        <span className="fois-libre discret">{t(`${G}.foisSemaine`, { n: el.jours.length })}</span>
+      )}
     </div>
   );
 }

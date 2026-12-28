@@ -16,10 +16,10 @@ numérotées** : 1. Choisir les exercices, 2. Vérifier la semaine, 3. Partager 
   sans jour fixe sont listés à part (« quand vous voulez dans la semaine »).
 
 - **Une liste compacte**, une ligne par exercice, colonnes alignées : numéro, icône, nom (et le mot
-  pour la famille, ou sinon la consigne), **niveau** (liste « Niv. 1 / 2 / 3 »), **rythme** en clair
-  (« Lun · Mer · Ven » ou « 3 fois / sem. »), puis ↑ ↓ ✕ discrets.
-- **Cliquer sur les jours** ouvre le choix sous la ligne : jours fixes, ou nombre de fois par
-  semaine.
+  pour la famille, ou sinon la consigne), **niveau** (liste « Niv. 1 / 2 / 3 »), **jours**, puis ↑ ↓ ✕ discrets.
+- **Les jours sont dans la ligne** : 7 pastilles (Lu Ma Me Je Ve Sa Di), un clic coche ou décoche
+  le jour (enregistré tout de suite). Sans jour coché, une petite liste juste en dessous donne le
+  nombre de fois par semaine, « au choix » de la famille.
 - **Suggestions**, sous la liste (règles simples, pas d'IA ; fonction pure `suggererProgramme`) :
   d'abord les exercices travaillés à la **dernière séance terminée** au cabinet, au même niveau ;
   puis des exercices **nouveaux** de la pathologie et de l'âge du patient, au niveau 1, en alternant

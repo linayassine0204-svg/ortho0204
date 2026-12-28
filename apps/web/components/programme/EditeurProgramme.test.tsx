@@ -177,23 +177,33 @@ describe("<EditeurProgramme> : composer", () => {
     );
   });
 
-  it("jours : clic → choix des jours sous la ligne, la semaine se met à jour", async () => {
+  it("jours dans la ligne : un clic coche le jour ; sans jour, on choisit le nombre de fois", async () => {
     afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
     const semaine = () => screen.getByRole("list", { name: "Vérifier la semaine de Léa" });
-    // Sans jour fixe : « quand vous voulez », et tous les jours au repos.
-    expect(screen.getByText(/Le lion qui ronronne \(3 fois \/ sem\.\)/)).toBeTruthy();
+    const ligne = () => within(liste()).getByRole("listitem", { name: "Le lion qui ronronne" });
+    // Sans jour fixe : nombre de fois au choix, « quand vous voulez » dans la semaine.
+    const fois = within(ligne()).getByRole("combobox", { name: /Fois par semaine : Le lion/ });
+    expect((fois as HTMLSelectElement).value).toBe("3");
+    fireEvent.change(fois, { target: { value: "5" } });
+    await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ foisParSemaine: 5 }));
     expect(within(semaine()).getAllByText(t(`${G}.semaine.repos`))).toHaveLength(7);
 
-    const jours = screen.getByRole("button", { name: /Choisir les jours : Le lion/ });
-    expect(jours.textContent).toContain("3 fois / sem.");
-    fireEvent.click(jours);
-    expect(jours.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(within(liste()).getByLabelText(t(`${G}.joursLongs.LUNDI`)));
+    const lundi = within(ligne()).getByRole("button", { name: t(`${G}.joursLongs.LUNDI`) });
+    expect(lundi.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(lundi);
     await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ jours: ["LUNDI"] }));
-    await waitFor(() => expect(jours.textContent).toContain("Lun"));
-    const lundi = within(semaine()).getByRole("listitem", { name: "Lundi" });
-    expect(within(lundi).getByText("Le lion qui ronronne")).toBeTruthy();
-    expect(within(semaine()).getAllByText(t(`${G}.semaine.repos`))).toHaveLength(6);
+    await waitFor(() =>
+      expect(
+        within(ligne())
+          .getByRole("button", { name: t(`${G}.joursLongs.LUNDI`) })
+          .getAttribute("aria-pressed"),
+      ).toBe("true"),
+    );
+    // Un jour coché : le nombre de fois suit les jours, plus de liste.
+    expect(within(ligne()).queryByRole("combobox", { name: /Fois par semaine/ })).toBeNull();
+    expect(within(ligne()).getByText("1 fois / sem.")).toBeTruthy();
+    const jourLundi = within(semaine()).getByRole("listitem", { name: "Lundi" });
+    expect(within(jourLundi).getByText("Le lion qui ronronne")).toBeTruthy();
   });
 
   it("mot pour la famille : visible sous le nom ; clic → écrire, enregistrer", async () => {
