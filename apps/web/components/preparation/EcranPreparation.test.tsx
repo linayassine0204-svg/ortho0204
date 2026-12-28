@@ -4,9 +4,11 @@ import { t, type ExerciceBibliotheque } from "@app/shared";
 import type { ElementSeanceVue, Preparation } from "@/lib/serveur/seances";
 import { EcranPreparation } from "./EcranPreparation";
 
-// Écran Préparation : résumé, séance proposée et panneau Bibliothèque
-// (le composant <BibliothequeSelecteur>, réutilisé). Données fictives, API simulée.
+// Écran Préparation : « Depuis la dernière séance » (ce qui a été travaillé à la maison),
+// plan de la séance (ordonné), suggestions, bibliothèque dans un panneau (même composant),
+// « À préparer » et notes. Données fictives, API simulée.
 
+const P = "web.preparation";
 const categorie = { id: "c1", nom: "Langage écrit", slug: "langage-ecrit" };
 function exercice(id: string, titre: string, materiel: string[]): ExerciceBibliotheque {
   return {
@@ -35,19 +37,20 @@ const exercices = [
   exercice("e2", "Syllabes", ["Miroir"]),
   exercice("e3", "Lecture flash", ["miroir", "Liste de mots"]),
 ];
+const ex = (id: string) => exercices.find((e) => e.id === id) as ExerciceBibliotheque;
 const patient = { id: "p1", prenom: "Léa", age: 7, pathologies: ["langage-ecrit"] };
 
-function vue(ex: ExerciceBibliotheque, niveau: 1 | 2 | 3, autres: Partial<ElementSeanceVue> = {}) {
+function vue(e: ExerciceBibliotheque, niveau: 1 | 2 | 3, autres: Partial<ElementSeanceVue> = {}) {
   return {
-    id: `s-${ex.id}`,
-    exerciceId: ex.id,
-    titre: ex.titre,
-    apercuConsigne: ex.apercuConsigne,
+    id: `s-${e.id}`,
+    exerciceId: e.id,
+    titre: e.titre,
+    apercuConsigne: e.apercuConsigne,
     categorie: { nom: categorie.nom, slug: categorie.slug },
     niveau,
-    consigne: `${ex.titre} — ${niveau}`,
-    dureeMinutes: ex.dureeMinutes,
-    materiel: ex.materiel,
+    consigne: `${e.titre} — ${niveau}`,
+    dureeMinutes: e.dureeMinutes,
+    materiel: e.materiel,
     aValider: true,
     origine: "BIBLIOTHEQUE",
     raison: null,
@@ -56,7 +59,7 @@ function vue(ex: ExerciceBibliotheque, niveau: 1 | 2 | 3, autres: Partial<Elemen
   } satisfies ElementSeanceVue;
 }
 
-const preparation: Preparation = {
+const preparation = (elements: ElementSeanceVue[]): Preparation => ({
   seance: {
     id: "seance1",
     date: new Date("2026-11-27T09:00:00Z"),
@@ -64,13 +67,7 @@ const preparation: Preparation = {
     materiel: null,
     notes: null,
     pointsAReprendre: null,
-    elements: [
-      vue(exercices[0] as ExerciceBibliotheque, 2, {
-        origine: "PROPOSITION",
-        raison: "NIVEAU_SUIVANT",
-        retenu: false,
-      }),
-    ],
+    elements,
   },
   resume: {
     maison: {
@@ -80,18 +77,36 @@ const preparation: Preparation = {
       faites: 4,
       taux: 0.8,
       ressentis: { FACILE: 3, MOYEN: 1, DIFFICILE: 0 },
-      lignes: [],
+      lignes: [
+        {
+          elementId: "pe1",
+          titre: "Rimes",
+          niveau: 1,
+          prevues: 3,
+          faites: 2,
+          taux: 2 / 3,
+          ressentis: { FACILE: 1, MOYEN: 1, DIFFICILE: 0 },
+          scoreMoyen: 0.85,
+          dernierScore: { score: 9, scoreMax: 10 },
+        },
+      ],
     },
     derniereSeance: {
       date: new Date("2026-11-20T09:00:00Z"),
       notes: "Notes fictives de la séance précédente.",
       pointsAReprendre: "Reprendre les rimes (fictif).",
+      exercices: [{ titre: "Syllabes", niveau: 2 }],
     },
   },
-};
+});
+
+const suggestion = vue(ex("e1"), 2, {
+  origine: "PROPOSITION",
+  raison: "NIVEAU_SUIVANT",
+  retenu: false,
+});
 
 let appels: { url: string; methode: string; corps: unknown }[];
-
 beforeEach(() => {
   appels = [];
   vi.stubGlobal(
@@ -104,18 +119,13 @@ beforeEach(() => {
           status,
           headers: { "content-type": "application/json" },
         });
-      const ex = (id: string) => exercices.find((e) => e.id === id) as ExerciceBibliotheque;
       if (url.endsWith("/seances/seance1/elements")) {
         return json({ element: vue(ex(corps.exerciceId), corps.niveau) }, 201);
       }
-      if (url.endsWith("/seances/seance1/elements/s-e1") && init.method === "PATCH") {
-        return json({
-          element: vue(ex("e1"), corps.niveau ?? 2, {
-            origine: "PROPOSITION",
-            raison: "NIVEAU_SUIVANT",
-          }),
-        });
+      if (url.endsWith("/elements/s-e1") && init.method === "PATCH") {
+        return json({ element: { ...suggestion, retenu: true, niveau: corps.niveau ?? 2 } });
       }
+      if (url.endsWith("/ordre")) return json({ elements: [] });
       return new Response(null, { status: 204 });
     }),
   );
@@ -125,117 +135,125 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function afficher() {
+function afficher(elements: ElementSeanceVue[]) {
   render(
     <EcranPreparation
       patient={patient}
-      initial={preparation}
+      initial={preparation(elements)}
       exercices={exercices}
       categories={[categorie]}
     />,
   );
 }
 
-const panneau = () => screen.getByRole("complementary");
-const P = "web.preparation";
+const plan = () => screen.queryByRole("list", { name: t(`${P}.plan.titre`) });
+const tiroir = () => screen.getByRole("dialog", { hidden: true });
 
-describe("<EcranPreparation>", () => {
-  it("affiche le résumé, la séance proposée et la bibliothèque à droite", () => {
-    afficher();
-    expect(screen.getByRole("heading", { name: t(`${P}.resume.titre`) })).toBeTruthy();
-    expect(screen.getByText("4 sur 5 faits (80 %)")).toBeTruthy();
-    expect(screen.getByText("Notes fictives de la séance précédente.")).toBeTruthy();
+describe("<EcranPreparation> : depuis la dernière séance", () => {
+  it("dit clairement ce qui a été travaillé à la maison, exercice par exercice", () => {
+    afficher([suggestion]);
+    expect(screen.getByText("4 exercices faits sur 5 prévus (80 %)")).toBeTruthy();
+    const ligne = screen.getByRole("row", { name: /Rimes/ });
+    expect(within(ligne).getByText("· niv. 1")).toBeTruthy();
+    expect(within(ligne).getByText("2 fois sur 3 prévues")).toBeTruthy();
+    expect(within(ligne).getByText("1 facile, 1 moyen")).toBeTruthy();
+    expect(within(ligne).getByText("85 %")).toBeTruthy();
+  });
+
+  it("dernière séance : exercices faits au cabinet, points à reprendre ; notes repliées", () => {
+    afficher([suggestion]);
+    expect(screen.getByText(/Syllabes \(niv\. 2\)/)).toBeTruthy();
     expect(screen.getByText("Reprendre les rimes (fictif).")).toBeTruthy();
-
-    const proposee = screen.getByRole("list", { name: t(`${P}.seance.proposee`) });
-    expect(within(proposee).getByText(/Niveau suivant : derniers résultats bons/)).toBeTruthy();
-    // Le panneau de droite est bien le composant de la bibliothèque, pré-réglé sur le patient.
-    expect(within(panneau()).getByText(/Léa/)).toBeTruthy();
-    expect(within(panneau()).getByRole("search")).toBeTruthy();
+    const notes = screen.getByText("Notes fictives de la séance précédente.").closest("details");
+    expect(notes?.open).toBe(false);
+    expect(
+      screen.getByRole("link", { name: t(`${P}.resume.voirSeances`) }).getAttribute("href"),
+    ).toBe("/patients/p1/fiche#seances");
   });
+});
 
-  it("« Ajouter à la séance » depuis le panneau, au niveau choisi ; le matériel suit", async () => {
-    afficher();
-    expect(screen.getByText(t(`${P}.materiel.aucun`))).toBeTruthy();
-
-    fireEvent.click(within(panneau()).getByRole("button", { name: /Lecture flash/ }));
-    fireEvent.click(
-      within(panneau()).getByLabelText(t("web.bibliotheque.niveauCourt", { niveau: 3 })),
+describe("<EcranPreparation> : plan de la séance", () => {
+  it("plan vide : un message ; la suggestion s'ajoute au plan en un clic", async () => {
+    afficher([suggestion]);
+    expect(plan()).toBeNull();
+    expect(screen.getByText(t(`${P}.plan.vide`))).toBeTruthy();
+    const suggestions = screen.getByRole("list", { name: t(`${P}.plan.suggestions`) });
+    expect(within(suggestions).getByText(/Niveau suivant : derniers résultats bons/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.plan.ajouter`)} : Rimes` }));
+    await waitFor(() =>
+      expect(within(plan() as HTMLElement).getByRole("listitem", { name: "Rimes" })).toBeTruthy(),
     );
-    fireEvent.click(
-      within(panneau()).getByRole("button", { name: new RegExp(`^${t(`${P}.seance.ajouter`)}`) }),
+    expect(appels[0]).toMatchObject({ methode: "PATCH", corps: { retenu: true } });
+    expect(screen.getByText(/1 exercice · 10 min/)).toBeTruthy();
+  });
+
+  it("écarter une suggestion la retire", async () => {
+    afficher([suggestion]);
+    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.plan.ecarter`)} : Rimes` }));
+    await waitFor(() => expect(screen.getByText(t(`${P}.plan.aucuneSuggestion`))).toBeTruthy());
+    expect(appels[0]?.methode).toBe("DELETE");
+  });
+
+  it("réordonner le plan (↑ ↓) : l'ordre est envoyé au serveur", async () => {
+    afficher([vue(ex("e2"), 1), vue(ex("e3"), 1)]);
+    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.plan.descendre`)} : Syllabes` }));
+    await waitFor(() =>
+      expect(appels[0]).toMatchObject({
+        url: "/api/patients/p1/seances/seance1/ordre",
+        methode: "PUT",
+        corps: { elementIds: ["s-e3", "s-e2"] },
+      }),
     );
-
-    const retenus = await screen.findByRole("list", { name: t(`${P}.seance.retenus`) });
-    expect(within(retenus).getByRole("listitem", { name: "Lecture flash" })).toBeTruthy();
-    expect(within(retenus).getByText("Lecture flash — 3")).toBeTruthy();
-    expect(appels.find((a) => a.url.endsWith("/seances/seance1/elements"))?.corps).toEqual({
-      exerciceId: "e3",
-      niveau: 3,
-    });
-    const materiel = screen.getByRole("list", { name: t(`${P}.materiel.titre`) });
-    expect(within(materiel).getByText("Liste de mots")).toBeTruthy();
-    expect(within(materiel).getByText("miroir")).toBeTruthy();
+    const titres = within(plan() as HTMLElement)
+      .getAllByRole("listitem")
+      .map((li) => li.getAttribute("aria-label"));
+    expect(titres).toEqual(["Lecture flash", "Syllabes"]);
   });
 
-  it("n'affiche plus de programme à la maison, ni de séances passées", () => {
-    afficher();
-    expect(screen.queryByRole("heading", { name: t("web.programme.titre") })).toBeNull();
-    expect(screen.queryByText(t("web.programme.vide"))).toBeNull();
-    expect(screen.queryByRole("button", { name: /Envoyer/ })).toBeNull();
-    expect(screen.queryByText(/Séance du 20\/11\/2026/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Réutiliser|Copier/ })).toBeNull();
-    // Le résumé renvoie vers les séances passées, dans la Fiche.
-    const lien = screen.getByRole("link", { name: t(`${P}.resume.voirSeances`) });
-    expect(lien.getAttribute("href")).toBe("/patients/p1/fiche#seances");
-  });
-
-  it("le panneau Bibliothèque n'a qu'un bouton : « Ajouter à la séance »", () => {
-    afficher();
-    fireEvent.click(within(panneau()).getByRole("button", { name: /Syllabes/ }));
-    const boutons = within(panneau())
+  it("la bibliothèque s'ouvre dans un panneau (même composant) ; un seul bouton d'ajout", async () => {
+    afficher([]);
+    expect(tiroir().hasAttribute("open")).toBe(false);
+    fireEvent.click(
+      screen.getByRole("button", { name: `+ ${t(`${P}.plan.ajouterBibliotheque`)}` }),
+    );
+    expect(tiroir().hasAttribute("open")).toBe(true);
+    const panneau = within(tiroir());
+    expect(panneau.getByRole("search")).toBeTruthy();
+    expect(panneau.getByText(/Léa/)).toBeTruthy();
+    fireEvent.click(panneau.getByRole("button", { name: /Lecture flash/ }));
+    fireEvent.click(panneau.getByLabelText(t("web.bibliotheque.niveauCourt", { niveau: 3 })));
+    const boutons = panneau
       .getAllByRole("button")
       .filter((b) => /^Ajouter/.test(b.textContent ?? ""));
-    expect(boutons.map((b) => b.textContent)).toEqual([
-      `${t(`${P}.seance.ajouter`)} — ${t("web.bibliotheque.niveauCourt", { niveau: 1 })}`,
-    ]);
+    expect(boutons).toHaveLength(1);
+    fireEvent.click(boutons[0] as HTMLElement);
+    await waitFor(() =>
+      expect(
+        within(plan() as HTMLElement).getByRole("listitem", { name: "Lecture flash" }),
+      ).toBeTruthy(),
+    );
+    expect(appels[0]?.corps).toEqual({ exerciceId: "e3", niveau: 3 });
     expect(
-      within(panneau()).queryByRole("button", { name: new RegExp(t("web.programme.ajouter")) }),
+      screen.queryByRole("button", { name: new RegExp(t("web.programme.ajouter")) }),
     ).toBeNull();
   });
+});
 
-  it("accepter une proposition la fait entrer dans la séance", async () => {
-    afficher();
-    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.seance.accepter`)} : Rimes` }));
-    const retenus = await screen.findByRole("list", { name: t(`${P}.seance.retenus`) });
-    expect(within(retenus).getByRole("listitem", { name: "Rimes" })).toBeTruthy();
-    expect(appels.at(-1)).toMatchObject({ methode: "PATCH", corps: { retenu: true } });
-    expect(screen.getByText(t(`${P}.seance.duree`, { minutes: 10 }))).toBeTruthy();
+describe("<EcranPreparation> : à préparer et notes", () => {
+  it("matériel du plan à cocher (sans doublon), fiche PDF, pas de programme à la maison", () => {
+    afficher([vue(ex("e2"), 1), vue(ex("e3"), 1)]);
+    const materiel = screen.getByRole("list", { name: t(`${P}.materiel.titre`) });
+    expect(within(materiel).getAllByRole("checkbox")).toHaveLength(2);
+    expect(within(materiel).getByText("Liste de mots")).toBeTruthy();
+    expect(screen.getByRole("link", { name: t(`${P}.pdf.exporter`) }).getAttribute("href")).toBe(
+      "/api/patients/p1/seances/seance1/pdf",
+    );
+    expect(screen.queryByRole("heading", { name: t("web.programme.titre") })).toBeNull();
   });
 
-  it("changer le niveau d'une proposition, ou la retirer", async () => {
-    afficher();
-    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.seance.changer`)} : Rimes` }));
-    fireEvent.change(screen.getByLabelText(`${t(`${P}.seance.niveau`)} : Rimes`), {
-      target: { value: "3" },
-    });
-    await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ niveau: 3 }));
-
-    cleanup();
-    afficher();
-    fireEvent.click(screen.getByRole("button", { name: `${t(`${P}.seance.retirer`)} : Rimes` }));
-    await waitFor(() => expect(screen.getByText(t(`${P}.seance.aucuneProposition`))).toBeTruthy());
-    expect(appels.at(-1)?.methode).toBe("DELETE");
-  });
-
-  it("lien d'export PDF de la séance en cours", () => {
-    afficher();
-    const lien = screen.getByRole("link", { name: t(`${P}.pdf.exporter`) });
-    expect(lien.getAttribute("href")).toBe("/api/patients/p1/seances/seance1/pdf");
-  });
-
-  it("notes de séance enregistrées ; sans dictée locale, aucun bouton « Dicter »", async () => {
-    afficher();
+  it("notes repliables, enregistrées ; dictée annoncée indisponible sans reconnaissance locale", async () => {
+    afficher([]);
+    fireEvent.click(screen.getByText(t(`${P}.notes.replier`)));
     fireEvent.change(screen.getByLabelText(t(`${P}.notes.notes`)), {
       target: { value: "Notes fictives." },
     });
@@ -246,10 +264,8 @@ describe("<EcranPreparation>", () => {
       methode: "PATCH",
       corps: { notes: "Notes fictives." },
     });
-    // jsdom n'a pas de reconnaissance vocale : la dictée est annoncée indisponible.
     expect((await screen.findAllByText(t(`${P}.notes.dicteeIndisponible`))).length).toBeGreaterThan(
       0,
     );
-    expect(screen.queryByRole("button", { name: /Dicter/ })).toBeNull();
   });
 });

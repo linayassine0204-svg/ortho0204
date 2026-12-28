@@ -5,24 +5,28 @@ qu'à cela : le programme à la maison se compose dans **Programme**, et l'histo
 passées est dans la **Fiche** (zone « Séances »).
 Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
 
-## Les zones de l'écran
+## L'écran, dans l'ordre où l'on prépare
 
-- **En haut, le résumé avant séance** : ce qui a été fait à la maison depuis la dernière séance
-  (taux de réalisation, ressentis, score moyen et dernier score par exercice), les notes de la
-  dernière séance et les points à reprendre.
-- **Au centre, la séance en construction** :
-  1. la **séance proposée** : chaque exercice affiche la raison de la proposition, et l'orthophoniste
-     l'**accepte**, le **change** (niveau, ou autre exercice) ou le **retire**. « Tout accepter » et
-     « Proposer à nouveau » sont aussi disponibles ;
-  2. les **exercices de la séance** (retenus), leur niveau et la durée totale ;
-  3. le **matériel à préparer**, calculé automatiquement ;
-  4. **Exporter la fiche (PDF)** ;
-  5. les **notes de séance** (objectifs, matériel en plus, notes, points à reprendre), au clavier ou en
-     dictée locale (voir plus bas), puis **Terminer la séance**.
-- **À droite, le panneau Bibliothèque** : le composant `<BibliothequeSelecteur>` réutilisé tel quel, en
-  mode sélection, filtres pré-réglés sur le patient. On choisit le niveau, puis **Ajouter à la séance**
-  (seul bouton : pour la maison, c'est la sous-partie Programme).
-- Le résumé propose un lien **« Voir les séances »** vers la zone « Séances » de la Fiche.
+1. **Depuis la dernière séance** (bandeau compact) :
+   - **à la maison** : « 4 exercices faits sur 5 prévus (80 %) », puis un tableau, un exercice du
+     programme par ligne : niveau, **fait combien de fois sur combien** (pastilles), ressenti, score
+     moyen et dernier score ;
+   - **dernière séance au cabinet** : exercices faits, points à reprendre ; les notes complètes ne
+     s'ouvrent que sur « Lire les notes ». Lien « Voir les séances » vers la Fiche.
+2. **Plan de la séance** : une seule liste numérotée, dans l'ordre de la séance (niveau, durée,
+   consigne, ↑ ↓ pour réordonner, ✕ pour retirer), avec le nombre d'exercices et la durée totale.
+   - **+ Ajouter depuis la bibliothèque** ouvre la bibliothèque dans un **panneau latéral** : le
+     composant `<BibliothequeSelecteur>` réutilisé tel quel (mode sélection, filtres pré-réglés sur le
+     patient, liste et aperçu côte à côte), avec un seul bouton « Ajouter au plan ».
+   - **Suggestions** juste en dessous (règles simples, voir plus bas) : chaque ligne donne la raison,
+     un niveau modifiable, « Ajouter au plan » ou « Écarter » ; « Tout ajouter », « Proposer d'autres
+     suggestions ».
+3. **À préparer** (colonne de droite) : le matériel du plan, à cocher, le matériel en plus, **Exporter
+   la fiche (PDF)** et **Terminer la séance**.
+4. **Notes de la séance** (repliables) : objectifs, notes, points à reprendre, au clavier ou en dictée
+   locale.
+
+Le programme à la maison se compose dans **Programme** ; l'historique est dans la **Fiche**.
 
 ## Séances passées (Fiche) et « Réutiliser cette séance »
 
@@ -104,6 +108,7 @@ Code : `apps/web/lib/client/dictee.ts`.
 | `POST /api/patients/:id/seances/:seanceId/elements`              | ajouter `{ exerciceId, niveau }` (panneau Bibliothèque)          |
 | `PATCH /api/patients/:id/seances/:seanceId/elements/:elementId`  | `{ retenu: true }`, `{ niveau }` ou `{ exerciceId }` (remplacer) |
 | `DELETE /api/patients/:id/seances/:seanceId/elements/:elementId` | retirer                                                          |
+| `PUT /api/patients/:id/seances/:seanceId/ordre`                  | `{ elementIds }` : ordre du plan (tous les exercices retenus)    |
 | `POST /api/patients/:id/seances/:seanceId/proposition`           | proposer à nouveau (les retenus restent)                         |
 | `PATCH /api/patients/:id/seances/:seanceId`                      | `notes`, `pointsAReprendre`, `objectifs`, `materiel`             |
 | `POST /api/patients/:id/seances/:seanceId/terminer`              | terminer la séance                                               |
@@ -112,7 +117,6 @@ Code : `apps/web/lib/client/dictee.ts`.
 
 ## Reste à faire (hors tâche 9)
 
-- Réordonner les exercices de la séance (aujourd'hui : ordre d'ajout).
 - Noter un résultat par exercice pendant la séance, pour l'utiliser dans les règles de proposition
   (aujourd'hui : seuls les résultats de la maison comptent).
 - Dictée sur les navigateurs sans reconnaissance locale (Safari, Firefox) : rien tant qu'ils ne la

@@ -91,7 +91,13 @@ function derniereSeanceTerminee(prisma: Client, patientId: string, avant?: Date)
       ...(avant ? { date: { lt: avant } } : {}),
     },
     orderBy: { date: "desc" },
-    include: { elements: { where: { retenu: true }, orderBy: { ordre: "asc" } } },
+    include: {
+      elements: {
+        where: { retenu: true },
+        orderBy: { ordre: "asc" },
+        include: { exercice: { select: { titre: true } } },
+      },
+    },
   });
 }
 
@@ -336,6 +342,7 @@ export async function lirePreparation(
       elements: programme.elements.map((e): ElementPourResume => ({
         elementId: e.id,
         titre: e.exercice.titre,
+        niveau: e.niveau,
         foisParSemaine: e.foisParSemaine,
         jours: e.jours as Jour[],
       })),
@@ -367,6 +374,11 @@ export async function lirePreparation(
             date: derniere.date,
             notes: derniere.notes,
             pointsAReprendre: derniere.pointsAReprendre,
+            /** Exercices faits à cette séance (au cabinet). */
+            exercices: derniere.elements.map((e) => ({
+              titre: e.exercice.titre,
+              niveau: e.niveau,
+            })),
           }
         : null,
     },
@@ -500,6 +512,49 @@ export async function reproposer(
     await tx.elementSeance.deleteMany({ where: { seanceId, retenu: false } });
     await insererPropositions(tx, acteur, patientId, seanceId, maintenant);
   });
+  return elementsDe(prisma, seanceId);
+}
+
+/**
+ * Nouvel ordre du plan de séance : la liste doit contenir exactement les exercices retenus
+ * (les propositions en attente restent à la suite).
+ */
+export async function reordonnerSeance(
+  prisma: PrismaClient,
+  acteur: Acteur,
+  patientId: string,
+  seanceId: string,
+  elementIds: string[],
+) {
+  await autoriser(prisma, acteur, patientId);
+  await seanceDuPatient(prisma, patientId, seanceId);
+  const retenus = (
+    await prisma.elementSeance.findMany({ where: { seanceId, retenu: true }, select: { id: true } })
+  ).map((e) => e.id);
+  const memes =
+    elementIds.length === retenus.length &&
+    new Set(elementIds).size === elementIds.length &&
+    elementIds.every((id) => retenus.includes(id));
+  if (!memes) throw erreurs.donneesInvalides();
+  await prisma.$transaction(
+    elementIds.map((id, i) =>
+      prisma.elementSeance.update({ where: { id }, data: { ordre: i + 1 } }),
+    ),
+  );
+  // Les propositions en attente passent après le plan.
+  const enAttente = await prisma.elementSeance.findMany({
+    where: { seanceId, retenu: false },
+    orderBy: { ordre: "asc" },
+    select: { id: true },
+  });
+  await prisma.$transaction(
+    enAttente.map((e, i) =>
+      prisma.elementSeance.update({
+        where: { id: e.id },
+        data: { ordre: elementIds.length + i + 1 },
+      }),
+    ),
+  );
   return elementsDe(prisma, seanceId);
 }
 

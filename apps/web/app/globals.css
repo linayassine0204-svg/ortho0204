@@ -1238,35 +1238,80 @@ legend {
 .preparation-ecran {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.resume-seance h2,
-.seance-construction h2 {
-  margin: 0 0 0.5rem;
+/* Depuis la dernière séance : bandeau compact. */
+.resume-seance {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+  background: #fafcfb;
+}
+
+.resume-seance h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
 }
 
 .resume-colonnes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.5rem;
 }
 
-.resume-colonnes h3 {
+.resume-colonnes p {
   margin: 0 0 0.4rem;
-  font-size: 1.05rem;
 }
 
 .resume-taux {
-  font-size: 1.25rem;
   font-weight: 700;
   color: var(--vert-fonce);
-  margin: 0.25rem 0;
 }
 
-.resume-lignes {
-  margin: 0.5rem 0 0;
-  padding-left: 1.2rem;
+.tableau-maison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tableau-maison th,
+.tableau-maison td {
+  text-align: left;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: middle;
+}
+
+.tableau-maison thead th {
+  font-weight: 600;
+  color: var(--texte-discret);
+}
+
+.pastilles {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.pastilles span {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.pastille-faite {
+  background: var(--vert);
+}
+
+.pastille-vide {
+  border: 1.5px solid var(--texte-discret);
+}
+
+.resume-derniere {
+  border-left: 1px solid var(--bordure);
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
 }
 
 .texte-libre {
@@ -1277,81 +1322,148 @@ legend {
 .points-a-reprendre {
   background: #fdf3e1;
   border-left: 4px solid var(--ambre);
-  padding: 0.5rem 0.75rem;
+  padding: 0.4rem 0.6rem;
   border-radius: 0.3rem;
 }
 
+.notes-derniere summary {
+  cursor: pointer;
+  color: var(--vert-fonce);
+  font-weight: 600;
+}
+
+/* Plan de la séance (centre) et « À préparer » (droite). */
 .preparation-zones {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 1fr);
+  grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 1.5rem;
   align-items: start;
 }
 
-.preparation-zones .panneau-selection {
-  position: sticky;
-  top: 1rem;
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
-}
-
-@media (max-width: 70rem) {
+@media (max-width: 62rem) {
   .preparation-zones,
   .resume-colonnes {
     grid-template-columns: 1fr;
   }
-  .preparation-zones .panneau-selection {
-    position: static;
-    max-height: none;
+  .resume-derniere {
+    border-left: 0;
+    padding-left: 0;
   }
 }
 
 .preparation-centre {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.seance-construction {
+.plan-seance {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.entete-seance {
+.entete-plan {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0.25rem 0.75rem;
 }
 
-.seance-construction h3 {
-  margin: 0.5rem 0 0.25rem;
+.entete-plan h2,
+.a-preparer h2 {
+  margin: 0;
 }
 
-.bloc-propose {
-  background: var(--menthe);
+.plan-vide {
+  border: 2px dashed var(--bordure);
   border-radius: var(--rayon);
   padding: 1rem;
+  margin: 0;
+  color: var(--texte-discret);
 }
 
-.bloc-propose .aide {
-  margin-top: 0;
-}
-
-.liste-seance {
+.liste-plan,
+.liste-suggestions {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.4rem;
 }
 
-.element-seance {
-  background: #fff;
+.ligne-plan,
+.ligne-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--bordure);
-  border-left: 5px solid var(--vert);
+  border-radius: var(--rayon);
+  background: #fff;
+}
+
+.ligne-plan {
+  border-left: 4px solid var(--vert);
+}
+
+.numero-plan {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--vert);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ligne-plan-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ligne-consigne {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.choix-niveau-compact {
+  flex: none;
+  width: 6.5rem;
+  min-height: 2.5rem;
+}
+
+.duree-plan {
+  flex: none;
+  color: var(--texte-discret);
+  white-space: nowrap;
+}
+
+.ligne-plan-actions {
+  flex: none;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.bouton-retirer {
+  color: #8a1c13;
+}
+
+.bouton-ajouter-plan {
+  align-self: flex-start;
+  background: var(--ambre);
+  color: var(--marine);
+}
+
+.suggestions {
+  background: var(--menthe);
   border-radius: var(--rayon);
   padding: 0.75rem 1rem;
   display: flex;
@@ -1359,26 +1471,17 @@ legend {
   gap: 0.5rem;
 }
 
-.element-propose {
-  border-left-color: var(--ambre);
-  border-style: dashed solid dashed solid;
+.suggestions h3,
+.suggestions p {
+  margin: 0;
 }
 
-.element-seance .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.6rem;
+.ligne-suggestion {
+  border-style: dashed;
 }
 
-.element-seance .bouton-secondaire-vert {
-  margin-top: 0;
-}
-
-.badge-raison {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--vert-fonce);
+.ligne-suggestion .bouton-accepter {
+  flex: none;
 }
 
 .bouton-accepter {
@@ -1386,37 +1489,88 @@ legend {
   color: #fff;
 }
 
-.changer-exercice {
+.suggestions .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  align-items: flex-end;
-  border-top: 1px solid var(--bordure);
-  padding-top: 0.5rem;
+  align-items: center;
 }
 
-.liste-materiel {
+.suggestions .bouton-secondaire-vert {
+  margin-top: 0;
+}
+
+@media (max-width: 40rem) {
+  .ligne-plan,
+  .ligne-suggestion {
+    flex-wrap: wrap;
+  }
+}
+
+.a-preparer {
+  position: sticky;
+  top: 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.a-preparer .liste-materiel {
+  list-style: none;
   margin: 0;
-  padding-left: 1.2rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.a-preparer .bouton-secondaire-vert {
+  margin-top: 0;
 }
 
 .bouton-exporter {
-  align-self: flex-start;
   background: var(--marine);
   color: #fff;
   text-decoration: none;
+  text-align: center;
 }
 
+.bouton-terminer {
+  background: var(--vert-fonce);
+  color: #fff;
+}
+
+/* Notes de la séance : repliables. */
 .bloc-notes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border-top: 1px solid var(--bordure);
-  padding-top: 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 0.75rem 1rem;
+}
+
+.bloc-notes summary {
+  cursor: pointer;
+}
+
+.bloc-notes summary h2 {
+  display: inline;
+  font-size: 1.15rem;
+}
+
+.bloc-notes[open] summary {
+  margin-bottom: 0.5rem;
 }
 
 .champ-notes textarea {
   width: 100%;
+}
+
+.bloc-notes .actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .dictee {
@@ -1439,10 +1593,37 @@ legend {
   color: #fff;
 }
 
-.bouton-terminer {
-  align-self: flex-start;
-  background: var(--vert-fonce);
-  color: #fff;
+/* Bibliothèque en panneau latéral. */
+.tiroir-bibliotheque {
+  margin: 0 0 0 auto;
+  height: 100vh;
+  max-height: 100vh;
+  width: min(60rem, 96vw);
+  max-width: 96vw;
+  border: 0;
+  border-left: 3px solid var(--vert);
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.tiroir-bibliotheque::backdrop {
+  background: rgba(27, 42, 65, 0.35);
+}
+
+.tiroir-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.tiroir-entete h2 {
+  margin: 0;
+}
+
+.tiroir-entete .bouton-secondaire-vert {
+  margin-top: 0;
 }
 
 /* ─── Bilans et comptes rendus ─────────────────────────────────────────── */
@@ -2071,4 +2252,18 @@ legend {
   white-space: pre-wrap;
   font-family: inherit;
   margin: 0;
+}
+
+/* Dans le panneau de la Préparation (large) : liste et aperçu côte à côte. */
+@media (min-width: 52rem) {
+  .tiroir-bibliotheque .bibliotheque-selection .bibliotheque-colonnes {
+    grid-template-columns: minmax(16rem, 2fr) 3fr;
+  }
+  .tiroir-bibliotheque .bibliotheque-selection .liste-exercices {
+    max-height: calc(100vh - 20rem);
+  }
+  .tiroir-bibliotheque .apercu {
+    position: sticky;
+    top: 0;
+  }
 }

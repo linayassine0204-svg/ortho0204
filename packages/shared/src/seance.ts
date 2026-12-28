@@ -161,6 +161,8 @@ export function proposerSeance(entree: EntreeProposition): Proposition[] {
 export interface ElementPourResume {
   elementId: string;
   titre: string;
+  /** Niveau en cours dans le programme (affiché tel quel). */
+  niveau?: number;
   foisParSemaine: number;
   jours: readonly Jour[];
 }
@@ -184,6 +186,7 @@ export interface Ressentis {
 export interface LigneResume {
   elementId: string;
   titre: string;
+  niveau: number | null;
   prevues: number;
   faites: number;
   /** Faites / prévues (0 à 1). null si rien n'était prévu. */
@@ -275,6 +278,7 @@ export function resumeMaison(entree: {
     return {
       elementId: el.elementId,
       titre: el.titre,
+      niveau: el.niveau ?? null,
       prevues,
       faites: faites.length,
       taux: taux(faites.length, prevues),
@@ -343,6 +347,9 @@ const texteLong = z
   .max(10_000)
   .transform((v) => (v.trim() === "" ? null : v))
   .nullable();
+
+/** PUT …/seances/:seanceId/ordre : exercices retenus du plan, dans le nouvel ordre. */
+export const ordreSeanceSchema = z.object({ elementIds: z.array(idSchema).max(100) });
 
 /** POST …/seances/:seanceId/elements : ajout depuis le panneau Bibliothèque. */
 export const ajoutElementSeanceSchema = z.object({ exerciceId: idSchema, niveau: niveauSchema });

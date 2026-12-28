@@ -1,11 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NIVEAUX,
   dureeSeance,
-  filtresPourPatient,
-  filtrerExercices,
   materielSeance,
   t,
   type ExerciceBibliotheque,
@@ -28,13 +26,12 @@ import { ResumeAvantSeance } from "./ResumeAvantSeance";
 const P = "web.preparation";
 
 /**
- * Préparer une séance en quelques minutes :
- * - en haut, le résumé avant séance ;
- * - au centre, la séance en construction (proposée, puis retenue), le matériel, l'export
- *   PDF et les notes ;
- * - à droite, le panneau Bibliothèque (le composant <BibliothequeSelecteur>, réutilisé).
- * Le programme à la maison se compose dans la sous-partie Programme ; les séances passées
- * sont dans la Fiche.
+ * Préparer la prochaine séance, dans l'ordre où l'orthophoniste réfléchit :
+ * 1. « Depuis la dernière séance » : ce qui a été travaillé à la maison, la dernière séance ;
+ * 2. « Plan de la séance » : la liste ordonnée des exercices, puis les suggestions (règles
+ *    simples) ; la bibliothèque s'ouvre dans un panneau (même composant <BibliothequeSelecteur>) ;
+ * 3. « À préparer » : le matériel, la fiche PDF, terminer la séance ;
+ * 4. les notes de la séance, repliables.
  */
 export function EcranPreparation({
   patient,
@@ -60,7 +57,7 @@ export function EcranPreparation({
   return (
     <div className="preparation-ecran">
       <ResumeAvantSeance patientId={patient.id} resume={preparation.resume} />
-      <SeanceEtBibliotheque
+      <Seance
         // Nouvelle séance : on repart d'un état propre.
         key={preparation.seance.id}
         patient={patient}
@@ -73,7 +70,7 @@ export function EcranPreparation({
   );
 }
 
-function SeanceEtBibliotheque({
+function Seance({
   patient,
   preparation,
   exercices,
@@ -89,13 +86,15 @@ function SeanceEtBibliotheque({
   const { seance } = preparation;
   const [elements, setElements] = useState<ElementSeanceVue[]>(seance.elements);
   const [message, setMessage] = useState<MessageEcran>(null);
+  const [bibliotheque, setBibliotheque] = useState(false);
+  /** Ligne en cours d'enregistrement : ses boutons sont désactivés (pas de double clic). */
+  const [enCours, setEnCours] = useState<string | null>(null);
   const base = `/api/patients/${encodeURIComponent(patient.id)}/seances/${encodeURIComponent(seance.id)}`;
 
-  const proposes = elements.filter((e) => !e.retenu);
-  const retenus = elements.filter((e) => e.retenu);
-  const materiel = materielSeance(retenus);
+  const plan = elements.filter((e) => e.retenu);
+  const suggestions = elements.filter((e) => !e.retenu);
 
-  /** Remplace (ou ajoute) un élément renvoyé par l'API. */
+  /** Remplace (ou ajoute à la fin du plan) un élément renvoyé par l'API. */
   const integrer = (el: ElementSeanceVue) =>
     setElements((liste) =>
       liste.some((x) => x.id === el.id)
@@ -103,7 +102,11 @@ function SeanceEtBibliotheque({
         : [...liste, el],
     );
 
-  async function appel<T>(url: string, corps?: unknown, methode?: "POST" | "PATCH" | "DELETE") {
+  async function appel<T>(
+    url: string,
+    corps?: unknown,
+    methode?: "POST" | "PUT" | "PATCH" | "DELETE",
+  ) {
     const r = await envoyerJson<T>(url, corps, methode);
     if (!r.ok) {
       setMessage({ type: "erreur", texte: r.message });
@@ -113,41 +116,61 @@ function SeanceEtBibliotheque({
     return r.donnees ?? ({} as T);
   }
 
-  async function ajouterALaSeance(exercice: ExerciceBibliotheque, niveau: Niveau) {
+  async function ajouterDepuisBibliotheque(exercice: ExerciceBibliotheque, niveau: Niveau) {
     const d = await appel<{ element: ElementSeanceVue }>(`${base}/elements`, {
       exerciceId: exercice.id,
       niveau,
     });
     if (!d) return false;
-    integrer(d.element);
+    // Une suggestion acceptée par la bibliothèque passe à la fin du plan.
+    setElements((liste) => [...liste.filter((x) => x.id !== d.element.id), d.element]);
     return true;
   }
 
-  async function modifier(
-    el: ElementSeanceVue,
-    champs: { retenu?: true; niveau?: number; exerciceId?: string },
-  ) {
+  async function modifier(el: ElementSeanceVue, champs: { retenu?: true; niveau?: number }) {
+    setEnCours(el.id);
     const d = await appel<{ element: ElementSeanceVue }>(
       `${base}/elements/${encodeURIComponent(el.id)}`,
       champs,
       "PATCH",
     );
+    setEnCours(null);
     if (d) integrer(d.element);
     return Boolean(d);
   }
 
   async function retirer(el: ElementSeanceVue) {
+    setEnCours(el.id);
     const d = await appel(`${base}/elements/${encodeURIComponent(el.id)}`, undefined, "DELETE");
+    setEnCours(null);
     if (d) setElements((liste) => liste.filter((x) => x.id !== el.id));
   }
 
-  async function toutAccepter() {
-    for (const el of proposes) {
+  async function deplacer(index: number, decalage: -1 | 1) {
+    const cible = index + decalage;
+    if (cible < 0 || cible >= plan.length) return;
+    const nouvel = [...plan];
+    [nouvel[index], nouvel[cible]] = [
+      nouvel[cible] as ElementSeanceVue,
+      nouvel[index] as ElementSeanceVue,
+    ];
+    const avant = elements;
+    setElements([...nouvel, ...suggestions]); // affichage immédiat, annulé si refus
+    const d = await appel<{ elements: ElementSeanceVue[] }>(
+      `${base}/ordre`,
+      { elementIds: nouvel.map((e) => e.id) },
+      "PUT",
+    );
+    if (!d) setElements(avant);
+  }
+
+  async function toutAjouter() {
+    for (const el of suggestions) {
       if (!(await modifier(el, { retenu: true }))) return;
     }
   }
 
-  async function reproposer() {
+  async function autresSuggestions() {
     const d = await appel<{ elements: ElementSeanceVue[] }>(`${base}/proposition`, {});
     if (d) setElements(d.elements);
   }
@@ -157,123 +180,94 @@ function SeanceEtBibliotheque({
     if (await appel(`${base}/terminer`, {})) await onTerminee();
   }
 
-  // Exercices possibles pour « Remplacer par » : ceux de la pathologie et de l'âge du patient.
-  const remplacants = useMemo(() => {
-    const presents = new Set(elements.map((e) => e.exerciceId));
-    return filtrerExercices(exercices, filtresPourPatient(patient)).filter(
-      (e) => !presents.has(e.id),
-    );
-  }, [elements, exercices, patient]);
-
   return (
     <div className="preparation-zones">
       <div className="preparation-centre">
-        <section className="seance-construction" aria-labelledby="titre-seance">
-          <div className="entete-seance">
-            <h2 id="titre-seance">{t(`${P}.seance.titre`)}</h2>
-            <span className="discret">{t(`${P}.seanceDu`, { date: jourFr(seance.date) })}</span>
+        <section className="plan-seance" aria-labelledby="titre-plan">
+          <div className="entete-plan">
+            <h2 id="titre-plan">{t(`${P}.plan.titre`)}</h2>
+            <span className="discret">
+              {t(`${P}.seanceDu`, { date: jourFr(seance.date) })} ·{" "}
+              {t(plan.length > 1 ? `${P}.plan.resume` : `${P}.plan.resumeUn`, {
+                n: plan.length,
+                minutes: dureeSeance(plan),
+              })}
+            </span>
           </div>
           {message && <Message type={message.type} texte={message.texte} />}
 
-          <div className="bloc-propose">
-            <h3>{t(`${P}.seance.proposee`)}</h3>
-            <p className="aide">{t(`${P}.seance.proposeeAide`)}</p>
-            {proposes.length === 0 ? (
-              <p className="discret">{t(`${P}.seance.aucuneProposition`)}</p>
+          {plan.length === 0 ? (
+            <p className="plan-vide">{t(`${P}.plan.vide`)}</p>
+          ) : (
+            <ol className="liste-plan" aria-label={t(`${P}.plan.titre`)}>
+              {plan.map((el, i) => (
+                <LignePlan
+                  key={el.id}
+                  el={el}
+                  numero={i + 1}
+                  premier={i === 0}
+                  dernier={i === plan.length - 1}
+                  occupe={enCours !== null}
+                  onNiveau={(niveau) => modifier(el, { niveau })}
+                  onDeplacer={(d) => deplacer(i, d)}
+                  onRetirer={() => retirer(el)}
+                />
+              ))}
+            </ol>
+          )}
+          <button
+            type="button"
+            className="bouton-ajouter-plan"
+            onClick={() => setBibliotheque(true)}
+          >
+            + {t(`${P}.plan.ajouterBibliotheque`)}
+          </button>
+
+          <div className="suggestions" aria-labelledby="titre-suggestions">
+            <h3 id="titre-suggestions">{t(`${P}.plan.suggestions`)}</h3>
+            <p className="aide">{t(`${P}.plan.suggestionsAide`, { prenom: patient.prenom })}</p>
+            {suggestions.length === 0 ? (
+              <p className="discret">{t(`${P}.plan.aucuneSuggestion`)}</p>
             ) : (
-              <ul className="liste-seance" aria-label={t(`${P}.seance.proposee`)}>
-                {proposes.map((el) => (
-                  <PropositionSeance
+              <ul className="liste-suggestions" aria-label={t(`${P}.plan.suggestions`)}>
+                {suggestions.map((el) => (
+                  <LigneSuggestion
                     key={el.id}
                     el={el}
-                    remplacants={remplacants}
-                    onAccepter={() => modifier(el, { retenu: true })}
+                    occupe={enCours === el.id}
+                    onAjouter={() => modifier(el, { retenu: true })}
                     onNiveau={(niveau) => modifier(el, { niveau })}
-                    onRemplacer={(exerciceId) => modifier(el, { exerciceId })}
-                    onRetirer={() => retirer(el)}
+                    onEcarter={() => retirer(el)}
                   />
                 ))}
               </ul>
             )}
             <div className="actions">
-              {proposes.length > 0 && (
-                <button type="button" className="bouton-secondaire-vert" onClick={toutAccepter}>
-                  {t(`${P}.seance.toutAccepter`)}
+              {suggestions.length > 1 && (
+                <button type="button" className="bouton-secondaire-vert" onClick={toutAjouter}>
+                  {t(`${P}.plan.toutAjouter`)}
                 </button>
               )}
-              <button type="button" className="bouton-lien" onClick={reproposer}>
-                {t(`${P}.seance.recalculer`)}
+              <button type="button" className="bouton-lien" onClick={autresSuggestions}>
+                {t(`${P}.plan.autres`)}
               </button>
             </div>
           </div>
-
-          <div className="bloc-retenu">
-            <h3>{t(`${P}.seance.retenus`)}</h3>
-            {retenus.length === 0 ? (
-              <p className="carte">{t(`${P}.seance.vide`)}</p>
-            ) : (
-              <>
-                <ol className="liste-seance" aria-label={t(`${P}.seance.retenus`)}>
-                  {retenus.map((el) => (
-                    <ExerciceRetenu
-                      key={el.id}
-                      el={el}
-                      onNiveau={(niveau) => modifier(el, { niveau })}
-                      onRetirer={() => retirer(el)}
-                    />
-                  ))}
-                </ol>
-                <p className="statut-envoi">
-                  {t(`${P}.seance.duree`, { minutes: dureeSeance(retenus) })}
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="bloc-materiel">
-            <h3>{t(`${P}.materiel.titre`)}</h3>
-            {materiel.length === 0 ? (
-              <p className="discret">{t(`${P}.materiel.aucun`)}</p>
-            ) : (
-              <ul className="liste-materiel" aria-label={t(`${P}.materiel.titre`)}>
-                {materiel.map((m) => (
-                  <li key={m.nom}>
-                    <strong>{m.nom}</strong>{" "}
-                    <span className="discret">
-                      {t(`${P}.materiel.pour`, { exercices: m.exercices.join(", ") })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <a className="bouton bouton-exporter" href={`${base}/pdf`} target="_blank" rel="noopener">
-            {t(`${P}.pdf.exporter`)}
-          </a>
-
-          <NotesSeance base={base} seance={seance} />
-
-          <button type="button" className="bouton-terminer" onClick={terminer}>
-            {t(`${P}.terminer`)}
-          </button>
         </section>
+
+        <NotesSeance base={base} seance={seance} />
       </div>
 
-      <aside
-        className="panneau-selection"
-        aria-label={t("web.bibliotheque.titreSelection", { prenom: patient.prenom })}
-      >
-        <h2>{t(`${P}.bibliotheque`)}</h2>
-        <BibliothequeSelecteur
-          mode="selection"
-          patient={patient}
-          exercices={exercices}
-          categories={categories}
-          libelleAjouter={t(`${P}.seance.ajouter`)}
-          onAjouter={ajouterALaSeance}
-        />
-      </aside>
+      <APreparer base={base} plan={plan} seance={seance} onTerminer={terminer} />
+
+      <TiroirBibliotheque
+        ouvert={bibliotheque}
+        onFermer={() => setBibliotheque(false)}
+        patient={patient}
+        exercices={exercices}
+        categories={categories}
+        onAjouter={ajouterDepuisBibliotheque}
+      />
     </div>
   );
 }
@@ -288,146 +282,263 @@ function ChoixNiveau({
   onNiveau: (n: Niveau) => void;
 }) {
   return (
-    <label className="champ champ-court">
-      <span>{t(`${P}.seance.niveau`)}</span>
-      <select
-        value={niveau}
-        aria-label={`${t(`${P}.seance.niveau`)} : ${titre}`}
-        onChange={(e) => onNiveau(Number(e.currentTarget.value) as Niveau)}
-      >
-        {NIVEAUX.map((n) => (
-          <option key={n} value={n}>
-            {t("web.bibliotheque.niveauCourt", { niveau: n })}
-          </option>
-        ))}
-      </select>
-    </label>
+    <select
+      className="choix-niveau-compact"
+      value={niveau}
+      aria-label={`${t(`${P}.plan.niveau`)} : ${titre}`}
+      onChange={(e) => onNiveau(Number(e.currentTarget.value) as Niveau)}
+    >
+      {NIVEAUX.map((n) => (
+        <option key={n} value={n}>
+          {t("web.bibliotheque.niveauCourt", { niveau: n })}
+        </option>
+      ))}
+    </select>
   );
 }
 
-function PropositionSeance({
+/** Une ligne du plan : numéro, exercice, niveau, durée, consigne ; ordre et retrait. */
+function LignePlan({
   el,
-  remplacants,
-  onAccepter,
+  numero,
+  premier,
+  dernier,
+  occupe,
   onNiveau,
-  onRemplacer,
+  onDeplacer,
   onRetirer,
 }: {
   el: ElementSeanceVue;
-  remplacants: ExerciceBibliotheque[];
-  onAccepter: () => void;
+  numero: number;
+  premier: boolean;
+  dernier: boolean;
+  occupe: boolean;
   onNiveau: (n: Niveau) => void;
-  onRemplacer: (exerciceId: string) => void;
+  onDeplacer: (d: -1 | 1) => void;
   onRetirer: () => void;
 }) {
-  const [changer, setChanger] = useState(false);
-  const [choix, setChoix] = useState("");
   return (
-    <li className="element-seance element-propose" aria-label={el.titre}>
-      <div className="element-entete">
-        <IconeCategorie slug={el.categorie.slug} />
-        <div className="element-titre">
-          <strong>{el.titre}</strong>
-          <span className="badge-raison">
-            {el.raison
-              ? t(`${P}.seance.raisons.${el.raison}`)
-              : t(`${P}.seance.origines.${el.origine}`)}{" "}
-            · {t("web.bibliotheque.niveauCourt", { niveau: el.niveau })}
-          </span>
-          <span className="discret">{el.consigne}</span>
-          {el.aValider && <span className="badge-a-valider">{t("web.bibliotheque.aValider")}</span>}
-        </div>
+    <li className="ligne-plan" aria-label={el.titre}>
+      <span className="numero-plan" aria-hidden="true">
+        {numero}
+      </span>
+      <IconeCategorie slug={el.categorie.slug} />
+      <div className="ligne-plan-texte">
+        <strong>{el.titre}</strong>
+        <span className="discret ligne-consigne">{el.consigne}</span>
       </div>
-      <div className="actions">
+      <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
+      <span className="duree-plan">
+        {t("web.bibliotheque.minutes", { minutes: el.dureeMinutes })}
+      </span>
+      <div className="ligne-plan-actions">
         <button
           type="button"
-          className="bouton-accepter"
-          onClick={onAccepter}
-          aria-label={`${t(`${P}.seance.accepter`)} : ${el.titre}`}
+          className="bouton-icone"
+          disabled={premier || occupe}
+          onClick={() => onDeplacer(-1)}
+          aria-label={`${t(`${P}.plan.monter`)} : ${el.titre}`}
         >
-          {t(`${P}.seance.accepter`)}
+          ↑
         </button>
+        <button
+          type="button"
+          className="bouton-icone"
+          disabled={dernier || occupe}
+          onClick={() => onDeplacer(1)}
+          aria-label={`${t(`${P}.plan.descendre`)} : ${el.titre}`}
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          className="bouton-icone bouton-retirer"
+          disabled={occupe}
+          onClick={onRetirer}
+          aria-label={`${t(`${P}.plan.retirer`)} : ${el.titre}`}
+        >
+          ✕
+        </button>
+      </div>
+    </li>
+  );
+}
+
+/** Suggestion : exercice, raison, niveau proposé ; « Ajouter au plan » ou « Écarter ». */
+function LigneSuggestion({
+  el,
+  occupe,
+  onAjouter,
+  onNiveau,
+  onEcarter,
+}: {
+  el: ElementSeanceVue;
+  occupe: boolean;
+  onAjouter: () => void;
+  onNiveau: (n: Niveau) => void;
+  onEcarter: () => void;
+}) {
+  return (
+    <li className="ligne-suggestion" aria-label={el.titre}>
+      <IconeCategorie slug={el.categorie.slug} />
+      <div className="ligne-plan-texte">
+        <strong>{el.titre}</strong>
+        <span className="discret">
+          {el.raison
+            ? t(`${P}.seance.raisons.${el.raison}`)
+            : t(`${P}.seance.origines.${el.origine}`)}
+        </span>
+      </div>
+      <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
+      <button
+        type="button"
+        className="bouton-accepter"
+        disabled={occupe}
+        onClick={onAjouter}
+        aria-label={`${t(`${P}.plan.ajouter`)} : ${el.titre}`}
+      >
+        {t(`${P}.plan.ajouter`)}
+      </button>
+      <button
+        type="button"
+        className="bouton-lien"
+        disabled={occupe}
+        onClick={onEcarter}
+        aria-label={`${t(`${P}.plan.ecarter`)} : ${el.titre}`}
+      >
+        {t(`${P}.plan.ecarter`)}
+      </button>
+    </li>
+  );
+}
+
+/** Colonne « À préparer » : matériel à cocher, matériel en plus, fiche PDF, fin de séance. */
+function APreparer({
+  base,
+  plan,
+  seance,
+  onTerminer,
+}: {
+  base: string;
+  plan: ElementSeanceVue[];
+  seance: Preparation["seance"];
+  onTerminer: () => void;
+}) {
+  const materiel = materielSeance(plan);
+  const [enPlus, setEnPlus] = useState(seance.materiel ?? "");
+  const [enregistre, setEnregistre] = useState(seance.materiel ?? "");
+  return (
+    <aside className="a-preparer" aria-labelledby="titre-a-preparer">
+      <h2 id="titre-a-preparer">{t(`${P}.aPreparer.titre`)}</h2>
+      {materiel.length === 0 ? (
+        <p className="discret">{t(`${P}.aPreparer.aucun`)}</p>
+      ) : (
+        <ul className="liste-materiel" aria-label={t(`${P}.materiel.titre`)}>
+          {materiel.map((m) => (
+            <li key={m.nom}>
+              <label className="choix">
+                <input type="checkbox" />
+                <span>
+                  <strong>{m.nom}</strong>
+                  <span className="discret">
+                    {" "}
+                    {t(`${P}.aPreparer.pour`, { exercices: m.exercices.join(", ") })}
+                  </span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label className="champ">
+        <span>{t(`${P}.aPreparer.enPlus`)}</span>
+        <input
+          type="text"
+          maxLength={300}
+          value={enPlus}
+          placeholder={t(`${P}.materiel.enPlusAide`)}
+          onChange={(e) => setEnPlus(e.currentTarget.value)}
+        />
+      </label>
+      {enPlus !== enregistre && (
         <button
           type="button"
           className="bouton-secondaire-vert"
-          aria-expanded={changer}
-          onClick={() => setChanger((v) => !v)}
-          aria-label={`${t(`${P}.seance.changer`)} : ${el.titre}`}
+          onClick={async () => {
+            const r = await envoyerJson(base, { materiel: enPlus }, "PATCH");
+            if (r.ok) setEnregistre(enPlus);
+          }}
         >
-          {t(`${P}.seance.changer`)}
+          {t(`${P}.aPreparer.enregistrerEnPlus`)}
         </button>
-        <button
-          type="button"
-          className="bouton-lien bouton-danger"
-          onClick={onRetirer}
-          aria-label={`${t(`${P}.seance.retirer`)} : ${el.titre}`}
-        >
-          {t(`${P}.seance.retirer`)}
-        </button>
-      </div>
-      {changer && (
-        <div className="changer-exercice">
-          <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
-          <label className="champ">
-            <span>{t(`${P}.seance.remplacerPar`)}</span>
-            <select value={choix} onChange={(e) => setChoix(e.currentTarget.value)}>
-              <option value="">{t(`${P}.seance.choisirExercice`)}</option>
-              {remplacants.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.titre}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="actions">
-            <button type="button" disabled={!choix} onClick={() => onRemplacer(choix)}>
-              {t(`${P}.seance.remplacer`)}
-            </button>
-            <button type="button" className="bouton-lien" onClick={() => setChanger(false)}>
-              {t(`${P}.seance.annuler`)}
-            </button>
-          </div>
-        </div>
       )}
-    </li>
+      <a className="bouton bouton-exporter" href={`${base}/pdf`} target="_blank" rel="noopener">
+        {t(`${P}.pdf.exporter`)}
+      </a>
+      <button type="button" className="bouton-terminer" onClick={onTerminer}>
+        {t(`${P}.terminer`)}
+      </button>
+    </aside>
   );
 }
 
-function ExerciceRetenu({
-  el,
-  onNiveau,
-  onRetirer,
+/**
+ * Panneau latéral de la bibliothèque : le composant <BibliothequeSelecteur> (mode sélection,
+ * filtres pré-réglés sur le patient), ouvert seulement quand on veut ajouter un exercice.
+ */
+function TiroirBibliotheque({
+  ouvert,
+  onFermer,
+  patient,
+  exercices,
+  categories,
+  onAjouter,
 }: {
-  el: ElementSeanceVue;
-  onNiveau: (n: Niveau) => void;
-  onRetirer: () => void;
+  ouvert: boolean;
+  onFermer: () => void;
+  patient: PatientBibliotheque;
+  exercices: ExerciceBibliotheque[];
+  categories: CategorieFiltre[];
+  onAjouter: (exercice: ExerciceBibliotheque, niveau: Niveau) => Promise<boolean>;
 }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (ouvert && !d.open) {
+      // showModal : focus gardé dans le panneau, Échap pour fermer (à défaut : simple ouverture).
+      if (typeof d.showModal === "function") d.showModal();
+      else d.setAttribute("open", "");
+    } else if (!ouvert && d.open) {
+      if (typeof d.close === "function") d.close();
+      else d.removeAttribute("open");
+    }
+  }, [ouvert]);
+
   return (
-    <li className="element-seance" aria-label={el.titre}>
-      <div className="element-entete">
-        <IconeCategorie slug={el.categorie.slug} />
-        <div className="element-titre">
-          <strong>{el.titre}</strong>
-          <span className="discret">
-            {t(`${P}.seance.origines.${el.origine}`)} ·{" "}
-            {t("web.bibliotheque.minutes", { minutes: el.dureeMinutes })}
-          </span>
-          <span>{el.consigne}</span>
-          {el.aValider && <span className="badge-a-valider">{t("web.bibliotheque.aValider")}</span>}
-        </div>
-      </div>
-      <div className="actions">
-        <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
-        <button
-          type="button"
-          className="bouton-lien bouton-danger"
-          onClick={onRetirer}
-          aria-label={`${t(`${P}.seance.retirer`)} : ${el.titre}`}
-        >
-          {t(`${P}.seance.retirer`)}
+    <dialog
+      ref={ref}
+      className="tiroir-bibliotheque"
+      aria-label={t("web.bibliotheque.titreSelection", { prenom: patient.prenom })}
+      onClose={onFermer}
+    >
+      <div className="tiroir-entete">
+        <h2>{t(`${P}.tiroir.titre`)}</h2>
+        <button type="button" className="bouton-secondaire-vert" onClick={onFermer}>
+          {t(`${P}.tiroir.fermer`)}
         </button>
       </div>
-    </li>
+      {ouvert && (
+        <BibliothequeSelecteur
+          mode="selection"
+          patient={patient}
+          exercices={exercices}
+          categories={categories}
+          libelleAjouter={t(`${P}.tiroir.ajouter`)}
+          onAjouter={onAjouter}
+        />
+      )}
+    </dialog>
   );
 }
 
@@ -437,7 +548,6 @@ function NotesSeance({ base, seance }: { base: string; seance: Preparation["sean
     objectifs: seance.objectifs ?? "",
     notes: seance.notes ?? "",
     pointsAReprendre: seance.pointsAReprendre ?? "",
-    materiel: seance.materiel ?? "",
   });
   const [etat, setEtat] = useState<MessageEcran>(null);
   type Champ = keyof typeof valeurs;
@@ -473,19 +583,21 @@ function NotesSeance({ base, seance }: { base: string; seance: Preparation["sean
     </div>
   );
 
+  const remplies = Boolean(valeurs.objectifs || valeurs.notes || valeurs.pointsAReprendre);
   return (
-    <div className="bloc-notes">
-      <h3>{t(`${P}.notes.titre`)}</h3>
+    <details className="bloc-notes" open={remplies}>
+      <summary>
+        <h2>{t(`${P}.notes.replier`)}</h2>
+      </summary>
       {champ("objectifs", t(`${P}.notes.objectifs`), 2, false)}
-      {champ("materiel", t(`${P}.materiel.enPlus`), 1, false, t(`${P}.materiel.enPlusAide`))}
-      {champ("notes", t(`${P}.notes.notes`), 5, true, t(`${P}.notes.notesAide`))}
-      {champ("pointsAReprendre", t(`${P}.notes.points`), 3, true)}
+      {champ("notes", t(`${P}.notes.notes`), 4, true, t(`${P}.notes.notesAide`))}
+      {champ("pointsAReprendre", t(`${P}.notes.points`), 2, true)}
       <div className="actions">
         <button type="button" onClick={enregistrer}>
           {t(`${P}.notes.enregistrer`)}
         </button>
         {etat && <Message type={etat.type} texte={etat.texte} />}
       </div>
-    </div>
+    </details>
   );
 }

@@ -358,59 +358,59 @@
       "titre": "Préparer la séance",
       "seanceDu": "Séance du {{date}}",
       "resume": {
-        "titre": "Avant la séance",
-        "maison": "À la maison depuis la dernière séance",
+        "titre": "Depuis la dernière séance",
+        "maison": "À la maison",
         "periode": "Du {{depuis}} au {{jusqua}}",
         "aucuneSeance": "Pas encore de séance terminée : les 14 derniers jours sont comptés.",
         "taux": "{{faites}} sur {{prevues}} faits ({{pourcent}} %)",
         "tauxInconnu": "Rien n'était prévu sur cette période.",
         "pasDeProgramme": "Pas de programme à la maison pour l'instant.",
-        "ressentis": "Ressenti : {{facile}} facile, {{moyen}} moyen, {{difficile}} difficile",
-        "scoreMoyen": "score moyen {{pourcent}} %",
-        "dernierScore": "dernier : {{score}} sur {{max}}",
+        "ressentis": {
+          "FACILE": "facile",
+          "MOYEN": "moyen",
+          "DIFFICILE": "difficile"
+        },
         "notes": "Notes de la dernière séance ({{date}})",
         "points": "Points à reprendre",
-        "aucuneNote": "Aucune note.",
-        "aucunPoint": "Aucun point noté.",
-        "voirSeances": "Voir les séances"
+        "voirSeances": "Voir les séances",
+        "periodeCourte": "du {{depuis}} au {{jusqua}}",
+        "enChiffres": "{{faites}} exercices faits sur {{prevues}} prévus ({{pourcent}} %)",
+        "colExercice": "Exercice travaillé",
+        "colFait": "Fait",
+        "colRessenti": "Ressenti",
+        "colScore": "Score",
+        "faitSur": "{{faites}} / {{prevues}}",
+        "faitSurLong": "{{faites}} fois sur {{prevues}} prévues",
+        "ressentiCourt": "{{n}} {{libelle}}",
+        "ressentiAucun": "—",
+        "scoreMoyenCourt": "{{pourcent}} %",
+        "scoreDernier": "dernier {{score}}/{{max}}",
+        "scoreAucun": "—",
+        "niveau": "niv. {{niveau}}",
+        "derniere": "Dernière séance · {{date}}",
+        "enSeance": "Travaillé au cabinet",
+        "lireNotes": "Lire les notes",
+        "scoreMoyen": "score moyen {{pourcent}} %"
       },
       "seance": {
         "titre": "Séance en construction",
-        "proposee": "Séance proposée",
-        "proposeeAide": "Proposée par des règles simples : exercices de la pathologie et de l'âge du patient, au niveau suivant si les derniers résultats sont bons, au niveau en cours sinon.",
-        "aucuneProposition": "Aucune proposition : renseignez les pathologies du patient dans la Fiche, ou choisissez dans la bibliothèque.",
         "raisons": {
           "NIVEAU_SUIVANT": "Niveau suivant : derniers résultats bons",
           "NIVEAU_EN_COURS": "Niveau en cours",
           "NOUVEAU": "Nouvel exercice"
         },
-        "accepter": "Accepter",
-        "toutAccepter": "Tout accepter",
-        "changer": "Changer",
-        "retirer": "Retirer",
-        "recalculer": "Proposer à nouveau",
-        "remplacerPar": "Remplacer par",
-        "choisirExercice": "— choisir un exercice —",
-        "remplacer": "Remplacer",
-        "annuler": "Annuler",
         "niveau": "Niveau",
-        "retenus": "Exercices de la séance",
-        "vide": "Aucun exercice retenu. Acceptez une proposition ou ajoutez un exercice depuis la bibliothèque.",
-        "duree": "Durée totale : {{minutes}} min",
         "origines": {
           "PROPOSITION": "Proposé",
           "BIBLIOTHEQUE": "Bibliothèque",
           "COPIE": "Copié"
-        },
-        "ajouter": "Ajouter à la séance",
-        "dejaDansSeance": "Cet exercice est déjà dans la séance."
+        }
       },
       "materiel": {
         "titre": "Matériel à préparer",
-        "aucun": "Aucun matériel pour les exercices retenus.",
+        "enPlusAide": "Écrit à la main, ajouté à la fiche de séance.",
         "pour": "pour : {{exercices}}",
-        "enPlus": "Matériel en plus",
-        "enPlusAide": "Écrit à la main, ajouté à la fiche de séance."
+        "enPlus": "Matériel en plus"
       },
       "notes": {
         "titre": "Notes de séance",
@@ -420,13 +420,14 @@
         "points": "Points à reprendre la prochaine fois",
         "enregistrer": "Enregistrer les notes",
         "enregistrees": "Notes enregistrées.",
+        "dicteeIndisponible": "Dictée indisponible : ce navigateur ne sait pas reconnaître la voix sans l'envoyer à un service externe. Saisissez les notes au clavier.",
+        "replier": "Notes de la séance",
         "dicter": "Dicter",
         "arreter": "Arrêter la dictée",
         "ecoute": "Dictée en cours…",
         "installer": "Installer la dictée sur cet ordinateur",
         "installation": "Installation de la dictée…",
         "dicteeLocale": "La voix est reconnue sur cet ordinateur : rien n'est envoyé ailleurs.",
-        "dicteeIndisponible": "Dictée indisponible : ce navigateur ne sait pas reconnaître la voix sans l'envoyer à un service externe. Saisissez les notes au clavier.",
         "dicteeErreur": "La dictée s'est arrêtée. Vous pouvez réessayer."
       },
       "pdf": {
@@ -450,8 +451,36 @@
       },
       "terminer": "Terminer la séance",
       "terminerConfirmer": "Terminer la séance ? Ses notes et points à reprendre serviront à préparer la suivante.",
-      "terminee": "Séance terminée. Une nouvelle préparation est prête.",
-      "bibliotheque": "Bibliothèque"
+      "plan": {
+        "titre": "Plan de la séance",
+        "vide": "Le plan est vide : ajoutez une suggestion ci-dessous, ou un exercice de la bibliothèque.",
+        "resume": "{{n}} exercices · {{minutes}} min",
+        "niveau": "Niveau",
+        "monter": "Monter",
+        "descendre": "Descendre",
+        "retirer": "Retirer du plan",
+        "ajouterBibliotheque": "Ajouter depuis la bibliothèque",
+        "suggestions": "Suggestions",
+        "suggestionsAide": "Choisies par des règles simples : pathologie et âge de {{prenom}}, niveau suivant si les derniers résultats à la maison sont bons.",
+        "ajouter": "Ajouter au plan",
+        "ecarter": "Écarter",
+        "toutAjouter": "Tout ajouter",
+        "autres": "Proposer d'autres suggestions",
+        "aucuneSuggestion": "Pas de suggestion pour l'instant. Utilisez la bibliothèque, ou renseignez les pathologies dans la Fiche.",
+        "resumeUn": "{{n}} exercice · {{minutes}} min"
+      },
+      "aPreparer": {
+        "titre": "À préparer",
+        "aucun": "Aucun matériel pour les exercices du plan.",
+        "pour": "pour {{exercices}}",
+        "enPlus": "Matériel en plus",
+        "enregistrerEnPlus": "Enregistrer"
+      },
+      "tiroir": {
+        "titre": "Bibliothèque",
+        "fermer": "Fermer la bibliothèque",
+        "ajouter": "Ajouter au plan"
+      }
     },
     "bilans": {
       "titre": "Bilans et comptes rendus",

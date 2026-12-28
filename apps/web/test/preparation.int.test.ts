@@ -9,6 +9,7 @@ import {
   PATCH as modifierElement,
 } from "@/app/api/patients/[id]/seances/[seanceId]/elements/[elementId]/route";
 import { POST as reproposer } from "@/app/api/patients/[id]/seances/[seanceId]/proposition/route";
+import { PUT as ordre } from "@/app/api/patients/[id]/seances/[seanceId]/ordre/route";
 import { POST as terminer } from "@/app/api/patients/[id]/seances/[seanceId]/terminer/route";
 import { POST as reutiliser } from "@/app/api/patients/[id]/seances/[seanceId]/reutiliser/route";
 import { GET as pdf } from "@/app/api/patients/[id]/seances/[seanceId]/pdf/route";
@@ -263,6 +264,42 @@ describe("séance proposée (règles simples)", () => {
       exo.A,
       exo.Autre,
     ]);
+  });
+
+  it("réordonner le plan : l'ordre est gardé ; liste incomplète refusée", async () => {
+    const { patient } = await patientPrepare();
+    const { seance } = (await ouvrir(patient.id)).corps;
+    const params = { id: patient.id, seanceId: seance.id };
+    const [b, a] = seance.elements as { id: string }[];
+    for (const el of [b, a]) {
+      await appeler(modifierElement, {
+        cookie: cookieOrtho,
+        methode: "PATCH",
+        params: { ...params, elementId: el?.id ?? "" },
+        corps: { retenu: true },
+      });
+    }
+    const r = await appeler(ordre, {
+      cookie: cookieOrtho,
+      methode: "PUT",
+      params,
+      corps: { elementIds: [a?.id, b?.id] },
+    });
+    expect(r.status).toBe(200);
+    const apres = (await ouvrir(patient.id)).corps.seance.elements as {
+      id: string;
+      retenu: boolean;
+    }[];
+    expect(apres.filter((e) => e.retenu).map((e) => e.id)).toEqual([a?.id, b?.id]);
+    // Les suggestions en attente restent après le plan.
+    expect(apres.slice(2).every((e) => !e.retenu)).toBe(true);
+    const incomplet = await appeler(ordre, {
+      cookie: cookieOrtho,
+      methode: "PUT",
+      params,
+      corps: { elementIds: [a?.id] },
+    });
+    expect(incomplet.status).toBe(400);
   });
 
   it("« Proposer à nouveau » garde les retenus et ne les repropose pas", async () => {
