@@ -9,6 +9,8 @@ export interface EtatProgramme {
   derniereVersion: { numero: number; envoyeLe: Date | string } | null;
   modifieDepuisEnvoi: boolean;
   destinataires: { id: string; prenom: string; nom: string }[];
+  /** Exercices de la dernière séance au cabinet (pour les suggestions). */
+  vusEnSeance: { exerciceId: string; niveau: number }[];
 }
 
 export type MessageEcran = { type: "erreur" | "succes" | "info"; texte: string } | null;

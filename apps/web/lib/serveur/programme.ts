@@ -68,6 +68,18 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
     },
   });
   const consentants = new Set(famille.consentements.map((c) => c.userId));
+  // Pour les suggestions : ce qui a été travaillé à la dernière séance au cabinet.
+  const derniereSeance = await prisma.seance.findFirst({
+    where: { patientId, termineeLe: { not: null } },
+    orderBy: { date: "desc" },
+    select: {
+      elements: {
+        where: { retenu: true },
+        orderBy: { ordre: "asc" },
+        select: { exerciceId: true, niveau: true },
+      },
+    },
+  });
   const comptes = [
     ...famille.tuteurs.map((l) => l.parent),
     ...(famille.compte ? [famille.compte] : []),
@@ -80,6 +92,8 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
     destinataires: comptes
       .filter((c) => consentants.has(c.id))
       .map((c) => ({ id: c.id, prenom: c.prenom, nom: c.nom })),
+    /** Exercices de la dernière séance terminée (servent aux suggestions). */
+    vusEnSeance: derniereSeance?.elements ?? [],
   };
 }
 export type Brouillon = Awaited<ReturnType<typeof lireBrouillon>>;

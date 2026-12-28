@@ -261,7 +261,7 @@
       "titre": "Programme à la maison",
       "titreParDefaut": "Programme à la maison",
       "actuel": "Programme actuel",
-      "vide": "Aucun exercice pour l'instant : ajoutez-en depuis la bibliothèque.",
+      "vide": "Aucun exercice pour l'instant : ajoutez une suggestion ci-dessous, ou un exercice de la bibliothèque.",
       "ajouter": "Ajouter au programme",
       "fois": "Fois par semaine",
       "jours": "Jours",
@@ -303,7 +303,22 @@
       "reglages": "Rythme et mot pour la famille",
       "dansLeProgramme": "Dans le programme, au niveau {{niveau}}",
       "barre": "Envoi à la famille",
-      "aJour": "À jour"
+      "aJour": "À jour",
+      "suggestions": {
+        "titre": "Suggestions",
+        "aide": "Choisies par des règles simples : ce qui a été travaillé à la dernière séance, puis la pathologie et l'âge de {{prenom}}.",
+        "raisons": {
+          "VU_EN_SEANCE": "Travaillé à la dernière séance",
+          "NOUVEAU": "Nouvel exercice"
+        },
+        "ajouterCourt": "Ajouter",
+        "ajouterNiveau": "Ajouter au programme ({{niveau}})",
+        "ecarter": "Écarter",
+        "toutAjouter": "Tout ajouter",
+        "autres": "Proposer d'autres suggestions",
+        "aucune": "Pas de suggestion pour l'instant. Utilisez la bibliothèque, ou renseignez les pathologies dans la Fiche.",
+        "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles. Cherchez dans la bibliothèque."
+      }
     },
     "conseils": {
       "titre": "Conseils pour la famille",

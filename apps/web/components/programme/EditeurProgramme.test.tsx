@@ -89,7 +89,10 @@ afterEach(() => {
 
 const G = "web.programme";
 
-function afficher(elements = [] as ReturnType<typeof element>[]) {
+function afficher(
+  elements = [] as ReturnType<typeof element>[],
+  vusEnSeance: { exerciceId: string; niveau: number }[] = [],
+) {
   render(
     <EditeurProgramme
       patient={patient}
@@ -98,6 +101,7 @@ function afficher(elements = [] as ReturnType<typeof element>[]) {
         derniereVersion: null,
         modifieDepuisEnvoi: false,
         destinataires: [{ id: "u1", prenom: "Julie", nom: "Exemple" }],
+        vusEnSeance,
       }}
       exercices={exercices}
       categories={[categorie]}
@@ -168,7 +172,9 @@ describe("<EditeurProgramme> : composer", () => {
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: `${t(`${G}.retirer`)} : Grimaces` }));
     await waitFor(() => expect(appels.at(-1)?.methode).toBe("DELETE"));
-    await waitFor(() => expect(screen.queryByRole("listitem", { name: "Grimaces" })).toBeNull());
+    await waitFor(() =>
+      expect(within(liste()).queryByRole("listitem", { name: "Grimaces" })).toBeNull(),
+    );
   });
 
   it("rythme : clic → réglages sous la ligne ; jours cochés et mot pour la famille", async () => {
@@ -206,6 +212,65 @@ describe("<EditeurProgramme> : composer", () => {
     );
     await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ niveau: 3 }));
     await waitFor(() => expect(fenetre().hasAttribute("open")).toBe(false));
+  });
+});
+
+describe("<EditeurProgramme> : suggestions", () => {
+  const liste = () => screen.getByRole("list", { name: t(`${G}.suggestions.titre`) });
+  const noms = () =>
+    within(liste())
+      .getAllByRole("listitem")
+      .map((li) => li.getAttribute("aria-label"));
+
+  it("d'abord la dernière séance (même niveau), puis du nouveau ; jamais ce qui est déjà au programme", () => {
+    afficher(
+      [element(exercices[0] as ExerciceBibliotheque, 1, 1)],
+      [{ exerciceId: "e3", niveau: 2 }],
+    );
+    expect(noms()).toEqual(["Grimaces", "Le lion qui ronronne"]);
+    const grimaces = within(liste()).getByRole("listitem", { name: "Grimaces" });
+    expect(within(grimaces).getByText(t(`${G}.suggestions.raisons.VU_EN_SEANCE`))).toBeTruthy();
+    expect((within(grimaces).getByRole("combobox") as HTMLSelectElement).value).toBe("2");
+  });
+
+  it("« Ajouter » : l'exercice passe dans le programme, au niveau choisi", async () => {
+    afficher();
+    const lion = within(liste()).getByRole("listitem", { name: "Le lion qui ronronne" });
+    fireEvent.change(within(lion).getByRole("combobox"), { target: { value: "3" } });
+    fireEvent.click(
+      within(lion).getByRole("button", { name: `${t(`${G}.ajouter`)} : Le lion qui ronronne` }),
+    );
+    await screen.findByRole("listitem", { name: "Le lion qui ronronne" });
+    expect(appels.at(-1)?.corps).toEqual({ exerciceId: "e2", niveau: 3 });
+    expect(noms()).not.toContain("Le lion qui ronronne");
+  });
+
+  it("clic sur le nom : détail, et « Ajouter au programme » depuis la fenêtre", async () => {
+    afficher();
+    fireEvent.click(
+      within(liste()).getByRole("button", { name: `${t("web.exercices.detailVoir")} : Grimaces` }),
+    );
+    const f = within(fenetre());
+    expect(fenetre().hasAttribute("open")).toBe(true);
+    expect(f.getByText(/Suggestions · Nouvel exercice/)).toBeTruthy();
+    fireEvent.click(f.getByLabelText(t("web.bibliotheque.niveauCourt", { niveau: 2 })));
+    fireEvent.click(
+      f.getByRole("button", { name: t(`${G}.suggestions.ajouterNiveau`, { niveau: "Niv. 2" }) }),
+    );
+    await waitFor(() => expect(appels.at(-1)?.corps).toEqual({ exerciceId: "e3", niveau: 2 }));
+    await waitFor(() => expect(fenetre().hasAttribute("open")).toBe(false));
+  });
+
+  it("« Écarter » et « Proposer d'autres suggestions » ; message quand il n'y en a plus", () => {
+    afficher();
+    expect(noms()).toHaveLength(3);
+    fireEvent.click(
+      screen.getByRole("button", { name: `${t(`${G}.suggestions.ecarter`)} : Grimaces` }),
+    );
+    expect(noms()).not.toContain("Grimaces");
+    fireEvent.click(screen.getByRole("button", { name: t(`${G}.suggestions.autres`) }));
+    expect(screen.getByText(t(`${G}.suggestions.aucuneAutre`, { prenom: "Léa" }))).toBeTruthy();
+    expect(noms()).toHaveLength(2);
   });
 });
 

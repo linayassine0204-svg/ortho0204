@@ -342,6 +342,47 @@ describe("envoi et lecture par la famille", () => {
     expect(b.corps.destinataires.map((d: { id: string }) => d.id)).toEqual([parentOk.id]);
   });
 
+  it("donne les exercices de la dernière séance terminée (pour les suggestions)", async () => {
+    const { patient } = await famille();
+    const vide = await appeler(brouillon, { cookie: cookieOrtho, params: { id: patient.id } });
+    expect(vide.corps.vusEnSeance).toEqual([]);
+    const jour = 24 * 60 * 60 * 1000;
+    for (const [i, ex] of [exercices[0], exercices[1]].entries()) {
+      await db().seance.create({
+        data: {
+          patientId: patient.id,
+          date: new Date(Date.now() - (i + 1) * 7 * jour),
+          termineeLe: new Date(Date.now() - (i + 1) * 7 * jour),
+          elements: {
+            create: [
+              { exerciceId: ex as string, niveau: 2, origine: "BIBLIOTHEQUE" },
+              // suggestion non retenue : ignorée
+              {
+                exerciceId: exercices[2] as string,
+                niveau: 1,
+                origine: "PROPOSITION",
+                raison: "NOUVEAU",
+                retenu: false,
+              },
+            ],
+          },
+        },
+      });
+    }
+    // Séance en préparation (pas terminée) : ignorée.
+    await db().seance.create({
+      data: {
+        patientId: patient.id,
+        date: new Date(),
+        elements: {
+          create: [{ exerciceId: exercices[1] as string, niveau: 3, origine: "BIBLIOTHEQUE" }],
+        },
+      },
+    });
+    const b = await appeler(brouillon, { cookie: cookieOrtho, params: { id: patient.id } });
+    expect(b.corps.vusEnSeance).toEqual([{ exerciceId: exercices[0], niveau: 2 }]);
+  });
+
   it("ÉCHEC : un autre parent ne reçoit pas le programme (404)", async () => {
     const { patient } = await famille();
     await ajout(patient.id, { exerciceId: exercices[0], niveau: 1 });

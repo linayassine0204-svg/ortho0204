@@ -12,7 +12,14 @@ Même modèle que la Préparation (mêmes composants, dans `components/exercices
   (« Lun · Mer · Ven » ou « 3 fois / sem. »), puis ↑ ↓ ✕ discrets.
 - **Cliquer sur le rythme** ouvre les réglages sous la ligne : jours fixes, ou nombre de fois par
   semaine, et le **mot pour la famille** (avec dictée locale *).
-- **Cliquer sur le nom** ouvre la fenêtre de détail : description, maquette fictive de l'écran de la
+- **Suggestions**, sous la liste (règles simples, pas d'IA ; fonction pure `suggererProgramme`) :
+  d'abord les exercices travaillés à la **dernière séance terminée** au cabinet, au même niveau ;
+  puis des exercices **nouveaux** de la pathologie et de l'âge du patient, au niveau 1, en alternant
+  ses pathologies. Jamais un exercice déjà dans le programme (un exercice retiré redevient
+  suggérable). On en voit 3 à la fois : « Ajouter » (au niveau choisi), ✕ « Écarter », « Tout
+  ajouter », « Proposer d'autres suggestions ». Les suggestions écartées reviennent au rechargement
+  de la page (rien n'est enregistré).
+- **Cliquer sur le nom** (d'un exercice du programme ou d'une suggestion) ouvre la fenêtre de détail : description, maquette fictive de l'écran de la
   famille, matériel, les 3 niveaux ; on peut y changer de niveau.
 - **« + Ajouter depuis la bibliothèque »** ouvre un **panneau latéral** : c'est le composant
   `<BibliothequeSelecteur>` de la tâche 4, **réutilisé tel quel** en mode sélection (filtres

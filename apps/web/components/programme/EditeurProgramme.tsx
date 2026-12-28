@@ -3,9 +3,13 @@
 import { useState } from "react";
 import {
   JOURS,
+  SUGGESTIONS_PROGRAMME_AFFICHEES,
   rythme,
+  suggererProgramme,
   t,
   type ElementEnvoye,
+  type Niveau,
+  type SuggestionProgramme,
   type ExerciceBibliotheque,
   type Jour,
   type PatientBibliotheque,
@@ -13,7 +17,12 @@ import {
 import type { CategorieFiltre } from "@/components/bibliotheque/BibliothequeSelecteur";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
 import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
-import { ActionsLigne, ChoixNiveau, TitreCliquable } from "@/components/exercices/Commun";
+import {
+  ActionsLigne,
+  ChoixNiveau,
+  IconeCroix,
+  TitreCliquable,
+} from "@/components/exercices/Commun";
 import { FenetreExercice, PanneauBibliotheque } from "@/components/exercices/Fenetres";
 import { Message } from "@/components/Message";
 import { useProgramme, type EtatProgramme } from "./useProgramme";
@@ -23,10 +32,16 @@ export type { EtatProgramme } from "./useProgramme";
 
 const G = "web.programme";
 
+/** Ce que montre la fenêtre de détail : un exercice du programme, ou une suggestion. */
+type Detail =
+  | { type: "element"; el: ElementEnvoye }
+  | { type: "suggestion"; s: SuggestionProgramme; exercice: ExerciceBibliotheque };
+
 /**
  * Écran Programme à la maison, sur le même modèle que la Préparation :
- * une liste compacte et ordonnée (niveau, rythme, ↑ ↓ ✕), le détail d'un exercice en
- * cliquant sur son nom, la bibliothèque dans un panneau latéral (même composant
+ * une liste compacte et ordonnée (niveau, rythme, ↑ ↓ ✕), des suggestions (règles simples :
+ * dernière séance au cabinet, puis pathologie et âge), le détail d'un exercice en cliquant
+ * sur son nom, la bibliothèque dans un panneau latéral (même composant
  * <BibliothequeSelecteur>), et l'envoi à la famille dans une barre toujours visible.
  */
 export function EditeurProgramme({
@@ -43,7 +58,7 @@ export function EditeurProgramme({
   const programme = useProgramme(patient.id, initial);
   const { elements, ajouter, modifier, deplacer, retirer } = programme;
   const [bibliotheque, setBibliotheque] = useState(false);
-  const [detail, setDetail] = useState<ElementEnvoye | null>(null);
+  const [detail, setDetail] = useState<Detail | null>(null);
   /** Lignes dont les réglages (rythme, jours, mot) sont ouverts. */
   const [ouverts, setOuverts] = useState<Set<string>>(new Set());
   const basculer = (id: string) =>
@@ -83,7 +98,7 @@ export function EditeurProgramme({
                 dernier={i === elements.length - 1}
                 ouvert={ouverts.has(el.elementId)}
                 onBasculer={() => basculer(el.elementId)}
-                onDetail={() => setDetail(el)}
+                onDetail={() => setDetail({ type: "element", el })}
                 onModifier={(champs) => modifier(el, champs)}
                 onDeplacer={(d) => deplacer(i, d)}
                 onRetirer={() => retirer(el)}
@@ -95,34 +110,60 @@ export function EditeurProgramme({
           + {t("web.exercices.ajouterBibliotheque")}
         </button>
         {ouverts.size > 0 && <NoteDictee />}
+
+        <Suggestions
+          patient={patient}
+          exercices={exercices}
+          vusEnSeance={initial.vusEnSeance}
+          dansLeProgramme={elements.map((e) => e.exerciceId)}
+          ajouter={ajouter}
+          onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
+        />
       </section>
 
       <BarreEnvoi programme={programme} destinataires={initial.destinataires} />
 
       <FenetreExercice
         detail={
-          detail && {
-            cle: detail.elementId,
-            titre: detail.titre,
-            consigne: detail.consigne,
-            niveau: detail.niveau,
-            contexte: t(`${G}.dansLeProgramme`, { niveau: detail.niveau }),
-            exercice: exercices.find((e) => e.id === detail.exerciceId) ?? null,
-          }
+          detail &&
+          (detail.type === "element"
+            ? {
+                cle: detail.el.elementId,
+                titre: detail.el.titre,
+                consigne: detail.el.consigne,
+                niveau: detail.el.niveau,
+                contexte: t(`${G}.dansLeProgramme`, { niveau: detail.el.niveau }),
+                exercice: exercices.find((e) => e.id === detail.el.exerciceId) ?? null,
+              }
+            : {
+                cle: `suggestion-${detail.exercice.id}`,
+                titre: detail.exercice.titre,
+                consigne: detail.exercice.apercuConsigne,
+                niveau: detail.s.niveau,
+                contexte: `${t(`${G}.suggestions.titre`)} · ${t(`${G}.suggestions.raisons.${detail.s.raison}`)}`,
+                exercice: detail.exercice,
+              })
         }
         onFermer={() => setDetail(null)}
-        action={(niveau) =>
-          detail && niveau !== detail.niveau
-            ? {
-                libelle: t("web.exercices.changerNiveau", {
-                  niveau: t("web.bibliotheque.niveauCourt", { niveau }),
-                }),
-                onClick: async () => {
-                  if (await modifier(detail, { niveau })) setDetail(null);
-                },
-              }
-            : null
-        }
+        action={(niveau) => {
+          if (!detail) return null;
+          const niv = t("web.bibliotheque.niveauCourt", { niveau });
+          if (detail.type === "suggestion") {
+            return {
+              libelle: t(`${G}.suggestions.ajouterNiveau`, { niveau: niv }),
+              onClick: async () => {
+                if (await ajouter(detail.exercice, niveau)) setDetail(null);
+              },
+            };
+          }
+          if (niveau === detail.el.niveau) return null;
+          return {
+            libelle: t("web.exercices.changerNiveau", { niveau: niv }),
+            onClick: async () => {
+              if (await modifier(detail.el, { niveau })) setDetail(null);
+            },
+          };
+        }}
       />
 
       <PanneauBibliotheque
@@ -134,6 +175,143 @@ export function EditeurProgramme({
         libelleAjouter={t(`${G}.ajouter`)}
         onAjouter={ajouter}
       />
+    </div>
+  );
+}
+
+/**
+ * Suggestions (règles simples, sans IA) : d'abord ce qui a été travaillé à la dernière séance
+ * au cabinet, au même niveau ; puis des exercices nouveaux de la pathologie et de l'âge du
+ * patient. On en voit 3 à la fois ; « Écarter » ou « Proposer d'autres suggestions » passe
+ * aux suivantes. Ajouter en fait un exercice du programme (3 fois par semaine, à régler).
+ */
+function Suggestions({
+  patient,
+  exercices,
+  vusEnSeance,
+  dansLeProgramme,
+  ajouter,
+  onDetail,
+}: {
+  patient: PatientBibliotheque;
+  exercices: ExerciceBibliotheque[];
+  vusEnSeance: EtatProgramme["vusEnSeance"];
+  dansLeProgramme: string[];
+  ajouter: (exercice: ExerciceBibliotheque, niveau: Niveau) => Promise<boolean>;
+  onDetail: (s: SuggestionProgramme, exercice: ExerciceBibliotheque) => void;
+}) {
+  const [ecartees, setEcartees] = useState<Set<string>>(new Set());
+  const [niveaux, setNiveaux] = useState<Record<string, Niveau>>({});
+  const [enCours, setEnCours] = useState<string | null>(null);
+  const [aucuneAutre, setAucuneAutre] = useState(false);
+  const parId = new Map(exercices.map((e) => [e.id, e]));
+  const toutes = suggererProgramme({ patient, exercices, vusEnSeance, dansLeProgramme })
+    .filter((s) => !ecartees.has(s.exerciceId))
+    .map((s) => ({ ...s, niveau: niveaux[s.exerciceId] ?? s.niveau }));
+  const visibles = toutes.slice(0, SUGGESTIONS_PROGRAMME_AFFICHEES);
+  const ecarter = (ids: string[]) => {
+    setAucuneAutre(false);
+    setEcartees((e) => new Set([...e, ...ids]));
+  };
+  async function ajouterSuggestion(s: SuggestionProgramme) {
+    const exercice = parId.get(s.exerciceId);
+    if (!exercice) return;
+    setEnCours(s.exerciceId);
+    await ajouter(exercice, s.niveau);
+    setEnCours(null);
+  }
+  async function toutAjouter() {
+    for (const s of visibles) await ajouterSuggestion(s);
+  }
+  function autres() {
+    if (toutes.length <= visibles.length) setAucuneAutre(true);
+    else ecarter(visibles.map((s) => s.exerciceId));
+  }
+
+  return (
+    <div className="suggestions" aria-labelledby="titre-suggestions-programme">
+      <h3 id="titre-suggestions-programme">{t(`${G}.suggestions.titre`)}</h3>
+      <p className="aide">{t(`${G}.suggestions.aide`, { prenom: patient.prenom })}</p>
+      {visibles.length === 0 ? (
+        <p className="discret">{t(`${G}.suggestions.aucune`)}</p>
+      ) : (
+        <ul className="liste-suggestions" aria-label={t(`${G}.suggestions.titre`)}>
+          {visibles.map((s) => {
+            const ex = parId.get(s.exerciceId);
+            if (!ex) return null;
+            const occupe = enCours === s.exerciceId;
+            return (
+              <li
+                key={s.exerciceId}
+                className="ligne-suggestion ligne-programme"
+                aria-label={ex.titre}
+              >
+                <span aria-hidden="true" />
+                <IconeCategorie slug={ex.categorie.slug} />
+                <div className="ligne-plan-texte">
+                  <TitreCliquable titre={ex.titre} onDetail={() => onDetail(s, ex)} />
+                  <span className="discret ligne-consigne">
+                    {t(`${G}.suggestions.raisons.${s.raison}`)}
+                  </span>
+                </div>
+                <ChoixNiveau
+                  niveau={s.niveau}
+                  titre={ex.titre}
+                  desactive={occupe}
+                  onNiveau={(n) => setNiveaux((v) => ({ ...v, [s.exerciceId]: n }))}
+                />
+                <span className="duree-plan">
+                  {t("web.bibliotheque.minutes", { minutes: ex.dureeMinutes })}
+                </span>
+                <div className="ligne-plan-actions">
+                  <button
+                    type="button"
+                    className="bouton-petit bouton-accepter"
+                    disabled={occupe}
+                    onClick={() => void ajouterSuggestion(s)}
+                    aria-label={`${t(`${G}.ajouter`)} : ${ex.titre}`}
+                  >
+                    {t(`${G}.suggestions.ajouterCourt`)}
+                  </button>
+                  <button
+                    type="button"
+                    className="bouton-icone bouton-retirer"
+                    disabled={occupe}
+                    onClick={() => ecarter([s.exerciceId])}
+                    aria-label={`${t(`${G}.suggestions.ecarter`)} : ${ex.titre}`}
+                    title={t(`${G}.suggestions.ecarter`)}
+                  >
+                    <IconeCroix />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {aucuneAutre && (
+        <Message
+          type="info"
+          texte={t(`${G}.suggestions.aucuneAutre`, { prenom: patient.prenom })}
+        />
+      )}
+      {visibles.length > 0 && (
+        <div className="actions">
+          {visibles.length > 1 && (
+            <button
+              type="button"
+              className="bouton-secondaire-vert"
+              disabled={enCours !== null}
+              onClick={() => void toutAjouter()}
+            >
+              {t(`${G}.suggestions.toutAjouter`)}
+            </button>
+          )}
+          <button type="button" className="bouton-lien" onClick={autres}>
+            {t(`${G}.suggestions.autres`)}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
