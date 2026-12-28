@@ -1527,13 +1527,6 @@ legend {
   justify-content: center;
 }
 
-.numero-suggestion {
-  background: transparent;
-  color: var(--vert-fonce);
-  border: 2px dashed var(--vert);
-  font-size: 1rem;
-}
-
 .ligne-plan .icone-exercice,
 .ligne-suggestion .icone-exercice {
   justify-self: center;

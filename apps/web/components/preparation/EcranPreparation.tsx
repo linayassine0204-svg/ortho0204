@@ -423,9 +423,8 @@ function LigneSuggestion({
 }) {
   return (
     <li className="ligne-suggestion" aria-label={el.titre}>
-      <span className="numero-plan numero-suggestion" aria-hidden="true">
-        +
-      </span>
+      {/* Colonne vide : garde l'alignement avec les numéros du plan. */}
+      <span aria-hidden="true" />
       <IconeCategorie slug={el.categorie.slug} />
       <div className="ligne-plan-texte">
         <TitreCliquable titre={el.titre} onDetail={onDetail} />
