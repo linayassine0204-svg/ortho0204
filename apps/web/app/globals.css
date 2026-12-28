@@ -1013,7 +1013,8 @@ legend {
 }
 
 /* La colonne « durée » de la Préparation devient « rythme » (plus large). */
-.ligne-plan.ligne-programme {
+.ligne-plan.ligne-programme,
+.ligne-suggestion.ligne-programme {
   grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) 5.75rem 10rem 7rem;
 }
 
@@ -1093,7 +1094,8 @@ legend {
 }
 
 @media (max-width: 56rem) {
-  .ligne-plan.ligne-programme {
+  .ligne-plan.ligne-programme,
+  .ligne-suggestion.ligne-programme {
     grid-template-columns: 1.6rem 1.75rem minmax(0, 1fr) auto;
   }
   .ligne-programme .bouton-rythme {
@@ -2707,8 +2709,12 @@ legend {
   text-underline-offset: 3px;
 }
 
+/* Survol discret : le soulignement passe au vert, rien d'autre (pas de fond). */
 .lien-exercice:hover {
+  background: none;
+  color: var(--vert-fonce);
   text-decoration-color: var(--vert);
+  text-decoration-thickness: 2px;
 }
 
 .lien-exercice:focus-visible {

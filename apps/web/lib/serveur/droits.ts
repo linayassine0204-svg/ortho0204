@@ -37,9 +37,9 @@ const ACTIONS_FAMILLE: readonly Action[] = ["consentir", "realiser", "confirmerL
 export const SECTIONS_PATIENT = [
   "fiche",
   "preparation",
-  "bilans",
   "programme",
   "conseils",
+  "bilans",
   "messagerie",
   "progres",
 ] as const;
