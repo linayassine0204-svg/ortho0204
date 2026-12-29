@@ -25,9 +25,11 @@ langage oral 2–4 ans et 12–18 ans ne sont pas proposés.
 
 ## Écran `/patients/[id]/conseils` (orthophoniste)
 
-1. En haut : **conseils proposés pour [prénom]**, avec « Envoyer tel quel » et « Modifier avant
-   envoi ». Un conseil par ligne (titre, pathologie, âge en gris) ; un clic sur le titre déplie
-   « À faire » et « À éviter ». Un modèle déjà envoyé reste proposé avec la mention « Déjà envoyé ».
+1. **Conseils proposés pour [prénom]**, présentés comme une boîte mail : la liste à gauche (icône
+   selon la pathologie — fonction `iconeConseil` —, titre, pathologie, âge, « Déjà envoyé »), le
+   conseil choisi en grand à droite (« À faire » ✓, « À éviter » ✕, une idée par ligne) avec
+   « Modifier avant envoi » et « Envoyer tel quel ». L'éditeur s'ouvre à la place, à droite. Les
+   « autres conseils pré-faits » sont dépliables sous la liste.
 2. **Écrire un conseil** de zéro.
 3. Pour chaque envoi : **Quand ?** (maintenant / à une date choisie) et **Répétition** (une fois /
    chaque semaine).

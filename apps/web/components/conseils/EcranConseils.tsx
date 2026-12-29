@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  iconeConseil,
   jourLocal,
   lignes,
   t,
@@ -75,6 +76,11 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
   const [envoyes, setEnvoyes] = useState(initial.envoyes);
   const [edition, setEdition] = useState<Edition | null>(null);
   const [retour, setRetour] = useState<Retour>(null);
+  const [choisi, setChoisi] = useState<string | null>(
+    initial.proposes[0]?.id ?? initial.autres[0]?.id ?? null,
+  );
+  const modeles = [...initial.proposes, ...initial.autres];
+  const modeleChoisi = modeles.find((m) => m.id === choisi) ?? null;
   const base = `/api/patients/${encodeURIComponent(patient.id)}/conseils`;
   const dejaEnvoyes = new Set(envoyes.map((c) => c.modeleSourceId).filter(Boolean));
 
@@ -141,15 +147,6 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
       </p>
       <Message type={retour?.type ?? "succes"} texte={retour?.texte ?? null} />
 
-      {edition && (
-        <EditeurConseil
-          key={JSON.stringify(edition)}
-          edition={edition}
-          onAnnuler={() => setEdition(null)}
-          onEnvoyer={(contenu, planification) => envoyer(edition, contenu, planification)}
-        />
-      )}
-
       <section aria-labelledby="titre-proposes">
         <h2 id="titre-proposes">{t("web.conseils.proposes", { prenom: patient.prenom })}</h2>
         {patient.pathologies.length === 0 ? (
@@ -164,30 +161,78 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
             })}
           </p>
         )}
-        {patient.pathologies.length > 0 && initial.proposes.length === 0 && (
-          <p className="carte">{t("web.conseils.aucunPropose")}</p>
-        )}
-        <ul
-          className="liste-conseils"
-          aria-label={t("web.conseils.proposes", { prenom: patient.prenom })}
-        >
-          {initial.proposes.map((m) => (
-            <CarteModele
-              key={m.id}
-              modele={m}
-              dejaEnvoye={dejaEnvoyes.has(m.id)}
-              onTelQuel={() => ouvrir({ mode: "telQuel", modele: m })}
-              onModifier={() => ouvrir({ mode: "modifier", modele: m })}
-            />
-          ))}
-        </ul>
-        <button
-          type="button"
-          className="bouton-compact bouton-ecrire"
-          onClick={() => ouvrir({ mode: "libre" })}
-        >
-          {t("web.conseils.ecrire")}
-        </button>
+
+        {/* Comme une boîte mail : la liste à gauche, le conseil choisi en grand à droite. */}
+        <div className="conseils-deux-colonnes">
+          <div className="conseils-liste carte">
+            {patient.pathologies.length > 0 && initial.proposes.length === 0 && (
+              <p className="discret">{t("web.conseils.aucunPropose")}</p>
+            )}
+            <ul
+              className="liste-modeles"
+              aria-label={t("web.conseils.proposes", { prenom: patient.prenom })}
+            >
+              {initial.proposes.map((m) => (
+                <LigneModele
+                  key={m.id}
+                  modele={m}
+                  choisi={!edition && m.id === choisi}
+                  dejaEnvoye={dejaEnvoyes.has(m.id)}
+                  onChoisir={() => {
+                    setEdition(null);
+                    setChoisi(m.id);
+                  }}
+                />
+              ))}
+            </ul>
+            {initial.autres.length > 0 && (
+              <details className="autres-conseils">
+                <summary>{t("web.conseils.autres", { n: initial.autres.length })}</summary>
+                <ul className="liste-modeles" aria-label={t("web.conseils.autresTitre")}>
+                  {initial.autres.map((m) => (
+                    <LigneModele
+                      key={m.id}
+                      modele={m}
+                      choisi={!edition && m.id === choisi}
+                      dejaEnvoye={dejaEnvoyes.has(m.id)}
+                      onChoisir={() => {
+                        setEdition(null);
+                        setChoisi(m.id);
+                      }}
+                    />
+                  ))}
+                </ul>
+              </details>
+            )}
+            <button
+              type="button"
+              className="bouton-lien bouton-ecrire"
+              onClick={() => ouvrir({ mode: "libre" })}
+            >
+              + {t("web.conseils.ecrire")}
+            </button>
+          </div>
+
+          <div className="conseil-detail carte">
+            {edition ? (
+              <EditeurConseil
+                key={JSON.stringify(edition)}
+                edition={edition}
+                onAnnuler={() => setEdition(null)}
+                onEnvoyer={(contenu, planification) => envoyer(edition, contenu, planification)}
+              />
+            ) : modeleChoisi ? (
+              <DetailModele
+                modele={modeleChoisi}
+                dejaEnvoye={dejaEnvoyes.has(modeleChoisi.id)}
+                onTelQuel={() => ouvrir({ mode: "telQuel", modele: modeleChoisi })}
+                onModifier={() => ouvrir({ mode: "modifier", modele: modeleChoisi })}
+              />
+            ) : (
+              <p className="discret">{t("web.conseils.choisir")}</p>
+            )}
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="titre-envoyes">
@@ -202,23 +247,6 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
           />
         )}
       </section>
-
-      {initial.autres.length > 0 && (
-        <details className="autres-conseils">
-          <summary>{t("web.conseils.autres", { n: initial.autres.length })}</summary>
-          <ul className="liste-conseils">
-            {initial.autres.map((m) => (
-              <CarteModele
-                key={m.id}
-                modele={m}
-                dejaEnvoye={dejaEnvoyes.has(m.id)}
-                onTelQuel={() => ouvrir({ mode: "telQuel", modele: m })}
-                onModifier={() => ouvrir({ mode: "modifier", modele: m })}
-              />
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   );
 }
@@ -229,7 +257,7 @@ function Blocs({ aFaire, aEviter }: { aFaire: string[]; aEviter: string[] }) {
       {aFaire.length > 0 && (
         <div className="bloc-a-faire">
           <h4>{t("web.conseils.aFaire")}</h4>
-          <ul>
+          <ul className="liste-a-faire">
             {aFaire.map((l, i) => (
               <li key={i}>{l}</li>
             ))}
@@ -239,7 +267,7 @@ function Blocs({ aFaire, aEviter }: { aFaire: string[]; aEviter: string[] }) {
       {aEviter.length > 0 && (
         <div className="bloc-a-eviter">
           <h4>{t("web.conseils.aEviter")}</h4>
-          <ul>
+          <ul className="liste-a-eviter">
             {aEviter.map((l, i) => (
               <li key={i}>{l}</li>
             ))}
@@ -250,11 +278,45 @@ function Blocs({ aFaire, aEviter }: { aFaire: string[]; aEviter: string[] }) {
   );
 }
 
-/**
- * Un conseil par ligne : le titre et, en gris, la pathologie et l'âge. Un clic sur le
- * titre déplie le contenu (à faire, à éviter) ; les boutons restent à droite.
- */
-function CarteModele({
+/** Une ligne de la liste de gauche : icône, titre, pathologie et âge. Un clic l'affiche à droite. */
+function LigneModele({
+  modele,
+  choisi,
+  dejaEnvoye,
+  onChoisir,
+}: {
+  modele: ConseilModele;
+  choisi: boolean;
+  dejaEnvoye: boolean;
+  onChoisir: () => void;
+}) {
+  return (
+    <li aria-label={modele.titre}>
+      <button
+        type="button"
+        className={`ligne-modele${choisi ? " choisi" : ""}`}
+        aria-current={choisi ? "true" : undefined}
+        onClick={onChoisir}
+      >
+        <span className="icone-conseil" aria-hidden="true">
+          {iconeConseil(modele.pathologies)}
+        </span>
+        <span className="ligne-modele-texte">
+          <span className="ligne-modele-titre">
+            {modele.titre}
+            {dejaEnvoye && <span className="badge-perso">{t("web.conseils.dejaEnvoye")}</span>}
+          </span>
+          <span className="discret">
+            {[...modele.pathologies.map((p) => p.nom), tranche(modele)].join(" · ")}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/** Le conseil choisi, en grand : étiquettes, boutons, « à faire » et « à éviter ». */
+function DetailModele({
   modele,
   dejaEnvoye,
   onTelQuel,
@@ -265,35 +327,41 @@ function CarteModele({
   onTelQuel: () => void;
   onModifier: () => void;
 }) {
+  const id = `detail-${modele.id}`;
   return (
-    <li className="ligne-conseil" aria-label={modele.titre}>
-      <details className="detail-conseil">
-        <summary>
-          <span className="titre-conseil">{modele.titre}</span>
-          <span className="infos-conseil">
+    <section className="detail-modele" aria-labelledby={id}>
+      <div className="detail-modele-entete">
+        <span className="icone-conseil grande" aria-hidden="true">
+          {iconeConseil(modele.pathologies)}
+        </span>
+        <div className="detail-modele-titre">
+          <h3 id={id}>{modele.titre}</h3>
+          <div className="etiquettes">
             {modele.pathologies.map((p) => (
-              <span key={p.slug}>{p.nom}</span>
+              <span key={p.slug} className="etiquette">
+                {p.nom}
+              </span>
             ))}
-            <span>{tranche(modele)}</span>
-            {dejaEnvoye && <span className="deja-envoye">{t("web.conseils.dejaEnvoye")}</span>}
+            <span className="etiquette">{tranche(modele)}</span>
             {modele.aValider && (
               <span className="badge-a-valider" title={t("web.conseils.aValider")}>
                 {t("web.conseils.aValiderCourt")}
               </span>
             )}
-          </span>
-        </summary>
-        <Blocs aFaire={modele.aFaire} aEviter={modele.aEviter} />
-      </details>
-      <div className="actions-conseil">
-        <button type="button" className="bouton-compact bouton-contour" onClick={onTelQuel}>
-          {t("web.conseils.envoyerTelQuel")}
-        </button>
-        <button type="button" className="bouton-lien" onClick={onModifier}>
-          {t("web.conseils.modifier")}
-        </button>
+            {dejaEnvoye && <span className="badge-perso">{t("web.conseils.dejaEnvoye")}</span>}
+          </div>
+        </div>
+        <div className="actions-conseil">
+          <button type="button" className="bouton-compact bouton-contour" onClick={onModifier}>
+            {t("web.conseils.modifier")}
+          </button>
+          <button type="button" className="bouton-compact" onClick={onTelQuel}>
+            {t("web.conseils.envoyerTelQuel")}
+          </button>
+        </div>
       </div>
-    </li>
+      <Blocs aFaire={modele.aFaire} aEviter={modele.aEviter} />
+    </section>
   );
 }
 
@@ -353,7 +421,7 @@ function EditeurConseil({
   }
 
   return (
-    <section className="carte editeur-conseil" aria-labelledby="titre-editeur">
+    <section className="editeur-conseil" aria-labelledby="titre-editeur">
       <h2 id="titre-editeur" ref={titreRef} tabIndex={-1}>
         {entete}
       </h2>

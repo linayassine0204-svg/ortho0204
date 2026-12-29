@@ -1542,110 +1542,183 @@ legend {
   gap: 1.5rem;
 }
 
-/* Un conseil par ligne ; le contenu se déplie au clic sur le titre. */
-.liste-conseils {
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  background: #fff;
+/* Conseils : la liste à gauche, le conseil choisi en grand à droite (comme une boîte mail). */
+.conseils-deux-colonnes {
+  display: grid;
+  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-top: 0.75rem;
 }
 
-.ligne-conseil {
+.conseils-liste {
+  padding: 0.4rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.liste-modeles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ligne-modele {
+  all: unset;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.65rem 0.9rem;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid transparent;
+  cursor: pointer;
 }
 
-.ligne-conseil + .ligne-conseil {
-  border-top: 1px solid #e8edf2;
+.ligne-modele:hover {
+  background: #f4f8f6;
 }
 
-.detail-conseil {
-  flex: 1;
+.ligne-modele.choisi {
+  background: var(--menthe);
+  border-left-color: var(--vert);
+}
+
+.ligne-modele:focus-visible {
+  outline: 3px solid var(--ambre);
+  outline-offset: -3px;
+}
+
+.ligne-modele-texte {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.detail-conseil summary {
+.ligne-modele-titre {
+  font-weight: 600;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.75rem;
-  cursor: pointer;
-  list-style: none;
+  align-items: center;
+  gap: 0.4rem;
 }
 
-.detail-conseil summary::-webkit-details-marker {
-  display: none;
-}
-
-.detail-conseil summary::before {
-  content: "▸";
-  color: var(--texte-discret);
-  width: 0.8rem;
-  transition: transform 0.15s;
-}
-
-.detail-conseil[open] summary::before {
-  transform: rotate(90deg);
-}
-
-.titre-conseil {
-  font-weight: 600;
-}
-
-.detail-conseil summary:hover .titre-conseil {
-  text-decoration: underline;
-  text-decoration-color: var(--vert);
-  text-underline-offset: 3px;
-}
-
-.infos-conseil {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.4rem;
-  color: var(--texte-discret);
+.ligne-modele .discret {
   font-size: 0.9rem;
 }
 
-.infos-conseil > span + span::before {
-  content: "· ";
+.icone-conseil {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.6rem;
+  background: #f1f5f3;
+  font-size: 1.25rem;
 }
 
-.infos-conseil .deja-envoye {
-  color: var(--vert-fonce);
+.icone-conseil.grande {
+  width: 3.2rem;
+  height: 3.2rem;
+  font-size: 1.8rem;
+  background: var(--menthe);
 }
 
-.infos-conseil .deja-envoye::after {
-  content: " ✓";
+.conseils-liste .autres-conseils {
+  border-top: 1px solid #e8edf2;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0 0;
 }
 
-.detail-conseil .blocs-conseil {
-  margin: 0.6rem 0 0.2rem 1.55rem;
+.conseils-liste .autres-conseils summary {
+  padding: 0.5rem 1rem;
+}
+
+.conseils-liste .bouton-ecrire {
+  align-self: flex-start;
+  margin: 0.5rem 1rem 0.4rem;
+}
+
+.conseil-detail {
+  padding: 1.25rem 1.5rem;
+  position: sticky;
+  top: 1rem;
+}
+
+.detail-modele {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detail-modele-entete {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.detail-modele-titre {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.detail-modele-titre h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.detail-modele .etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 
 .blocs-conseil {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .blocs-conseil h4 {
-  margin: 0 0 0.35rem;
-  font-size: 0.85rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .blocs-conseil ul {
+  list-style: none;
   margin: 0;
-  padding-left: 1.1rem;
+  padding: 0;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.5rem;
+}
+
+.blocs-conseil li {
+  position: relative;
+  padding-left: 1.6rem;
+  line-height: 1.45;
+}
+
+.blocs-conseil li::before {
+  position: absolute;
+  left: 0.2rem;
+  font-weight: 800;
+}
+
+.liste-a-faire li::before {
+  content: "✓";
+  color: var(--vert);
+}
+
+.liste-a-eviter li::before {
+  content: "✕";
+  color: #b5651d;
 }
 
 .bloc-a-faire h4 {
@@ -1659,8 +1732,18 @@ legend {
 .actions-conseil {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.5rem;
   flex-shrink: 0;
+}
+
+@media (max-width: 60rem) {
+  .conseils-deux-colonnes {
+    grid-template-columns: 1fr;
+  }
+
+  .conseil-detail {
+    position: static;
+  }
 }
 
 .bouton-ecrire {
@@ -1668,7 +1751,9 @@ legend {
 }
 
 .editeur-conseil {
-  border: 2px solid var(--vert);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .editeur-conseil form {
@@ -3593,7 +3678,6 @@ button.agenda-creneau:hover {
 }
 
 /* « Exemple » (à valider) : simple mention discrète dans la ligne du conseil. */
-.infos-conseil .badge-a-valider,
 .tableau-conseils .badge-a-valider {
   margin: 0;
   padding: 0;
@@ -3624,10 +3708,6 @@ button.agenda-creneau:hover {
 
 .bouton-contour:hover {
   background: var(--menthe);
-}
-
-.ligne-conseil:has(.detail-conseil[open]) {
-  align-items: flex-start;
 }
 
 /* Programme : titre « Exercices de la semaine », sous les suggestions. */

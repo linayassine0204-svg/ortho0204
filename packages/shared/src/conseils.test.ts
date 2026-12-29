@@ -244,3 +244,12 @@ describe("répétition", () => {
     );
   });
 });
+
+describe("iconeConseil", () => {
+  it("prend l'icône de la première pathologie connue, sinon l'icône par défaut", async () => {
+    const { iconeConseil, ICONE_CONSEIL_PAR_DEFAUT } = await import("./conseils.ts");
+    expect(iconeConseil([{ slug: "langage-ecrit" }, { slug: "langage-oral" }])).toBe("📖");
+    expect(iconeConseil([{ slug: "inconnue" }, { slug: "langage-oral" }])).toBe("🗣️");
+    expect(iconeConseil([])).toBe(ICONE_CONSEIL_PAR_DEFAUT);
+  });
+});

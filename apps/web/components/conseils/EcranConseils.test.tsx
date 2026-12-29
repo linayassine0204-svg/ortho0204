@@ -87,13 +87,26 @@ describe("<EcranConseils>", () => {
       "Reformuler sans corriger",
       "Raconter sa journée",
     ]);
-    const carte = within(cartes[0] as HTMLElement);
+    // Le premier conseil est affiché en grand à droite.
+    const carte = within(screen.getByRole("region", { name: "Reformuler sans corriger" }));
     expect(carte.getByText("3 à 8 ans")).toBeTruthy();
     expect(carte.getByText("À faire")).toBeTruthy();
     expect(carte.getByText("À éviter")).toBeTruthy();
     // Étiquette courte « Exemple », le détail au survol.
     expect(carte.getByTitle(/à valider par un orthophoniste/).textContent).toBe("Exemple");
     expect(screen.getByText(/Langage oral\) et âge \(7 ans\)/)).toBeTruthy();
+  });
+
+  it("liste à gauche : un clic affiche le conseil à droite, avec son icône", () => {
+    render(<EcranConseils initial={donnees()} />);
+    const liste = screen.getByRole("list", { name: "Conseils proposés pour Léa" });
+    const bouton = within(liste).getByRole("button", { name: /Raconter sa journée/ });
+    expect(bouton.textContent).toContain("🗣️");
+    fireEvent.click(bouton);
+    expect(bouton.getAttribute("aria-current")).toBe("true");
+    const detail = within(screen.getByRole("region", { name: "Raconter sa journée" }));
+    expect(detail.getByText("Raconter sa journée : à faire")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Reformuler sans corriger" })).toBeNull();
   });
 
   it("« Envoyer tel quel » : envoie le modèle sans contenu, maintenant, une fois", async () => {
@@ -114,9 +127,8 @@ describe("<EcranConseils>", () => {
 
   it("« Modifier avant envoi » : le texte modifié part, une idée par ligne, chaque semaine", async () => {
     render(<EcranConseils initial={donnees()} />);
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "Modifier avant envoi" })[1] as HTMLElement,
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Raconter sa journée/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Modifier avant envoi" }));
     fireEvent.change(screen.getByLabelText("Titre"), { target: { value: "Raconter avec Léa" } });
     fireEvent.change(screen.getByLabelText("À faire (une idée par ligne)"), {
       target: { value: "- Un moment par soir\n\n- Avec des mots du temps" },
@@ -137,7 +149,7 @@ describe("<EcranConseils>", () => {
 
   it("« Écrire un conseil » : sans modèle, à une date choisie", async () => {
     render(<EcranConseils initial={donnees()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Écrire un conseil" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Écrire un conseil" }));
     expect(screen.queryByText(/à valider par un orthophoniste/, { selector: "strong" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Titre"), { target: { value: "Mon conseil" } });
     fireEvent.change(screen.getByLabelText("À éviter (une idée par ligne)"), {

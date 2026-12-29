@@ -23,6 +23,26 @@ export interface ConseilModele {
   aValider: boolean;
 }
 
+/** Icône d'un conseil, d'après sa première pathologie (repère visuel, sans autre sens). */
+const ICONES_PATHOLOGIE: Record<string, string> = {
+  "langage-oral": "🗣️",
+  "langage-ecrit": "📖",
+  articulation: "👄",
+  begaiement: "🌬️",
+  voix: "🎵",
+  deglutition: "🥄",
+  "cognition-mathematique": "🔢",
+};
+export const ICONE_CONSEIL_PAR_DEFAUT = "💡";
+
+export function iconeConseil(pathologies: readonly { slug: string }[]): string {
+  for (const p of pathologies) {
+    const icone = ICONES_PATHOLOGIE[p.slug];
+    if (icone) return icone;
+  }
+  return ICONE_CONSEIL_PAR_DEFAUT;
+}
+
 /** Ce qui sert à choisir les conseils d'un patient. */
 export interface PatientPourConseils {
   /** Âge en années révolues. */

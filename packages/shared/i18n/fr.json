@@ -401,7 +401,9 @@
       "renvoyer": "Ré-envoyer",
       "destinataires": "Visibles par : {{noms}}.",
       "aucunDestinataire": "Personne ne peut encore voir les conseils : aucun parent relié n'a donné son consentement. (Les conseils sont destinés aux parents.)",
-      "aValiderCourt": "Exemple"
+      "aValiderCourt": "Exemple",
+      "choisir": "Choisissez un conseil dans la liste pour le lire.",
+      "autresTitre": "Autres conseils pré-faits"
     },
     "preparation": {
       "titre": "Préparer la séance",
