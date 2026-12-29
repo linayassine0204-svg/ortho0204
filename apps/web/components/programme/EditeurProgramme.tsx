@@ -4,6 +4,8 @@ import { useState } from "react";
 import {
   JOURS,
   NIVEAUX,
+  jourLocal,
+  planSemaine,
   SUGGESTIONS_PROGRAMME_AFFICHEES,
   rythme,
   suggererProgramme,
@@ -17,7 +19,6 @@ import {
 } from "@app/shared";
 import type { CategorieFiltre } from "@/components/bibliotheque/BibliothequeSelecteur";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
-import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import {
   ActionsLigne,
   ChoixNiveau,
@@ -61,17 +62,7 @@ export function EditeurProgramme({
   const { elements, ajouter, modifier, deplacer, retirer } = programme;
   const [bibliotheque, setBibliotheque] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
-  /** Lignes dont le mot pour la famille est ouvert (zone sous la ligne). */
-  const [motsOuverts, setMotsOuverts] = useState<Set<string>>(new Set());
-  const basculerMot = (id: string) =>
-    setMotsOuverts((o) => {
-      const n = new Set(o);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
   const seancesSemaine = elements.reduce((n, e) => n + rythme(e.foisParSemaine, e.jours), 0);
-  const libres = elements.filter((e) => e.jours.length === 0);
 
   return (
     <div className="programme-ecran">
@@ -132,8 +123,6 @@ export function EditeurProgramme({
                       el={el}
                       premier={i === 0}
                       dernier={i === elements.length - 1}
-                      motOuvert={motsOuverts.has(el.elementId)}
-                      onBasculerMot={() => basculerMot(el.elementId)}
                       onDetail={() => setDetail({ type: "element", el })}
                       onModifier={(champs) => modifier(el, champs)}
                       onDeplacer={(d) => deplacer(i, d)}
@@ -159,20 +148,11 @@ export function EditeurProgramme({
                 </tfoot>
               </table>
             </div>
-            {libres.length > 0 && (
-              <p className="libre-semaine">
-                <strong>{t(`${G}.semaine.libre`)}</strong>{" "}
-                {libres
-                  .map((e) => `${e.titre} (${t(`${G}.foisSemaine`, { n: e.foisParSemaine })})`)
-                  .join(" · ")}
-              </p>
-            )}
           </>
         )}
         <button type="button" className="bouton-ajouter-plan" onClick={() => setBibliotheque(true)}>
           + {t("web.exercices.ajouterBibliotheque")}
         </button>
-        {motsOuverts.size > 0 && <NoteDictee />}
 
         <Suggestions
           patient={patient}
@@ -183,6 +163,8 @@ export function EditeurProgramme({
           onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
         />
       </section>
+
+      <RecapSemaine elements={elements} prenom={patient.prenom} />
 
       <BarreEnvoi programme={programme} destinataires={initial.destinataires} />
 
@@ -380,7 +362,7 @@ function Suggestions({
 }
 
 /**
- * Une ligne du tableau : exercice (nom → détail ; mot pour la famille dessous), niveau
+ * Une ligne du tableau : exercice (nom → détail), niveau
  * 1 · 2 · 3, une case par jour (un clic coche, enregistré tout de suite), fois par semaine
  * (choisi seulement sans jour coché), ↑ ↓ ✕.
  */
@@ -388,8 +370,6 @@ function LigneTableau({
   el,
   premier,
   dernier,
-  motOuvert,
-  onBasculerMot,
   onDetail,
   onModifier,
   onDeplacer,
@@ -398,40 +378,25 @@ function LigneTableau({
   el: ElementEnvoye;
   premier: boolean;
   dernier: boolean;
-  motOuvert: boolean;
-  onBasculerMot: () => void;
   onDetail: () => void;
   onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
   onDeplacer: (decalage: -1 | 1) => void;
   onRetirer: () => void;
 }) {
-  const idMot = `zone-mot-${el.elementId}`;
   const basculerJour = (jour: Jour) => {
     const jours = el.jours.includes(jour)
       ? el.jours.filter((j) => j !== jour)
       : [...el.jours, jour];
     void onModifier({ jours });
   };
-  const colonnes = 12;
   return (
     <>
-      <tr className={`ligne-tableau ${motOuvert ? "ouverte" : ""}`} aria-label={el.titre}>
+      <tr className="ligne-tableau" aria-label={el.titre}>
         <th scope="row" className="col-exercice">
           <div className="cellule-exercice">
             <IconeCategorie slug={el.categorie.slug} />
             <div className="ligne-plan-texte">
               <TitreCliquable titre={el.titre} onDetail={onDetail} />
-              <button
-                type="button"
-                className={`lien-mot ${el.motFamille ? "" : "vide"}`}
-                aria-expanded={motOuvert}
-                aria-controls={idMot}
-                aria-label={`${t(el.motFamille ? `${G}.motModifier` : `${G}.motAjouter`)} : ${el.titre}`}
-                onClick={onBasculerMot}
-              >
-                <span aria-hidden="true">💬 </span>
-                {el.motFamille ? `« ${el.motFamille} »` : t(`${G}.motAjouter`)}
-              </button>
             </div>
           </div>
         </th>
@@ -502,57 +467,61 @@ function LigneTableau({
           />
         </td>
       </tr>
-      {motOuvert && (
-        <tr className="ligne-mot">
-          <td colSpan={colonnes}>
-            <MotFamille id={idMot} el={el} onModifier={onModifier} onFermer={onBasculerMot} />
-          </td>
-        </tr>
-      )}
     </>
   );
 }
 
-/** Mot pour la famille : écrit (ou dicté) sous la ligne, enregistré avec « Enregistrer ». */
-function MotFamille({
-  id,
-  el,
-  onModifier,
-  onFermer,
-}: {
-  id: string;
-  el: ElementEnvoye;
-  onModifier: (champs: Partial<ElementEnvoye>) => Promise<boolean>;
-  onFermer: () => void;
-}) {
-  const [mot, setMot] = useState(el.motFamille ?? "");
+/**
+ * Étape 2, le récap : la semaine telle que la famille la verra, jour par jour, et les
+ * exercices à placer librement dans la semaine.
+ */
+function RecapSemaine({ elements, prenom }: { elements: ElementEnvoye[]; prenom: string }) {
+  const plan = planSemaine(elements, jourLocal(new Date()).date);
+  const titre = t(`${G}.etapes.recap`, { prenom });
   return (
-    <div className="reglages-programme" id={id}>
-      <ChampDicte
-        id={`mot-${el.elementId}`}
-        libelle={t(`${G}.mot`)}
-        rows={2}
-        maxLength={500}
-        value={mot}
-        placeholder={t(`${G}.motAide`)}
-        onChange={setMot}
-      />
-      <div className="actions">
-        <button
-          type="button"
-          className="bouton-petit bouton-accepter"
-          disabled={mot === (el.motFamille ?? "")}
-          onClick={async () => {
-            if (await onModifier({ motFamille: mot })) onFermer();
-          }}
-        >
-          {t(`${G}.enregistrerMot`)}
-        </button>
-        <button type="button" className="bouton-lien" onClick={onFermer}>
-          {t(`${G}.annuler`)}
-        </button>
-      </div>
-    </div>
+    <section className="etape apercu-semaine" aria-labelledby="titre-recap">
+      <h2 id="titre-recap">
+        <span className="numero-etape" aria-hidden="true">
+          2
+        </span>
+        {titre}
+      </h2>
+      <p className="aide">{t(`${G}.etapes.recapAide`)}</p>
+      {elements.length === 0 ? (
+        <p className="discret">{t(`${G}.semaine.vide`)}</p>
+      ) : (
+        <>
+          <ol className="grille-semaine" aria-label={titre}>
+            {plan.jours.map((j) => (
+              <li
+                key={j.jour}
+                className={j.elements.length === 0 ? "repos" : ""}
+                aria-label={t(`${G}.joursLongs.${j.jour}`)}
+              >
+                <strong>{t(`${G}.joursCourts.${j.jour}`)}</strong>
+                {j.elements.length === 0 ? (
+                  <span className="discret">{t(`${G}.semaine.repos`)}</span>
+                ) : (
+                  <ul>
+                    {j.elements.map((e) => (
+                      <li key={e.elementId}>{e.titre}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+          {plan.sansJourFixe.length > 0 && (
+            <p className="libre-semaine">
+              <strong>{t(`${G}.semaine.libre`)}</strong>{" "}
+              {plan.sansJourFixe
+                .map((e) => `${e.titre} (${t(`${G}.foisSemaine`, { n: e.foisParSemaine })})`)
+                .join(" · ")}
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -574,7 +543,7 @@ function BarreEnvoi({
   return (
     <div className="barre-seance" role="region" aria-label={t(`${G}.barre`)}>
       <span className="numero-etape" aria-hidden="true">
-        2
+        3
       </span>
       <div className="barre-seance-texte">
         <span className="etiquette-etape">{t(`${G}.etapes.envoyer`)}</span>

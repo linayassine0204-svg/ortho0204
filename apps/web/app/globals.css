@@ -1076,34 +1076,69 @@ legend {
 }
 
 /* Mot pour la famille, sous le nom : visible, cliquable, discret. */
-.lien-mot {
-  all: unset;
-  cursor: pointer;
-  color: var(--texte);
-  font-size: 0.95rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+/* Étape 2 : le récap, la semaine vue par la famille. */
+.apercu-semaine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bordure);
 }
 
-.lien-mot.vide {
-  color: var(--vert-fonce);
-  text-decoration: underline;
-  text-decoration-color: var(--bordure);
-  text-underline-offset: 3px;
+.apercu-semaine .aide {
+  margin: 0;
 }
 
-.lien-mot:hover {
-  background: none;
-  color: var(--vert-fonce);
-  text-decoration: underline;
-  text-decoration-color: var(--vert);
+.grille-semaine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
 }
 
-.lien-mot:focus-visible {
-  outline: 3px solid var(--ambre);
-  outline-offset: 2px;
-  border-radius: 0.2rem;
+.grille-semaine > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 4.5rem;
+  padding: 0.45rem 0.5rem;
+  background: var(--menthe);
+  border: 1px solid #cfe5dd;
+  border-radius: 0.5rem;
+}
+
+.grille-semaine > li.repos {
+  background: #fff;
+  border-style: dashed;
+  border-color: var(--bordure);
+}
+
+.grille-semaine ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.grille-semaine ul li {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  padding: 0.2rem 0.35rem;
+  background: #fff;
+  border-radius: 0.3rem;
+  border-left: 3px solid var(--vert);
+}
+
+@media (max-width: 56rem) {
+  .grille-semaine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .libre-semaine {
@@ -1180,13 +1215,8 @@ legend {
   gap: 0;
 }
 
-.tableau-programme tbody tr + tr > *,
-.tableau-programme tbody .ligne-mot td {
+.tableau-programme tbody tr + tr > * {
   border-top: 1px solid #e8edf2;
-}
-
-.tableau-programme tbody tr.ouverte {
-  background: #fbfdfc;
 }
 
 .cellule-exercice {
@@ -1308,11 +1338,6 @@ legend {
   text-align: left;
   padding-left: 0.75rem;
   font-weight: 600;
-}
-
-.tableau-programme .ligne-mot td {
-  text-align: left;
-  padding: 0 0.75rem 0.6rem;
 }
 
 .tableau-programme .reglages-programme {

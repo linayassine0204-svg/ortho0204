@@ -262,26 +262,31 @@ describe("<EditeurProgramme> : composer", () => {
     await screen.findByText("mardi 15 décembre à 17 h");
   });
 
-  it("mot pour la famille : visible sous le nom ; clic → écrire, enregistrer", async () => {
+  it("3 étapes : semaine type, récap jour par jour, partager ; pas de mot pour la famille", async () => {
     afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
-    const lien = screen.getByRole("button", {
-      name: `${t(`${G}.motAjouter`)} : Le lion qui ronronne`,
-    });
-    expect(lien.textContent).toContain(t(`${G}.motAjouter`));
-    fireEvent.click(lien);
-    fireEvent.change(screen.getByLabelText(t(`${G}.mot`)), {
-      target: { value: "Après le goûter (fictif)." },
-    });
-    fireEvent.click(screen.getByRole("button", { name: t(`${G}.enregistrerMot`) }));
-    await waitFor(() =>
-      expect(appels.at(-1)?.corps).toEqual({ motFamille: "Après le goûter (fictif)." }),
+    expect(screen.getByRole("heading", { name: /Semaine type de Léa/ })).toBeTruthy();
+    const recap = () => screen.getByRole("list", { name: "Récap de la semaine de Léa" });
+    expect(screen.getByRole("heading", { name: /Récap de la semaine de Léa/ })).toBeTruthy();
+    expect(within(recap()).getAllByText(t(`${G}.semaine.repos`))).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: /mot pour la famille/i })).toBeNull();
+
+    fireEvent.click(
+      within(ligne("Le lion qui ronronne")).getByRole("button", {
+        name: `${t(`${G}.joursLongs.MARDI`)} : Le lion qui ronronne`,
+      }),
     );
-    // La zone se referme et le mot s'affiche sous le nom.
-    await waitFor(() => expect(screen.queryByLabelText(t(`${G}.mot`))).toBeNull());
+    await waitFor(() =>
+      expect(
+        within(within(recap()).getByRole("listitem", { name: "Mardi" })).getByText(
+          "Le lion qui ronronne",
+        ),
+      ).toBeTruthy(),
+    );
     expect(
-      screen.getByRole("button", { name: `${t(`${G}.motModifier`)} : Le lion qui ronronne` })
-        .textContent,
-    ).toContain("« Après le goûter (fictif). »");
+      within(screen.getByRole("region", { name: t(`${G}.barre`) })).getByText(
+        t(`${G}.etapes.envoyer`),
+      ),
+    ).toBeTruthy();
   });
 
   it("cliquer sur le nom ouvre le détail (maquette, 3 niveaux) ; on peut y changer le niveau", async () => {

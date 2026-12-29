@@ -13,8 +13,8 @@ séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
   rendez-vous » et « Voir l'agenda ». Sans rendez-vous, le programme continue jusqu'au prochain
   envoi. Voir `docs/AGENDA.md`.
 - **Le tableau de la semaine type** : une ligne par exercice, une colonne par jour.
-  - Exercice : nom (clic → fenêtre de détail) et, dessous, le **mot pour la famille** (ou « Ajouter un
-    mot pour la famille ») ; un clic ouvre la zone d'écriture sous la ligne.
+  - Exercice : le nom seul (clic → fenêtre de détail). Pas de mot pour la famille à l'écran (le
+    champ `motFamille` reste dans l'API, inutilisé par le logiciel).
   - **Niveau** : 1 · 2 · 3 en un clic.
   - **Lun → Dim** : une case par jour, un clic coche ou décoche (enregistré tout de suite).
   - **/ sem.** : nombre de jours cochés ; sans jour coché, une petite liste (1 à 7, « au choix » de
@@ -33,7 +33,9 @@ séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
   `<BibliothequeSelecteur>` de la tâche 4, **réutilisé tel quel** en mode sélection (filtres
   pré-réglés sur la pathologie et l'âge du patient, bouton « Ajouter au programme »). Une croix le
   ferme.
-- **Barre du bas (étape 2), toujours visible** : l'état de l'envoi (jamais envoyé, envoyé le…, modifications
+- **Étape 2, le récap** : la semaine telle que la famille la verra, lundi → dimanche (fonction
+  `planSemaine`), et les exercices « quand vous voulez dans la semaine ».
+- **Barre du bas (étape 3), toujours visible** : l'état de l'envoi (jamais envoyé, envoyé le…, modifications
   non envoyées), les personnes qui verront le programme (seulement les comptes famille qui ont donné
   leur consentement), et le bouton **Envoyer à la famille** (« ✓ À jour » quand rien n'a changé).
 

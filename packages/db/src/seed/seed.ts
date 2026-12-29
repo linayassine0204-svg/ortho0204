@@ -265,7 +265,6 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
             niveau: 1,
             foisParSemaine: 3,
             jours: [JourSemaine.LUNDI, JourSemaine.MERCREDI, JourSemaine.VENDREDI],
-            motFamille: "Faites-le après le goûter, 10 minutes suffisent.",
             ordre: 1,
           },
           {
@@ -273,7 +272,6 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
             niveau: 2,
             foisParSemaine: 2,
             jours: [JourSemaine.MARDI, JourSemaine.SAMEDI],
-            motFamille: "Transformez-le en jeu, sans pression.",
             ordre: 2,
           },
         ],
@@ -300,7 +298,6 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
               JourSemaine.JEUDI,
               JourSemaine.VENDREDI,
             ],
-            motFamille: "Le matin avant l'école.",
             ordre: 1,
           },
           {

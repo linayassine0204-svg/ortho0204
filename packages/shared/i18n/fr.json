@@ -267,9 +267,6 @@
       "ajouter": "Ajouter au programme",
       "fois": "Fois par semaine",
       "jours": "Jours",
-      "mot": "Mot pour la famille",
-      "motAide": "Par exemple : « Faites-le après le goûter. »",
-      "enregistrerMot": "Enregistrer le mot",
       "retirer": "Retirer du programme",
       "envoyer": "Envoyer à la famille",
       "renvoyer": "Envoyer les modifications",
@@ -319,6 +316,8 @@
         "aucuneAutre": "Pas d'autre suggestion pour {{prenom}} avec ces règles. Cherchez dans la bibliothèque."
       },
       "etapes": {
+        "recap": "Récap de la semaine de {{prenom}}",
+        "recapAide": "Ce que la famille verra sur l'application, jour par jour, une fois le programme partagé.",
         "envoyer": "Partager avec la famille"
       },
       "colonnes": {
@@ -328,10 +327,10 @@
         "actions": "Ordre et retrait"
       },
       "semaine": {
+        "vide": "Ajoutez des exercices pour voir la semaine.",
+        "repos": "Repos",
         "libre": "Quand vous voulez dans la semaine :"
       },
-      "motAjouter": "Ajouter un mot pour la famille",
-      "motModifier": "Modifier le mot pour la famille",
       "annuler": "Annuler",
       "semaineType": "Semaine type de {{prenom}}",
       "tableauAide": "Cliquez sur les jours de chaque exercice. Sans jour coché, choisissez combien de fois par semaine (au choix de la famille). Cliquez sur un nom pour voir l'exercice.",
