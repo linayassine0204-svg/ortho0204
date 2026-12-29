@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { choixProchaineSeance, DUREES_RENDEZ_VOUS, t } from "@app/shared";
+import { choixProchaineSeance, DUREES_RENDEZ_VOUS, ecrireDuree, lireDuree, t } from "@app/shared";
 import { useFenetre } from "@/components/exercices/Fenetres";
 import { Message } from "@/components/Message";
 import { envoyerJson } from "@/lib/client/api";
 import { dateCourte } from "@/lib/format";
+import { ChoixPatient } from "./ChoixPatient";
 
 const R = "web.rendezVous";
 const N = "web.prochaineSeance";
@@ -93,23 +94,79 @@ export function ChampsCreneau({
             onChange={(e) => onChange({ ...valeur, heure: e.currentTarget.value })}
           />
         </label>
-        <div className="champ-compact">
-          <span id={`${id}-duree`}>{t(`${R}.duree`)}</span>
-          <div className="niveau-segmente" role="group" aria-labelledby={`${id}-duree`}>
-            {DUREES_RENDEZ_VOUS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={valeur.dureeMinutes === d}
-                className={valeur.dureeMinutes === d ? "actif" : ""}
-                onClick={() => onChange({ ...valeur, dureeMinutes: d })}
-              >
-                {t(`${R}.dureeMin`, { n: d })}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ChampDuree
+          id={`${id}-duree`}
+          minutes={valeur.dureeMinutes}
+          onChange={(dureeMinutes) => onChange({ ...valeur, dureeMinutes })}
+        />
       </div>
+    </div>
+  );
+}
+
+/** Durée valide : 15 min à 3 h. */
+export const dureeValide = (minutes: number) => minutes >= 15 && minutes <= 180;
+
+/**
+ * Durée saisie au clavier (« 45 min », « 1 h 30 », « 1h10 ») ; raccourcis 30 min,
+ * 45 min, 1 h. Une saisie illisible donne 0 (refusée à l'envoi).
+ */
+function ChampDuree({
+  id,
+  minutes,
+  onChange,
+}: {
+  id: string;
+  minutes: number;
+  onChange: (minutes: number) => void;
+}) {
+  const [texte, setTexte] = useState(minutes ? ecrireDuree(minutes) : "");
+  const invalide = texte.trim() !== "" && !dureeValide(lireDuree(texte) ?? 0);
+  const choisir = (m: number) => {
+    setTexte(ecrireDuree(m));
+    onChange(m);
+  };
+  return (
+    <div className="champ-compact">
+      <label htmlFor={id}>{t(`${R}.duree`)}</label>
+      <div className="champ-duree">
+        <input
+          id={id}
+          type="text"
+          inputMode="text"
+          autoComplete="off"
+          required
+          placeholder={t(`${R}.dureeAide`)}
+          aria-invalid={invalide}
+          aria-describedby={invalide ? `${id}-erreur` : undefined}
+          value={texte}
+          onChange={(e) => {
+            setTexte(e.currentTarget.value);
+            onChange(lireDuree(e.currentTarget.value) ?? 0);
+          }}
+          onBlur={() => {
+            const m = lireDuree(texte);
+            if (m && dureeValide(m)) setTexte(ecrireDuree(m));
+          }}
+        />
+        {DUREES_RENDEZ_VOUS.map((d) => (
+          <button
+            key={d}
+            type="button"
+            className={`puce-duree ${minutes === d ? "actif" : ""}`}
+            aria-pressed={minutes === d}
+            aria-label={t(`${R}.dureeRapide`, { duree: ecrireDuree(d) })}
+            onClick={() => choisir(d)}
+          >
+            {ecrireDuree(d)}
+          </button>
+        ))}
+      </div>
+      {invalide && (
+        <p id={`${id}-erreur`} className="erreur-champ">
+          {t(`${R}.dureeInvalide`)}
+        </p>
+      )}
     </div>
   );
 }
@@ -208,6 +265,14 @@ function ContenuRendezVous({
 
   function enregistrer(e: React.FormEvent) {
     e.preventDefault();
+    if (mode.type === "nouveau" && !patientId) {
+      setErreur(t(`${R}.patientManquant`));
+      return;
+    }
+    if (!dureeValide(creneau.dureeMinutes)) {
+      setErreur(t(`${R}.dureeInvalide`));
+      return;
+    }
     if (mode.type === "modifier") {
       void appeler(`/api/rendez-vous/${encodeURIComponent(mode.rendezVous.id)}`, creneau, "PATCH");
     } else {
@@ -230,17 +295,7 @@ function ContenuRendezVous({
         </button>
       </div>
       {mode.type === "nouveau" && mode.patients && (
-        <label className="champ-compact">
-          <span>{t(`${R}.patient`)}</span>
-          <select required value={patientId} onChange={(e) => setPatientId(e.currentTarget.value)}>
-            <option value="">{t(`${R}.choisirPatient`)}</option>
-            {mode.patients.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.prenom} {p.nom}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoixPatient patients={mode.patients} valeur={patientId} onChange={setPatientId} />
       )}
       <ChampsCreneau
         id="rendez-vous"

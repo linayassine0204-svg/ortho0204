@@ -157,3 +157,29 @@ export function plageGrille(creneaux: { heure: string; dureeMinutes: number }[])
   }
   return { debut, fin };
 }
+
+/**
+ * Durée saisie au clavier → minutes : « 45 », « 45 min », « 1h », « 1 h 30 », « 1h10 »,
+ * « 1:30 », « 2 h ». null si illisible.
+ */
+export function lireDuree(texte: string): number | null {
+  const t = texte.trim().toLowerCase().replace(/\s+/g, "");
+  if (!t) return null;
+  const minutesSeules = /^(\d{1,3})(m|mn|min|minutes?)?$/.exec(t);
+  if (minutesSeules) return Number(minutesSeules[1]);
+  const heures = /^(\d{1,2})(?:h|:)(\d{1,2})?(?:m|mn|min)?$/.exec(t);
+  if (heures) {
+    const m = Number(heures[2] ?? 0);
+    if (m >= 60) return null;
+    return Number(heures[1]) * 60 + m;
+  }
+  return null;
+}
+
+/** Minutes → « 45 min », « 1 h », « 1 h 30 ». */
+export function ecrireDuree(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
+}

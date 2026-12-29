@@ -5,6 +5,8 @@ import {
   choixProchaineSeance,
   creneauSchema,
   delaiAvant,
+  ecrireDuree,
+  lireDuree,
   heureRendezVousAcceptee,
   instantLocal,
   joursDeLaSemaine,
@@ -82,5 +84,21 @@ describe("rendez-vous", () => {
     expect(plageGrille([])).toEqual({ debut: 480, fin: 1200 });
     expect(plageGrille([{ heure: "07:30", dureeMinutes: 30 }])).toEqual({ debut: 420, fin: 1200 });
     expect(plageGrille([{ heure: "19:45", dureeMinutes: 45 }])).toEqual({ debut: 480, fin: 1260 });
+  });
+
+  it("durée saisie au clavier : 45, 1h, 1 h 30, 1h10, 1:30", () => {
+    expect(lireDuree("45")).toBe(45);
+    expect(lireDuree("45 min")).toBe(45);
+    expect(lireDuree("1h")).toBe(60);
+    expect(lireDuree("1 h 30")).toBe(90);
+    expect(lireDuree("1h10")).toBe(70);
+    expect(lireDuree("1:30")).toBe(90);
+    expect(lireDuree("2 H")).toBe(120);
+    expect(lireDuree("1h75")).toBeNull();
+    expect(lireDuree("bientôt")).toBeNull();
+    expect(lireDuree("")).toBeNull();
+    expect(ecrireDuree(45)).toBe("45 min");
+    expect(ecrireDuree(60)).toBe("1 h");
+    expect(ecrireDuree(70)).toBe("1 h 10");
   });
 });

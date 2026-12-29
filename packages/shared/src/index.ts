@@ -16,3 +16,4 @@ export * from "./progres.ts";
 export * from "./notifications.ts";
 export * from "./suggestions-programme.ts";
 export * from "./rendez-vous.ts";
+export * from "./recherche-patients.ts";

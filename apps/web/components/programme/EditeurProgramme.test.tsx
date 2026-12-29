@@ -228,12 +228,14 @@ describe("<EditeurProgramme> : composer", () => {
     fireEvent.change(f.getByLabelText(t("web.rendezVous.date")), {
       target: { value: "2026-12-08" },
     });
+    // Durée saisie au clavier.
+    fireEvent.change(f.getByLabelText(t("web.rendezVous.duree")), { target: { value: "1h10" } });
     fireEvent.click(f.getByRole("button", { name: t("web.rendezVous.enregistrer") }));
     await waitFor(() =>
       expect(appels.at(-1)).toMatchObject({
         url: "/api/rendez-vous/rv1",
         methode: "PATCH",
-        corps: { date: "2026-12-08", heure: "17:00", dureeMinutes: 30 },
+        corps: { date: "2026-12-08", heure: "17:00", dureeMinutes: 70 },
       }),
     );
     await screen.findByText("mardi 8 décembre à 17 h");
@@ -248,7 +250,7 @@ describe("<EditeurProgramme> : composer", () => {
     fireEvent.change(f.getByLabelText(t("web.rendezVous.date")), {
       target: { value: "2026-12-15" },
     });
-    fireEvent.click(f.getByRole("button", { name: t("web.rendezVous.dureeMin", { n: 45 }) }));
+    fireEvent.click(f.getByRole("button", { name: "Durée : 45 min" }));
     fireEvent.click(f.getByRole("button", { name: t("web.rendezVous.prendre") }));
     await waitFor(() =>
       expect(appels.at(-1)).toMatchObject({

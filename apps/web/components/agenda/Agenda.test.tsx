@@ -93,7 +93,15 @@ describe("<Agenda>", () => {
     const f = within(fenetre());
     expect((f.getByLabelText(t(`${R}.date`)) as HTMLInputElement).value).toBe("2026-12-03");
     expect((f.getByLabelText(t(`${R}.heure`)) as HTMLInputElement).value).toBe("09:30");
-    fireEvent.change(f.getByLabelText(t(`${R}.patient`)), { target: { value: "p2" } });
+    // Le patient : on tape le début du nom, il apparaît dessous.
+    const saisie = f.getByRole("combobox", { name: t(`${R}.patient`) });
+    fireEvent.focus(saisie);
+    fireEvent.change(saisie, { target: { value: "to" } });
+    const options = f.getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["Tom Exemple"]);
+    fireEvent.mouseDown(options[0] as HTMLElement);
+    expect((saisie as HTMLInputElement).value).toBe("Tom Exemple");
+    expect(f.queryByRole("listbox")).toBeNull();
     fireEvent.click(f.getByRole("button", { name: t(`${R}.prendre`) }));
     await waitFor(() =>
       expect(appels.find((a) => a.methode === "POST")).toEqual({
@@ -111,12 +119,33 @@ describe("<Agenda>", () => {
     render(<Agenda initial={donnees()} />);
     fireEvent.click(screen.getByRole("button", { name: `+ ${t(`${A}.nouveau`)}` }));
     const f = within(fenetre());
-    fireEvent.change(f.getByLabelText(t(`${R}.patient`)), { target: { value: "p2" } });
+    // Clavier : flèche bas, Entrée.
+    const saisie = f.getByRole("combobox", { name: t(`${R}.patient`) });
+    fireEvent.change(saisie, { target: { value: "exe" } });
+    fireEvent.keyDown(saisie, { key: "ArrowDown" });
+    fireEvent.keyDown(saisie, { key: "Enter" });
+    expect((saisie as HTMLInputElement).value).toBe("Tom Exemple");
     fireEvent.change(f.getByLabelText(t(`${R}.date`)), { target: { value: "2026-12-02" } });
     fireEvent.change(f.getByLabelText(t(`${R}.heure`)), { target: { value: "14:15" } });
     fireEvent.click(f.getByRole("button", { name: t(`${R}.prendre`) }));
     expect(await f.findByText(t("erreurs.creneauPris"))).toBeTruthy();
     expect(fenetre().hasAttribute("open")).toBe(true);
+  });
+
+  it("sans patient choisi, ou durée illisible : message, rien n'est envoyé", () => {
+    render(<Agenda initial={donnees()} />);
+    fireEvent.click(screen.getByRole("button", { name: `+ ${t(`${A}.nouveau`)}` }));
+    const f = within(fenetre());
+    fireEvent.change(f.getByRole("combobox", { name: t(`${R}.patient`) }), {
+      target: { value: "zzz" },
+    });
+    expect(f.getByText(t(`${R}.aucunPatient`))).toBeTruthy();
+    fireEvent.change(f.getByLabelText(t(`${R}.date`)), { target: { value: "2026-12-04" } });
+    fireEvent.click(f.getByRole("button", { name: t(`${R}.prendre`) }));
+    expect(f.getByText(t(`${R}.patientManquant`))).toBeTruthy();
+    fireEvent.change(f.getByLabelText(t(`${R}.duree`)), { target: { value: "bientôt" } });
+    expect(f.getAllByText(t(`${R}.dureeInvalide`)).length).toBeGreaterThan(0);
+    expect(appels.some((a) => a.methode === "POST")).toBe(false);
   });
 
   it("clic sur un rendez-vous : le déplacer, ou le supprimer (avec confirmation)", async () => {
@@ -128,12 +157,14 @@ describe("<Agenda>", () => {
       "/patients/p1/fiche",
     );
     fireEvent.change(f.getByLabelText(t(`${R}.heure`)), { target: { value: "15:00" } });
+    expect((f.getByLabelText(t(`${R}.duree`)) as HTMLInputElement).value).toBe("45 min");
+    fireEvent.change(f.getByLabelText(t(`${R}.duree`)), { target: { value: "1 h 30" } });
     fireEvent.click(f.getByRole("button", { name: t(`${R}.enregistrer`) }));
     await waitFor(() =>
       expect(appels.find((a) => a.methode === "PATCH")).toEqual({
         url: "/api/rendez-vous/rv1",
         methode: "PATCH",
-        corps: { date: "2026-12-02", heure: "15:00", dureeMinutes: 45 },
+        corps: { date: "2026-12-02", heure: "15:00", dureeMinutes: 90 },
       }),
     );
 

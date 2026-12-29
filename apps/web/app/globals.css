@@ -3429,3 +3429,92 @@ button.agenda-creneau:hover {
 .rdv-heure {
   font-weight: 700;
 }
+
+/* Choix d'un patient en tapant son nom (agenda). */
+.choix-patient {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.choix-patient input {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 1rem;
+}
+
+.liste-choix-patient {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0.2rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: 0 6px 18px rgba(27, 42, 65, 0.15);
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.liste-choix-patient li {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.liste-choix-patient li.actif,
+.liste-choix-patient li:hover {
+  background: var(--menthe);
+}
+
+.liste-choix-patient .aucun-resultat {
+  color: var(--texte-discret);
+  cursor: default;
+}
+
+/* Durée libre + raccourcis. */
+.champ-duree {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.champ-duree input {
+  width: 6.5rem;
+}
+
+.champ-duree input[aria-invalid="true"] {
+  border-color: #a3261b;
+  outline-color: #a3261b;
+}
+
+.puce-duree {
+  min-height: 2rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--marine);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.puce-duree:hover {
+  background: var(--menthe);
+}
+
+.puce-duree.actif {
+  background: var(--vert);
+  border-color: var(--vert);
+  color: #fff;
+}
+
+.erreur-champ {
+  margin: 0;
+  color: #a3261b;
+  font-size: 0.9rem;
+}

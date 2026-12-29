@@ -6,7 +6,7 @@ import { useFenetre } from "@/components/exercices/Fenetres";
 import { Message } from "@/components/Message";
 import { envoyerJson } from "@/lib/client/api";
 import { dateHeure } from "./ProchaineSeance";
-import { ChampsCreneau, type CreneauSaisi, type InfosRendezVous } from "./RendezVous";
+import { ChampsCreneau, dureeValide, type CreneauSaisi, type InfosRendezVous } from "./RendezVous";
 
 const N = "web.prochaineSeance.fin";
 
@@ -135,7 +135,10 @@ function ContenuFin({
         <button
           type="button"
           className="bouton-terminer"
-          disabled={envoi || (!deja && !sansDate && creneau.date === "")}
+          disabled={
+            envoi ||
+            (!deja && !sansDate && (creneau.date === "" || !dureeValide(creneau.dureeMinutes)))
+          }
           onClick={terminer}
         >
           {t(`${N}.confirmer`)}

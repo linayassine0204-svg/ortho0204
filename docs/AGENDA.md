@@ -11,7 +11,10 @@ patients ni de dates de soins (règle de sécurité).
   en vert ; les jours passés sont grisés et non cliquables.
 - **‹ Aujourd'hui ›** pour changer de semaine (l'adresse garde la semaine : `?semaine=AAAA-MM-JJ`).
 - **Clic sur un créneau libre** : fenêtre « Nouveau rendez-vous » avec le jour et l'heure déjà
-  remplis ; on choisit le patient et la durée (30, 45 ou 60 min).
+  remplis. Le **patient** se choisit en tapant son nom : les patients qui correspondent
+  s'affichent dessous (clic, ou flèches + Entrée). La **durée** se tape librement (« 45 min »,
+  « 1 h 30 », « 1h10 » ; fonction `lireDuree`) ou en un clic (30 min, 45 min, 1 h). Même champ
+  « Durée » pour « Déplacer » (Fiche, Programme) et la fin de séance.
 - **Clic sur un rendez-vous** : le déplacer (jour, heure, durée), ouvrir le dossier, préparer la
   séance, ou le supprimer (avec confirmation).
 - **+ Nouveau rendez-vous** en haut à droite.

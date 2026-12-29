@@ -53,10 +53,11 @@
       "rechercheAide": "Prénom ou nom",
       "filtrePathologie": "Pathologie",
       "toutes": "Toutes les pathologies",
-      "filtrer": "Rechercher",
       "effacer": "Effacer",
       "ans": "{{age}} ans",
-      "an": "{{age}} an"
+      "an": "{{age}} an",
+      "resultats": "{{n}} patients",
+      "resultat": "1 patient"
     },
     "invitation": {
       "titre": "Inviter un proche de {{prenom}}",
@@ -918,11 +919,9 @@
       "nouveau": "Nouveau rendez-vous",
       "de": "Rendez-vous de {{nom}}",
       "patient": "Patient",
-      "choisirPatient": "Choisir un patient…",
       "date": "Jour",
       "heure": "Heure",
       "duree": "Durée",
-      "dureeMin": "{{n}} min",
       "prendre": "Prendre le rendez-vous",
       "enregistrer": "Enregistrer",
       "supprimer": "Supprimer",
@@ -930,7 +929,13 @@
       "questionSuppression": "Supprimer ce rendez-vous ?",
       "annuler": "Annuler",
       "ouvrirDossier": "Ouvrir le dossier",
-      "preparer": "Préparer la séance"
+      "preparer": "Préparer la séance",
+      "patientAide": "Tapez le prénom ou le nom",
+      "aucunPatient": "Aucun patient trouvé",
+      "patientManquant": "Choisissez un patient dans la liste.",
+      "dureeAide": "ex. 45 min, 1 h 30",
+      "dureeInvalide": "Durée entre 15 min et 3 h (ex. : 45 min, 1 h 30).",
+      "dureeRapide": "Durée : {{duree}}"
     },
     "agenda": {
       "titre": "Agenda",
