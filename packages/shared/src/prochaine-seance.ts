@@ -1,6 +1,4 @@
 import { z } from "zod";
-import { joursEntre, realisationsPrevues } from "./seance.ts";
-import type { Jour } from "./programme.ts";
 
 // Prochaine séance : l'orthophoniste la fixe (fin de séance, ou écran Programme).
 // Le programme à la maison est une « semaine type » répétée jusqu'à cette date,
@@ -67,16 +65,4 @@ export function delaiAvant(
   if (n <= 1) return { unite: "demain", n };
   if (n < 14) return { unite: "jours", n };
   return { unite: "semaines", n: Math.round(n / 7) };
-}
-
-/**
- * Combien de fois l'exercice sera fait d'aujourd'hui (compris) à la prochaine séance
- * (exclue) : jours cochés comptés un par un, sinon N fois par semaine au prorata.
- */
-export function foisJusquA(
-  element: { foisParSemaine: number; jours: readonly Jour[] },
-  aujourdhui: string,
-  jusquAu: string,
-): number {
-  return realisationsPrevues(element, joursEntre(aujourdhui, jusquAu));
 }

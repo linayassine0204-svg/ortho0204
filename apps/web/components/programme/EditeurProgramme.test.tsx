@@ -205,7 +205,7 @@ describe("<EditeurProgramme> : composer", () => {
     expect(within(pied).getAllByRole("cell")[0]?.textContent).toBe("1");
   });
 
-  it("prochaine séance : « jusqu'au … », total d'ici là, et modification (PUT)", async () => {
+  it("prochaine séance : « jusqu'au … » et modification (PUT)", async () => {
     // Lun · Mer · Ven, prochaine séance dans 3 semaines (mardi 22 décembre).
     const el = {
       ...(element(exercices[1] as ExerciceBibliotheque, 2, 1) as ElementEnvoye),
@@ -214,7 +214,8 @@ describe("<EditeurProgramme> : composer", () => {
     afficher([el], [], "2026-12-22");
     expect(screen.getByText("mardi 22 décembre")).toBeTruthy();
     expect(screen.getByText(/dans 3 semaines/)).toBeTruthy();
-    expect(within(ligne("Le lion qui ronronne")).getByText("9 fois")).toBeTruthy();
+    // Pas de colonne « Total ».
+    expect(within(tableau()).queryByText("Total")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: t("web.prochaineSeance.modifier") }));
     fireEvent.click(screen.getByRole("button", { name: /Dans 1 semaine/ }));
@@ -226,13 +227,11 @@ describe("<EditeurProgramme> : composer", () => {
       }),
     );
     await screen.findByText("mardi 8 décembre");
-    expect(within(ligne("Le lion qui ronronne")).getByText("3 fois")).toBeTruthy();
   });
 
-  it("sans prochaine séance : pas de total, on peut fixer la date", () => {
+  it("sans prochaine séance : on peut fixer la date", () => {
     afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
     expect(screen.getByText(t("web.prochaineSeance.programme.sansDate"))).toBeTruthy();
-    expect(within(tableau()).queryByText("Total")).toBeNull();
     expect(screen.getByRole("button", { name: t("web.prochaineSeance.fixer") })).toBeTruthy();
   });
 

@@ -323,8 +323,6 @@
         "exercice": "Exercice",
         "niveau": "Niveau",
         "parSemaine": "/ sem.",
-        "total": "Total",
-        "totalLong": "Total d'ici la prochaine séance ({{date}})",
         "actions": "Ordre et retrait"
       },
       "semaine": {
@@ -337,8 +335,7 @@
       "tableauAide": "Cliquez sur les jours de chaque exercice. Sans jour coché, choisissez combien de fois par semaine (au choix de la famille). Cliquez sur un nom pour voir l'exercice.",
       "parJour": "Par jour",
       "reposCourt": "–",
-      "foisAuChoix": "Fois par semaine, au choix de la famille",
-      "foisTotal": "{{n}} fois"
+      "foisAuChoix": "Fois par semaine, au choix de la famille"
     },
     "conseils": {
       "titre": "Conseils pour la famille",

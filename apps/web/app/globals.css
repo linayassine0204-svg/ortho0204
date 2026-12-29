@@ -1277,12 +1277,6 @@ legend {
   font-size: 0.85rem;
 }
 
-.col-total {
-  white-space: nowrap;
-  color: var(--texte-discret);
-  font-size: 0.88rem;
-}
-
 .tableau-programme .ligne-plan-actions .bouton-icone {
   min-width: 1.75rem;
   min-height: 1.75rem;

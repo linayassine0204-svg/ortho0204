@@ -3,7 +3,6 @@ import {
   ajouterMois,
   choixProchaineSeance,
   delaiAvant,
-  foisJusquA,
   prochaineSeanceAcceptee,
   prochaineSeanceSchema,
 } from "./prochaine-seance.ts";
@@ -39,15 +38,5 @@ describe("prochaine séance", () => {
     expect(delaiAvant("2026-12-02", "2026-12-01")).toEqual({ unite: "demain", n: 1 });
     expect(delaiAvant("2026-12-08", "2026-12-01")).toEqual({ unite: "jours", n: 7 });
     expect(delaiAvant("2026-12-22", "2026-12-01")).toEqual({ unite: "semaines", n: 3 });
-  });
-
-  it("nombre de fois jusqu'à la prochaine séance, quel que soit l'écart entre séances", () => {
-    // 2026-12-01 est un mardi. 3 semaines : 21 jours.
-    const lunMerVen = { foisParSemaine: 3, jours: ["LUNDI", "MERCREDI", "VENDREDI"] as const };
-    expect(
-      foisJusquA({ ...lunMerVen, jours: [...lunMerVen.jours] }, "2026-12-01", "2026-12-22"),
-    ).toBe(9);
-    expect(foisJusquA({ foisParSemaine: 2, jours: [] }, "2026-12-01", "2026-12-15")).toBe(4);
-    expect(foisJusquA({ foisParSemaine: 3, jours: [] }, "2026-12-01", "2026-12-29")).toBe(12);
   });
 });

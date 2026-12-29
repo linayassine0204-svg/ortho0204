@@ -5,7 +5,6 @@ import {
   JOURS,
   NIVEAUX,
   SUGGESTIONS_PROGRAMME_AFFICHEES,
-  foisJusquA,
   rythme,
   suggererProgramme,
   t,
@@ -28,7 +27,7 @@ import {
 import { FenetreExercice, PanneauBibliotheque } from "@/components/exercices/Fenetres";
 import { Message } from "@/components/Message";
 import { useProgramme, type EtatProgramme } from "./useProgramme";
-import { dateCourte, dateFr } from "@/lib/format";
+import { dateFr } from "@/lib/format";
 import { ProchaineSeance } from "@/components/seances/ProchaineSeance";
 
 export type { EtatProgramme } from "./useProgramme";
@@ -71,8 +70,6 @@ export function EditeurProgramme({
       else n.add(id);
       return n;
     });
-  const [prochaine, setProchaine] = useState(initial.prochaineSeance);
-  const jusquAu = prochaine && prochaine > initial.aujourdhui ? prochaine : null;
   const seancesSemaine = elements.reduce((n, e) => n + rythme(e.foisParSemaine, e.jours), 0);
   const libres = elements.filter((e) => e.jours.length === 0);
 
@@ -99,10 +96,7 @@ export function EditeurProgramme({
           patientId={patient.id}
           initial={initial.prochaineSeance}
           aujourdhui={initial.aujourdhui}
-          onChange={(d) => {
-            setProchaine(d);
-            programme.marquerModifie();
-          }}
+          onChange={() => programme.marquerModifie()}
         />
 
         {elements.length === 0 ? (
@@ -126,13 +120,6 @@ export function EditeurProgramme({
                     <th scope="col" className="col-fois">
                       {t(`${G}.colonnes.parSemaine`)}
                     </th>
-                    {jusquAu && (
-                      <th scope="col" className="col-total">
-                        <abbr title={t(`${G}.colonnes.totalLong`, { date: dateCourte(jusquAu) })}>
-                          {t(`${G}.colonnes.total`)}
-                        </abbr>
-                      </th>
-                    )}
                     <th scope="col" className="col-actions">
                       <span className="visuellement-cache">{t(`${G}.colonnes.actions`)}</span>
                     </th>
@@ -145,8 +132,6 @@ export function EditeurProgramme({
                       el={el}
                       premier={i === 0}
                       dernier={i === elements.length - 1}
-                      jusquAu={jusquAu}
-                      aujourdhui={initial.aujourdhui}
                       motOuvert={motsOuverts.has(el.elementId)}
                       onBasculerMot={() => basculerMot(el.elementId)}
                       onDetail={() => setDetail({ type: "element", el })}
@@ -169,7 +154,7 @@ export function EditeurProgramme({
                         </td>
                       );
                     })}
-                    <td colSpan={jusquAu ? 3 : 2} />
+                    <td colSpan={2} />
                   </tr>
                 </tfoot>
               </table>
@@ -397,14 +382,12 @@ function Suggestions({
 /**
  * Une ligne du tableau : exercice (nom → détail ; mot pour la famille dessous), niveau
  * 1 · 2 · 3, une case par jour (un clic coche, enregistré tout de suite), fois par semaine
- * (choisi seulement sans jour coché), total d'ici la prochaine séance, ↑ ↓ ✕.
+ * (choisi seulement sans jour coché), ↑ ↓ ✕.
  */
 function LigneTableau({
   el,
   premier,
   dernier,
-  jusquAu,
-  aujourdhui,
   motOuvert,
   onBasculerMot,
   onDetail,
@@ -415,8 +398,6 @@ function LigneTableau({
   el: ElementEnvoye;
   premier: boolean;
   dernier: boolean;
-  jusquAu: string | null;
-  aujourdhui: string;
   motOuvert: boolean;
   onBasculerMot: () => void;
   onDetail: () => void;
@@ -431,7 +412,7 @@ function LigneTableau({
       : [...el.jours, jour];
     void onModifier({ jours });
   };
-  const colonnes = jusquAu ? 13 : 12;
+  const colonnes = 12;
   return (
     <>
       <tr className={`ligne-tableau ${motOuvert ? "ouverte" : ""}`} aria-label={el.titre}>
@@ -510,11 +491,6 @@ function LigneTableau({
             </select>
           )}
         </td>
-        {jusquAu && (
-          <td className="col-total">
-            {t(`${G}.foisTotal`, { n: foisJusquA(el, aujourdhui, jusquAu) })}
-          </td>
-        )}
         <td className="col-actions">
           <ActionsLigne
             titre={el.titre}

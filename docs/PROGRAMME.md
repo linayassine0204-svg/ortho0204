@@ -19,7 +19,6 @@ séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
   - **Lun → Dim** : une case par jour, un clic coche ou décoche (enregistré tout de suite).
   - **/ sem.** : nombre de jours cochés ; sans jour coché, une petite liste (1 à 7, « au choix » de
     la famille) et l'exercice est rappelé sous le tableau (« Quand vous voulez dans la semaine »).
-  - **Total** (si la prochaine séance est fixée) : combien de fois d'ici là (fonction `foisJusquA`).
   - ↑ ↓ ✕ discrets ; en pied de tableau, le nombre d'exercices par jour.
 - **Suggestions**, sous la liste (règles simples, pas d'IA ; fonction pure `suggererProgramme`) :
   d'abord les exercices travaillés à la **dernière séance terminée** au cabinet, au même niveau ;
