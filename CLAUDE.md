@@ -2,8 +2,9 @@
 
 ## But
 Un logiciel web pour les orthophonistes et une application mobile (iPhone et Android) pour les parents et les patients.
-Le logiciel a deux grandes entrées dans le menu : Patients et Bibliothèque.
+Le logiciel a trois grandes entrées dans le menu : Patients, Agenda et Bibliothèque.
 - Patients : tout part du dossier patient. Fiche, Préparation, Bilans, Programme, Conseils, Messagerie et Suivi sont des sous-parties de la page d’un patient (/patients/[id]/[section]).
+- Agenda : une partie à part (/agenda), la semaine de l'orthophoniste et ses rendez-vous. Le prochain rendez-vous d'un patient est la fin de son programme à la maison.
 - Bibliothèque : une partie à part (/bibliotheque), hors dossier patient, pour parcourir et gérer les exercices.
 - La bibliothèque s’affiche aussi dans Préparation et dans Programme (même composant), pour choisir les exercices et construire la séance ou le programme du patient.
 

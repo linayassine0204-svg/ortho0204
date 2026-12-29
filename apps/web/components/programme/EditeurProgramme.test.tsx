@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contenuProgramme, t, type ElementEnvoye, type ExerciceBibliotheque } from "@app/shared";
+import { contenuProgramme, t, type ExerciceBibliotheque } from "@app/shared";
 import { EditeurProgramme } from "./EditeurProgramme";
 
 // Écran Programme (même modèle que la Préparation) : liste compacte, bibliothèque dans un
@@ -78,7 +78,10 @@ beforeEach(() => {
       }
       if (url.endsWith("/envoi"))
         return json({ version: { numero: 1, envoyeLe: "2026-11-27T10:00:00Z" } }, 201);
-      if (url.endsWith("/prochaine-seance")) return json({ date: corps.date });
+      if (url.startsWith("/api/rendez-vous")) {
+        const rv = { id: "rv1", patientId: "p1", ...corps };
+        return json({ rendezVous: rv, prochainRendezVous: rv }, 201);
+      }
       return new Response(null, { status: 204 });
     }),
   );
@@ -93,7 +96,7 @@ const G = "web.programme";
 function afficher(
   elements = [] as ReturnType<typeof element>[],
   vusEnSeance: { exerciceId: string; niveau: number }[] = [],
-  prochaineSeance: string | null = null,
+  prochainRendezVous: { date: string; heure: string } | null = null,
 ) {
   render(
     <EditeurProgramme
@@ -104,7 +107,13 @@ function afficher(
         modifieDepuisEnvoi: false,
         destinataires: [{ id: "u1", prenom: "Julie", nom: "Exemple" }],
         vusEnSeance,
-        prochaineSeance,
+        prochainRendezVous: prochainRendezVous && {
+          id: "rv1",
+          patientId: "p1",
+          dureeMinutes: 30,
+          ...prochainRendezVous,
+        },
+        creneauHabituel: { heure: "17:00", dureeMinutes: 30 },
         // Mardi 1er décembre 2026.
         aujourdhui: "2026-12-01",
       }}
@@ -205,34 +214,50 @@ describe("<EditeurProgramme> : composer", () => {
     expect(within(pied).getAllByRole("cell")[0]?.textContent).toBe("1");
   });
 
-  it("prochaine séance : « jusqu'au … » et modification (PUT)", async () => {
-    // Lun · Mer · Ven, prochaine séance dans 3 semaines (mardi 22 décembre).
-    const el = {
-      ...(element(exercices[1] as ExerciceBibliotheque, 2, 1) as ElementEnvoye),
-      jours: ["LUNDI", "MERCREDI", "VENDREDI"] as ("LUNDI" | "MERCREDI" | "VENDREDI")[],
-    };
-    afficher([el], [], "2026-12-22");
-    expect(screen.getByText("mardi 22 décembre")).toBeTruthy();
+  it("prochaine séance = prochain rendez-vous ; « Déplacer » le change dans l'agenda", async () => {
+    afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)], [], {
+      date: "2026-12-22",
+      heure: "17:00",
+    });
+    expect(screen.getByText("mardi 22 décembre à 17 h")).toBeTruthy();
     expect(screen.getByText(/dans 3 semaines/)).toBeTruthy();
-    // Pas de colonne « Total ».
     expect(within(tableau()).queryByText("Total")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: t("web.prochaineSeance.modifier") }));
-    fireEvent.click(screen.getByRole("button", { name: /Dans 1 semaine/ }));
+    fireEvent.click(screen.getByRole("button", { name: t("web.prochaineSeance.deplacer") }));
+    const f = within(document.querySelector("dialog.fenetre-rendez-vous") as HTMLElement);
+    fireEvent.change(f.getByLabelText(t("web.rendezVous.date")), {
+      target: { value: "2026-12-08" },
+    });
+    fireEvent.click(f.getByRole("button", { name: t("web.rendezVous.enregistrer") }));
     await waitFor(() =>
       expect(appels.at(-1)).toMatchObject({
-        url: "/api/patients/p1/prochaine-seance",
-        methode: "PUT",
-        corps: { date: "2026-12-08" },
+        url: "/api/rendez-vous/rv1",
+        methode: "PATCH",
+        corps: { date: "2026-12-08", heure: "17:00", dureeMinutes: 30 },
       }),
     );
-    await screen.findByText("mardi 8 décembre");
+    await screen.findByText("mardi 8 décembre à 17 h");
   });
 
-  it("sans prochaine séance : on peut fixer la date", () => {
+  it("sans rendez-vous : « Prendre rendez-vous » (heure habituelle proposée)", async () => {
     afficher([element(exercices[1] as ExerciceBibliotheque, 2, 1)]);
     expect(screen.getByText(t("web.prochaineSeance.programme.sansDate"))).toBeTruthy();
-    expect(screen.getByRole("button", { name: t("web.prochaineSeance.fixer") })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("web.prochaineSeance.prendre") }));
+    const f = within(document.querySelector("dialog.fenetre-rendez-vous") as HTMLElement);
+    expect((f.getByLabelText(t("web.rendezVous.heure")) as HTMLInputElement).value).toBe("17:00");
+    fireEvent.change(f.getByLabelText(t("web.rendezVous.date")), {
+      target: { value: "2026-12-15" },
+    });
+    fireEvent.click(f.getByRole("button", { name: t("web.rendezVous.dureeMin", { n: 45 }) }));
+    fireEvent.click(f.getByRole("button", { name: t("web.rendezVous.prendre") }));
+    await waitFor(() =>
+      expect(appels.at(-1)).toMatchObject({
+        url: "/api/rendez-vous",
+        methode: "POST",
+        corps: { patientId: "p1", date: "2026-12-15", heure: "17:00", dureeMinutes: 45 },
+      }),
+    );
+    await screen.findByText("mardi 15 décembre à 17 h");
   });
 
   it("mot pour la famille : visible sous le nom ; clic → écrire, enregistrer", async () => {

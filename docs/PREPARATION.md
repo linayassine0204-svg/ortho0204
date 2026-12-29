@@ -30,10 +30,11 @@ Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
    par un (Entrée ou « Ajouter », ✕ pour retirer), enregistré aussitôt (une ligne par objet dans
    `Seance.materiel`), repris dans la fiche PDF et la Fiche.
 4. **Barre du bas, toujours visible** : date, nombre d'exercices et durée, **Exporter la fiche (PDF)** et
-   **Terminer la séance** : une fenêtre demande la **date de la prochaine séance** (dans 1 semaine,
-   2 semaines, 1 mois, autre date, ou pas encore fixée), puis la séance est enregistrée dans la Fiche
-   du patient. `POST …/terminer` accepte `{ prochaineSeance }` (facultatif) ; si la date est refusée,
-   la séance n'est pas terminée.
+   **Terminer la séance** : une fenêtre propose de **prendre le prochain rendez-vous** (dans 1
+   semaine, 2 semaines, 1 mois ou autre date, à l'heure habituelle du patient ; ou « Pas encore
+   fixée ») — ou le rappelle s'il est déjà pris —, puis la séance est enregistrée dans la Fiche.
+   `POST …/terminer` accepte `{ rendezVous }` (facultatif) ; s'il est refusé (créneau pris…), la
+   séance n'est pas terminée. Voir `docs/AGENDA.md`.
 5. **Notes de la séance** (repliables) : objectifs, notes, points à reprendre, au clavier ou en dictée
    locale.
 

@@ -60,7 +60,8 @@ function vue(e: ExerciceBibliotheque, niveau: 1 | 2 | 3, autres: Partial<Element
 }
 
 const preparation = (elements: ElementSeanceVue[]): Preparation => ({
-  prochaineSeance: null,
+  prochainRendezVous: null,
+  creneauHabituel: { heure: "11:00", dureeMinutes: 45 },
   aujourdhui: "2026-12-01",
   seance: {
     id: "seance1",
@@ -338,7 +339,7 @@ describe("<EcranPreparation> : à préparer et notes", () => {
     expect(screen.getByRole("complementary").textContent).not.toContain(t(`${P}.terminer`));
   });
 
-  it("« Terminer la séance » : fenêtre avec la date de la prochaine séance, puis fin", async () => {
+  it("« Terminer la séance » : on prend le prochain rendez-vous (heure habituelle), puis fin", async () => {
     afficher([vue(ex("e2"), 1)]);
     const fenetre = () => document.querySelector("dialog.fenetre-fin-seance") as HTMLDialogElement;
     expect(fenetre().hasAttribute("open")).toBe(false);
@@ -346,6 +347,11 @@ describe("<EcranPreparation> : à préparer et notes", () => {
     expect(fenetre().hasAttribute("open")).toBe(true);
     const f = within(fenetre());
     // Choix rapide : dans 2 semaines (aujourd'hui = mardi 1er décembre 2026).
+    // Pas de jour choisi : on ne peut pas encore terminer (ou « Pas encore fixée »).
+    const confirmer = () =>
+      f.getByRole("button", { name: t("web.prochaineSeance.fin.confirmer") }) as HTMLButtonElement;
+    expect(confirmer().disabled).toBe(true);
+    expect((f.getByLabelText(t("web.rendezVous.heure")) as HTMLInputElement).value).toBe("11:00");
     fireEvent.click(f.getByRole("button", { name: /Dans 2 semaines/ }));
     expect(f.getByRole("button", { name: /Dans 2 semaines/ }).getAttribute("aria-pressed")).toBe(
       "true",
@@ -355,10 +361,45 @@ describe("<EcranPreparation> : à préparer et notes", () => {
       expect(appels.find((a) => a.url.endsWith("/terminer"))).toMatchObject({
         url: "/api/patients/p1/seances/seance1/terminer",
         methode: "POST",
-        corps: { prochaineSeance: "2026-12-15" },
+        corps: { rendezVous: { date: "2026-12-15", heure: "11:00", dureeMinutes: 45 } },
       }),
     );
     await waitFor(() => expect(fenetre().hasAttribute("open")).toBe(false));
+  });
+
+  it("« Terminer la séance » : rendez-vous déjà pris → rappelé, rien d'autre à choisir", async () => {
+    render(
+      <EcranPreparation
+        patient={patient}
+        initial={{
+          ...preparation([vue(ex("e2"), 1)]),
+          prochainRendezVous: {
+            id: "rv1",
+            patientId: "p1",
+            date: "2026-12-08",
+            heure: "17:30",
+            dureeMinutes: 30,
+          },
+        }}
+        exercices={exercices}
+        categories={[categorie]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: `✓ ${t(`${P}.terminer`)}` }));
+    const f = within(document.querySelector("dialog.fenetre-fin-seance") as HTMLElement);
+    expect(f.getByText("mardi 8 décembre à 17 h 30")).toBeTruthy();
+    expect(f.queryByRole("button", { name: /Dans 2 semaines/ })).toBeNull();
+    fireEvent.click(f.getByRole("button", { name: t("web.prochaineSeance.fin.confirmer") }));
+    await waitFor(() => expect(appels.find((a) => a.url.endsWith("/terminer"))?.corps).toEqual({}));
+  });
+
+  it("« Terminer la séance » : « Pas encore fixée » → fin sans rendez-vous", async () => {
+    afficher([vue(ex("e2"), 1)]);
+    fireEvent.click(screen.getByRole("button", { name: `✓ ${t(`${P}.terminer`)}` }));
+    const f = within(document.querySelector("dialog.fenetre-fin-seance") as HTMLElement);
+    fireEvent.click(f.getByLabelText(t("web.prochaineSeance.sansDate")));
+    fireEvent.click(f.getByRole("button", { name: t("web.prochaineSeance.fin.confirmer") }));
+    await waitFor(() => expect(appels.find((a) => a.url.endsWith("/terminer"))?.corps).toEqual({}));
   });
 
   it("« Terminer la séance » : « Annuler » ne termine rien", () => {

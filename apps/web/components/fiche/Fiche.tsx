@@ -84,8 +84,8 @@ export function Fiche({
           <h2 id="titre-seances">{t("web.fiche.seances.titre")}</h2>
           <ProchaineSeance
             patientId={fiche.id}
-            initial={fiche.prochaineSeance}
-            aujourdhui={fiche.aujourdhui}
+            nom={`${fiche.prenom} ${fiche.nom}`}
+            infos={fiche}
             variante="fiche"
           />
           <SeancesFiche patientId={fiche.id} seances={seances} />

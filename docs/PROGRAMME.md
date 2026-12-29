@@ -8,10 +8,10 @@ la séance au cabinet).
 Le programme est une **semaine type**, répétée **jusqu'à la prochaine séance** : ça marche que les
 séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
 
-- **Prochaine séance**, en haut : « À faire jusqu'à la prochaine séance, le mardi 12 janvier · dans 2
-  semaines », et « Modifier » : choix rapides (dans 1 semaine, 2 semaines, 1 mois), autre date, ou
-  « Pas encore fixée » (le programme continue alors jusqu'au prochain envoi). La même date se fixe à
-  la fin de la séance (Préparation) et se voit dans la Fiche.
+- **Prochaine séance**, en haut : le prochain rendez-vous de l'agenda (« À faire jusqu'à la
+  prochaine séance, le mardi 5 janvier à 11 h · dans 1 semaine »), avec « Déplacer » / « Prendre
+  rendez-vous » et « Voir l'agenda ». Sans rendez-vous, le programme continue jusqu'au prochain
+  envoi. Voir `docs/AGENDA.md`.
 - **Le tableau de la semaine type** : une ligne par exercice, une colonne par jour.
   - Exercice : nom (clic → fenêtre de détail) et, dessous, le **mot pour la famille** (ou « Ajouter un
     mot pour la famille ») ; un clic ouvre la zone d'écriture sous la ligne.
@@ -50,12 +50,11 @@ séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
   étiquette « à valider ». Le programme reste modifiable. **La famille voit la dernière version
   envoyée** ; les changements apparaissent après un nouvel envoi. Un programme vide ne s'envoie pas.
 - L'envoi est journalisé (`MODIFICATION`, section `programme`).
-- **Prochaine séance** (`Patient.prochaineSeance`, date) : de demain à un an au plus (sinon 400
-  `prochaine_seance_invalide`). Fixée seulement par l'orthophoniste du cabinet (404 pour les autres),
-  journalisée. À l'envoi, elle est **recopiée dans la version** (`VersionProgramme.jusquAu`) si elle
-  est à venir : la famille voit « à faire jusqu'au … » ; changer la date après l'envoi marque le
-  programme « à renvoyer ». Une fois la date passée, l'application dit que la suite arrive et le
-  programme continue.
+- **Prochaine séance** = prochain rendez-vous de l'agenda (voir `docs/AGENDA.md`). À l'envoi, son
+  jour est **recopié dans la version** (`VersionProgramme.jusquAu`) s'il est après aujourd'hui : la
+  famille voit « à faire jusqu'au … » ; si ce jour change après l'envoi, le programme est « à
+  renvoyer ». Une fois la date passée, l'application dit que la suite arrive et le programme
+  continue.
 
 ## API pour le mobile (version envoyée)
 
@@ -83,6 +82,5 @@ séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
 | `DELETE /api/patients/:id/programme/elements/:elementId`       | retirer                                         |
 | `PUT /api/patients/:id/programme/ordre`                        | `{ elementIds: [...] }` (tous, dans l'ordre)    |
 | `POST /api/patients/:id/programme/envoi`                       | envoyer (nouvelle version)                      |
-| `PUT /api/patients/:id/prochaine-seance`                       | `{ date: "AAAA-MM-JJ" \| null }`                |
 
 La famille n'a jamais accès au brouillon (404).

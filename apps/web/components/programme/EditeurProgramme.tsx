@@ -94,8 +94,8 @@ export function EditeurProgramme({
         </div>
         <ProchaineSeance
           patientId={patient.id}
-          initial={initial.prochaineSeance}
-          aujourdhui={initial.aujourdhui}
+          nom={patient.prenom}
+          infos={initial}
           onChange={() => programme.marquerModifie()}
         />
 

@@ -17,7 +17,7 @@ export function sectionsVisibles(patient: PatientMenu): SectionPatient[] {
 }
 
 /**
- * Mise en page du logiciel : menu principal à gauche (Patients, Bibliothèque).
+ * Mise en page du logiciel : menu principal à gauche (Patients, Agenda, Bibliothèque).
  * Dans un dossier, les sous-parties du patient s'affichent sous son nom, dans
  * l'entrée « Patients ». La Bibliothèque reste une partie à part.
  */
@@ -53,6 +53,11 @@ export function Coquille({ patient, children }: { patient?: PatientMenu; childre
               )}
             </li>
             <li>
+              <LienMenu href="/agenda" prefixe>
+                {t("web.menu.agenda")}
+              </LienMenu>
+            </li>
+            <li>
               <LienMenu href="/bibliotheque" prefixe>
                 {t("web.menu.bibliotheque")}
               </LienMenu>
@@ -60,7 +65,7 @@ export function Coquille({ patient, children }: { patient?: PatientMenu; childre
           </ul>
         </nav>
         <div className="menu-bas">
-          {/* Réglages du cabinet : hors des deux grandes entrées (Patients, Bibliothèque). */}
+          {/* Réglages du cabinet : hors des grandes entrées (Patients, Agenda, Bibliothèque). */}
           <LienMenu href="/reglages" className="lien-reglages">
             {t("web.menu.reglages")}
           </LienMenu>

@@ -3178,3 +3178,254 @@ legend {
 .champ-dicte-entete.seul ~ textarea {
   padding-right: 3.5rem;
 }
+
+/* ─── Rendez-vous (fenêtre, champs) ─────────────────────────────────────── */
+
+.bouton-compact {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.95rem;
+  font-size: 0.95rem;
+}
+
+.bouton-compact.bouton-secondaire {
+  width: auto;
+  border-width: 1px;
+  border-color: var(--bordure);
+}
+
+.lien-discret {
+  color: var(--texte-discret);
+  font-size: 0.9rem;
+}
+
+.fenetre-rendez-vous {
+  width: min(34rem, 94vw);
+  border: 0;
+  border-top: 5px solid var(--vert);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+}
+
+.fenetre-rendez-vous::backdrop {
+  background: rgba(27, 42, 65, 0.45);
+}
+
+.fenetre-rendez-vous h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.fenetre-rendez-vous .fenetre-contenu {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.champs-creneau {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ligne-creneau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: end;
+}
+
+.champ-compact {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--texte-discret);
+}
+
+.champ-compact input,
+.champ-compact select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 1rem;
+  color: var(--marine);
+}
+
+.champ-compact .niveau-segmente button {
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+}
+
+.liens-rendez-vous {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+}
+
+.fenetre-actions .espace {
+  flex: 1;
+}
+
+.bouton-supprimer-rdv {
+  color: #a3261b;
+}
+
+.confirmer-suppression {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.confirmer-suppression .bouton-danger {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.8rem;
+}
+
+.deja-pris {
+  background: var(--menthe);
+  border-radius: var(--rayon);
+  padding: 0.6rem 0.8rem;
+}
+
+.case-sans-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.prochaine-seance-ligne .lien-discret {
+  margin-left: 0.25rem;
+}
+
+/* ─── Agenda ────────────────────────────────────────────────────────────── */
+
+.contenu-agenda {
+  max-width: none;
+}
+
+.agenda-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.agenda-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.agenda-navigation .bouton-icone {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0.2rem;
+}
+
+.agenda-semaine {
+  margin: 0 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: var(--marine);
+}
+
+.agenda .aide {
+  margin: 0.35rem 0 0.75rem;
+}
+
+.agenda-grille {
+  display: grid;
+  grid-template-columns: 3.25rem repeat(7, minmax(6.5rem, 1fr));
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  overflow-x: auto;
+  background: #fff;
+}
+
+.agenda-entete-jour {
+  height: 2.25rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  border-bottom: 1px solid var(--bordure);
+  background: #f7faf9;
+}
+
+.agenda-jour.aujourdhui .agenda-entete-jour {
+  background: var(--vert);
+  color: #fff;
+}
+
+.agenda-heure {
+  height: var(--demi-heure);
+  padding-right: 0.35rem;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--texte-discret);
+  transform: translateY(-0.5em);
+}
+
+.agenda-jour {
+  border-left: 1px solid var(--bordure);
+}
+
+.agenda-colonne {
+  position: relative;
+}
+
+.agenda-creneau {
+  display: block;
+  width: 100%;
+  height: var(--demi-heure);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px dotted #e3e9e7;
+  background: transparent;
+}
+
+.agenda-creneau.pleine {
+  border-top: 1px solid #dfe6e4;
+}
+
+button.agenda-creneau:hover {
+  background: var(--menthe);
+}
+
+.agenda-jour.passe .agenda-colonne {
+  background: #f7f8f9;
+}
+
+.agenda-rendez-vous {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  min-height: 0;
+  padding: 0.15rem 0.35rem;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  border-left: 4px solid var(--vert-fonce);
+  background: #d9eee8;
+  color: var(--marine);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.agenda-rendez-vous:hover {
+  background: #c6e5dc;
+}
+
+.agenda-jour.passe .agenda-rendez-vous {
+  background: #e8ecef;
+  border-left-color: #8a97a6;
+}
+
+.rdv-heure {
+  font-weight: 700;
+}

@@ -2,17 +2,14 @@
 
 import { useState } from "react";
 import { rythme, t, type ElementEnvoye, type ExerciceBibliotheque, type Niveau } from "@app/shared";
+import type { InfosRendezVous } from "@/components/seances/RendezVous";
 import { envoyerJson, type ResultatApi } from "@/lib/client/api";
 
-export interface EtatProgramme {
+export interface EtatProgramme extends InfosRendezVous {
   elements: ElementEnvoye[];
   derniereVersion: { numero: number; envoyeLe: Date | string } | null;
   modifieDepuisEnvoi: boolean;
   destinataires: { id: string; prenom: string; nom: string }[];
-  /** Prochaine séance (AAAA-MM-JJ) : la semaine type se répète jusqu'à cette date. */
-  prochaineSeance: string | null;
-  /** Aujourd'hui (heure de Paris). */
-  aujourdhui: string;
   /** Exercices de la dernière séance au cabinet (pour les suggestions). */
   vusEnSeance: { exerciceId: string; niveau: number }[];
 }

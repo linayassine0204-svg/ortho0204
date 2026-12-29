@@ -287,8 +287,7 @@ function Seance({
       <FenetreFinSeance
         ouvert={fin}
         urlTerminer={`${base}/terminer`}
-        prochaineSeance={preparation.prochaineSeance}
-        aujourdhui={preparation.aujourdhui}
+        infos={preparation}
         onFermer={() => setFin(false)}
         onTerminee={onTerminee}
       />
