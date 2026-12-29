@@ -945,6 +945,25 @@
       "total": "{{n}} rendez-vous cette semaine",
       "aucun": "Aucun rendez-vous cette semaine.",
       "heures": "Heures"
+    },
+    "historique": {
+      "dejaFait": "déjà fait {{n}}×",
+      "jamaisFait": "Jamais fait",
+      "titre": "{{titre}} · historique de {{prenom}}",
+      "enSeance": "En séance",
+      "aLaMaison": "À la maison",
+      "fois": "{{n}} fois · dernière le {{jour}}",
+      "jamais": "jamais",
+      "niveau": "Niveau",
+      "niveauDepuis": "{{niveau}} depuis le {{jour}}",
+      "score": "Score moyen",
+      "scoreValeur": "{{pourcent}} % (dernier {{score}}/{{sur}})",
+      "ressenti": "Ressenti",
+      "ressentis": {
+        "FACILE": "{{n}} facile",
+        "MOYEN": "{{n}} moyen",
+        "DIFFICILE": "{{n}} difficile"
+      }
     }
   },
   "mobile": {

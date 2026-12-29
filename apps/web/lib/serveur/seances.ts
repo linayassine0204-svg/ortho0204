@@ -17,6 +17,7 @@ import {
 import { can, type Acteur } from "./droits";
 import { erreurs } from "./erreurs";
 import { listerExercices } from "./exercices";
+import { historiquePatient } from "./historique";
 import { journaliserAcces } from "./journal";
 import { infosRendezVous, prendreRendezVous } from "./rendez-vous";
 import { ageEnAnnees, patientAutorise } from "./patients";
@@ -315,10 +316,11 @@ export async function lirePreparation(
   await autoriser(prisma, acteur, patientId);
   await journaliserAcces(prisma, { userId: acteur.id, patientId, section: "preparation" });
   const seance = await seanceEnPreparation(prisma, acteur, patientId, maintenant);
-  const [elements, derniere, programme] = await Promise.all([
+  const [elements, derniere, programme, historique] = await Promise.all([
     elementsDe(prisma, seance.id),
     derniereSeanceTerminee(prisma, patientId),
     programmeActif(prisma, patientId),
+    historiquePatient(prisma, patientId),
   ]);
 
   // Résumé de la maison : du jour de la dernière séance à hier (heure de Paris).
@@ -364,6 +366,8 @@ export async function lirePreparation(
   return {
     /** Prochain rendez-vous (déjà pris ?) et créneau habituel : pour la fin de séance. */
     ...(await infosRendezVous(prisma, patientId, maintenant)),
+    /** Par exercice : déjà fait combien de fois (séance, maison), niveau, scores, ressentis. */
+    historique,
     seance: {
       id: seance.id,
       date: seance.date,

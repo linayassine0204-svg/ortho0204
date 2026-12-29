@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { rythme, t, type ElementEnvoye, type ExerciceBibliotheque, type Niveau } from "@app/shared";
+import {
+  rythme,
+  t,
+  type ElementEnvoye,
+  type ExerciceBibliotheque,
+  type HistoriqueExercice,
+  type Niveau,
+} from "@app/shared";
 import type { InfosRendezVous } from "@/components/seances/RendezVous";
 import { envoyerJson, type ResultatApi } from "@/lib/client/api";
 
@@ -12,6 +19,8 @@ export interface EtatProgramme extends InfosRendezVous {
   destinataires: { id: string; prenom: string; nom: string }[];
   /** Exercices de la dernière séance au cabinet (pour les suggestions). */
   vusEnSeance: { exerciceId: string; niveau: number }[];
+  /** Par exercice : déjà fait combien de fois (séance, maison), niveau, scores, ressentis. */
+  historique?: Record<string, HistoriqueExercice>;
 }
 
 export type MessageEcran = { type: "erreur" | "succes" | "info"; texte: string } | null;

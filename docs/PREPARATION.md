@@ -13,6 +13,12 @@ Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
      moyen et dernier score ;
    - **dernière séance au cabinet** : exercices faits, points à reprendre ; les notes complètes ne
      s'ouvrent que sur « Lire les notes ». Lien « Voir les séances » vers la Fiche.
+
+- **Historique de chaque exercice** (suggestions et plan) : « déjà fait N× » (séances + maison) ou
+  « Jamais fait » ; au survol ou au clavier, une bulle donne le détail (séances et dernière date,
+  maison et dernière date, niveau actuel et depuis quand, score moyen et dernier score, ressentis).
+  Règle pure `historiqueExercices` (`packages/shared`), données réunies par `historiquePatient`.
+
 2. **Plan de la séance** : une seule liste numérotée, dans l'ordre de la séance (niveau, durée,
    consigne, ↑ ↓ pour réordonner, ✕ pour retirer), avec le nombre d'exercices et la durée totale.
    - **+ Ajouter depuis la bibliothèque** ouvre la bibliothèque dans un **panneau latéral** : le

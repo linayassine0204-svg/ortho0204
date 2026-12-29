@@ -63,6 +63,19 @@ const preparation = (elements: ElementSeanceVue[]): Preparation => ({
   prochainRendezVous: null,
   creneauHabituel: { heure: "11:00", dureeMinutes: 45 },
   aujourdhui: "2026-12-01",
+  historique: {
+    e1: {
+      seances: 4,
+      derniereSeance: "2026-11-20",
+      niveau: 1,
+      niveauDepuis: "2026-11-06",
+      maison: 7,
+      derniereMaison: "2026-11-26",
+      scoreMoyen: 0.93,
+      dernierScore: { score: 9, sur: 10 },
+      ressentis: { FACILE: 5, MOYEN: 0, DIFFICILE: 2 },
+    },
+  },
   seance: {
     id: "seance1",
     date: new Date("2026-11-27T09:00:00Z"),
@@ -178,6 +191,29 @@ describe("<EcranPreparation> : depuis la dernière séance", () => {
     expect(
       screen.getByRole("link", { name: t(`${P}.resume.voirSeances`) }).getAttribute("href"),
     ).toBe("/patients/p1/fiche#seances");
+  });
+});
+
+describe("<EcranPreparation> : historique de chaque exercice", () => {
+  it("« déjà fait N× » ; la bulle donne séance, maison, niveau, score, ressentis", () => {
+    afficher([suggestion, vue(ex("e2"), 1)]);
+    const suggestions = screen.getByRole("list", { name: t(`${P}.plan.suggestions`) });
+    const bouton = within(suggestions).getByRole("button", { name: "déjà fait 11×" });
+    const bulle = document.getElementById(bouton.getAttribute("aria-describedby") ?? "");
+    expect(bulle?.hidden).toBe(true);
+    fireEvent.focus(bouton);
+    expect(bulle?.hidden).toBe(false);
+    expect(bulle?.textContent).toContain("Rimes · historique de Léa");
+    expect(bulle?.textContent).toContain("4 fois · dernière le 20/11");
+    expect(bulle?.textContent).toContain("7 fois · dernière le 26/11");
+    expect(bulle?.textContent).toContain("1 depuis le 06/11");
+    expect(bulle?.textContent).toContain("93 % (dernier 9/10)");
+    expect(bulle?.textContent).toContain("5 facile · 2 difficile");
+    fireEvent.keyDown(bouton, { key: "Escape" });
+    expect(bulle?.hidden).toBe(true);
+    // Exercice jamais fait par le patient.
+    const ligne = within(plan() as HTMLElement).getByRole("listitem", { name: "Syllabes" });
+    expect(within(ligne).getByText("Jamais fait")).toBeTruthy();
   });
 });
 

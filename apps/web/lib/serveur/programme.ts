@@ -10,6 +10,7 @@ import {
   type ElementEnvoye,
   type ModificationElement,
 } from "@app/shared";
+import { historiquePatient } from "./historique";
 import { can, type Acteur } from "./droits";
 import { erreurs } from "./erreurs";
 import { journaliserAcces } from "./journal";
@@ -101,6 +102,8 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
     ...(await infosRendezVous(prisma, patientId)),
     /** Exercices de la dernière séance terminée (servent aux suggestions). */
     vusEnSeance: derniereSeance?.elements ?? [],
+    /** Par exercice : déjà fait combien de fois (séance, maison), niveau, scores, ressentis. */
+    historique: await historiquePatient(prisma, patientId),
   };
 }
 export type Brouillon = Awaited<ReturnType<typeof lireBrouillon>>;

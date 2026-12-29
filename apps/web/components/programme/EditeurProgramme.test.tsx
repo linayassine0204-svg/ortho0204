@@ -107,6 +107,19 @@ function afficher(
         modifieDepuisEnvoi: false,
         destinataires: [{ id: "u1", prenom: "Julie", nom: "Exemple" }],
         vusEnSeance,
+        historique: {
+          e1: {
+            seances: 2,
+            derniereSeance: "2026-11-20",
+            niveau: 1,
+            niveauDepuis: "2026-11-13",
+            maison: 3,
+            derniereMaison: "2026-11-26",
+            scoreMoyen: null,
+            dernierScore: null,
+            ressentis: { FACILE: 0, MOYEN: 0, DIFFICILE: 0 },
+          },
+        },
         prochainRendezVous: prochainRendezVous && {
           id: "rv1",
           patientId: "p1",
@@ -160,6 +173,15 @@ describe("<EditeurProgramme> : composer", () => {
     // La croix ferme le panneau.
     fireEvent.click(p.getByRole("button", { name: t("web.exercices.panneauFermer") }));
     expect(panneau().hasAttribute("open")).toBe(false);
+  });
+
+  it("tableau : « déjà fait N× » sous le nom, ou « Jamais fait »", () => {
+    afficher([
+      element(exercices[0] as ExerciceBibliotheque, 1, 1),
+      element(exercices[2] as ExerciceBibliotheque, 1, 2),
+    ]);
+    expect(within(ligne("Sons ch / j")).getByRole("button", { name: "déjà fait 5×" })).toBeTruthy();
+    expect(within(ligne(exercices[2]?.titre ?? "")).getByText("Jamais fait")).toBeTruthy();
   });
 
   it("tableau : niveau 1 · 2 · 3 en un clic (PATCH), ordre ↑ (PUT), retrait (DELETE)", async () => {
@@ -323,7 +345,9 @@ describe("<EditeurProgramme> : suggestions", () => {
     );
     expect(noms()).toEqual(["Grimaces", "Le lion qui ronronne"]);
     const grimaces = within(liste()).getByRole("listitem", { name: "Grimaces" });
-    expect(within(grimaces).getByText(t(`${G}.suggestions.raisons.VU_EN_SEANCE`))).toBeTruthy();
+    expect(
+      within(grimaces).getByText(new RegExp(t(`${G}.suggestions.raisons.VU_EN_SEANCE`))),
+    ).toBeTruthy();
     expect((within(grimaces).getByRole("combobox") as HTMLSelectElement).value).toBe("2");
   });
 

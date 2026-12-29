@@ -3716,3 +3716,78 @@ button.agenda-creneau:hover {
     padding-right: 0.25rem;
   }
 }
+
+/* Historique d'un exercice : « déjà fait N× » et sa bulle de détail. */
+.jamais-fait {
+  display: inline-block;
+  background: #e9eefc;
+  color: #2c4a9a;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.deja-fait-bouton {
+  all: unset;
+  cursor: help;
+  color: var(--vert-fonce);
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.deja-fait-bouton:hover,
+.deja-fait-bouton:active,
+.deja-fait-bouton[aria-expanded="true"] {
+  background: none;
+  color: var(--vert-fonce);
+  text-decoration-style: solid;
+}
+
+.deja-fait-bouton:focus-visible {
+  outline: 3px solid var(--ambre);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+.bulle-historique {
+  position: fixed;
+  z-index: 50;
+  width: 22rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  background: #fff;
+  color: var(--marine);
+  border: 1px solid var(--bordure);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(27, 42, 65, 0.15);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+}
+
+.bulle-historique[hidden] {
+  display: none;
+}
+
+.bulle-historique strong {
+  margin-bottom: 0.3rem;
+}
+
+.bulle-historique-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0;
+  border-top: 1px solid #f0f3f6;
+}
+
+.bulle-historique-ligne > span:last-child {
+  font-weight: 600;
+  text-align: right;
+}

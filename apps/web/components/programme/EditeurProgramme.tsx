@@ -17,6 +17,7 @@ import {
   type Jour,
   type PatientBibliotheque,
 } from "@app/shared";
+import { DejaFait } from "@/components/exercices/DejaFait";
 import type { CategorieFiltre } from "@/components/bibliotheque/BibliothequeSelecteur";
 import { IconeCategorie } from "@/components/bibliotheque/IconeCategorie";
 import {
@@ -87,6 +88,7 @@ export function EditeurProgramme({
           patient={patient}
           exercices={exercices}
           vusEnSeance={initial.vusEnSeance}
+          historique={initial.historique ?? {}}
           dansLeProgramme={elements.map((e) => e.exerciceId)}
           ajouter={ajouter}
           onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
@@ -135,6 +137,13 @@ export function EditeurProgramme({
                     <LigneTableau
                       key={el.elementId}
                       el={el}
+                      deja={
+                        <DejaFait
+                          historique={initial.historique?.[el.exerciceId]}
+                          titre={el.titre}
+                          prenom={patient.prenom}
+                        />
+                      }
                       premier={i === 0}
                       dernier={i === elements.length - 1}
                       onDetail={() => setDetail({ type: "element", el })}
@@ -239,6 +248,7 @@ function Suggestions({
   patient,
   exercices,
   vusEnSeance,
+  historique,
   dansLeProgramme,
   ajouter,
   onDetail,
@@ -246,6 +256,7 @@ function Suggestions({
   patient: PatientBibliotheque;
   exercices: ExerciceBibliotheque[];
   vusEnSeance: EtatProgramme["vusEnSeance"];
+  historique: NonNullable<EtatProgramme["historique"]>;
   dansLeProgramme: string[];
   ajouter: (exercice: ExerciceBibliotheque, niveau: Niveau) => Promise<boolean>;
   onDetail: (s: SuggestionProgramme, exercice: ExerciceBibliotheque) => void;
@@ -301,7 +312,12 @@ function Suggestions({
                 <div className="ligne-plan-texte">
                   <TitreCliquable titre={ex.titre} onDetail={() => onDetail(s, ex)} />
                   <span className="discret ligne-consigne">
-                    {t(`${G}.suggestions.raisons.${s.raison}`)}
+                    {t(`${G}.suggestions.raisons.${s.raison}`)} ·{" "}
+                    <DejaFait
+                      historique={historique[s.exerciceId]}
+                      titre={ex.titre}
+                      prenom={patient.prenom}
+                    />
                   </span>
                 </div>
                 <ChoixNiveau
@@ -373,6 +389,7 @@ function Suggestions({
  */
 function LigneTableau({
   el,
+  deja,
   premier,
   dernier,
   onDetail,
@@ -381,6 +398,8 @@ function LigneTableau({
   onRetirer,
 }: {
   el: ElementEnvoye;
+  /** « Déjà fait N× » (historique de l'exercice pour ce patient). */
+  deja: React.ReactNode;
   premier: boolean;
   dernier: boolean;
   onDetail: () => void;
@@ -402,6 +421,7 @@ function LigneTableau({
             <IconeCategorie slug={el.categorie.slug} />
             <div className="ligne-plan-texte">
               <TitreCliquable titre={el.titre} onDetail={onDetail} />
+              <span className="discret ligne-consigne">{deja}</span>
             </div>
           </div>
         </th>

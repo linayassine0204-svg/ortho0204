@@ -11,6 +11,7 @@ import {
   type Niveau,
   type PatientBibliotheque,
 } from "@app/shared";
+import { DejaFait } from "@/components/exercices/DejaFait";
 import type { CategorieFiltre } from "@/components/bibliotheque/BibliothequeSelecteur";
 import { ChampDicte, NoteDictee } from "@/components/dictee/ChampDicte";
 import {
@@ -206,6 +207,13 @@ function Seance({
               <ul className="liste-suggestions" aria-label={t(`${P}.plan.suggestions`)}>
                 {suggestions.map((el) => (
                   <LigneSuggestion
+                    deja={
+                      <DejaFait
+                        historique={preparation.historique[el.exerciceId]}
+                        titre={el.titre}
+                        prenom={patient.prenom}
+                      />
+                    }
                     key={el.id}
                     el={el}
                     occupe={enCours === el.id}
@@ -246,6 +254,13 @@ function Seance({
             <ol className="liste-plan" aria-label={t(`${P}.plan.titre`)}>
               {plan.map((el, i) => (
                 <LignePlan
+                  deja={
+                    <DejaFait
+                      historique={preparation.historique[el.exerciceId]}
+                      titre={el.titre}
+                      prenom={patient.prenom}
+                    />
+                  }
                   key={el.id}
                   el={el}
                   numero={i + 1}
@@ -347,6 +362,7 @@ function Seance({
 /** Une ligne du plan : numéro, exercice, niveau, durée, consigne ; ordre et retrait. */
 function LignePlan({
   el,
+  deja,
   numero,
   premier,
   dernier,
@@ -357,6 +373,8 @@ function LignePlan({
   onRetirer,
 }: {
   el: ElementSeanceVue;
+  /** « Déjà fait N× » (historique de l'exercice pour ce patient). */
+  deja: React.ReactNode;
   numero: number;
   premier: boolean;
   dernier: boolean;
@@ -374,7 +392,9 @@ function LignePlan({
       <IconeCategorie slug={el.categorie.slug} />
       <div className="ligne-plan-texte">
         <TitreCliquable titre={el.titre} onDetail={onDetail} />
-        <span className="discret ligne-consigne">{el.consigne}</span>
+        <span className="discret ligne-consigne">
+          {deja} · {el.consigne}
+        </span>
       </div>
       <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
       <span className="duree-plan">
@@ -396,6 +416,7 @@ function LignePlan({
 /** Suggestion : exercice, raison, niveau proposé ; « Ajouter au plan » ou « Écarter ». */
 function LigneSuggestion({
   el,
+  deja,
   occupe,
   onDetail,
   onAjouter,
@@ -403,6 +424,7 @@ function LigneSuggestion({
   onEcarter,
 }: {
   el: ElementSeanceVue;
+  deja: React.ReactNode;
   occupe: boolean;
   onDetail: () => void;
   onAjouter: () => void;
@@ -419,7 +441,8 @@ function LigneSuggestion({
         <span className="discret ligne-consigne">
           {el.raison
             ? t(`${P}.seance.raisons.${el.raison}`)
-            : t(`${P}.seance.origines.${el.origine}`)}
+            : t(`${P}.seance.origines.${el.origine}`)}{" "}
+          · {deja}
         </span>
       </div>
       <ChoixNiveau niveau={el.niveau} titre={el.titre} onNiveau={onNiveau} />
