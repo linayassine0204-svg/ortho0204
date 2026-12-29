@@ -186,6 +186,7 @@ model User {
   preferences       PreferencesNotification?
   appareils         AppareilPush[]
   notifications     EnvoiNotification[]
+  rendezVous        RendezVous[]
 
   @@index([cabinetId, role])
   @@map("utilisateur")
@@ -261,8 +262,6 @@ model Patient {
   /// Médecin prescripteur (nom, et un moyen de contact libre : téléphone, adresse…).
   medecinNom     String?
   medecinContact String?
-  /// Date de la prochaine séance (saisie par l'orthophoniste) : fin du programme à la maison.
-  prochaineSeance DateTime? @db.Date
   /// Compte de l'application pour un patient adolescent ou adulte (null pour un enfant).
   compteUserId   String?  @unique
   createdAt      DateTime @default(now())
@@ -283,6 +282,7 @@ model Patient {
   reglage       ReglagePatient?
   invitations   Invitation[]
   documents     Document[]
+  rendezVous    RendezVous[]
 
   @@index([cabinetId])
   @@map("patient")
@@ -472,10 +472,10 @@ model Programme {
 /// La famille voit toujours la dernière version ; l'orthophoniste peut continuer à
 /// modifier le programme, les changements ne sont visibles qu'après un nouvel envoi.
 model VersionProgramme {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   programmeId String
   numero      Int
-  envoyeLe    DateTime @default(now())
+  envoyeLe    DateTime  @default(now())
   envoyeParId String?
   /// À faire jusqu'à cette date (prochaine séance au moment de l'envoi), ou sans fin.
   jusquAu     DateTime? @db.Date
@@ -688,6 +688,25 @@ model Seance {
 
   @@index([patientId, date])
   @@map("seance")
+}
+
+/// Rendez-vous de l'agenda (orthophoniste ↔ patient). Le prochain rendez-vous d'un
+/// patient est la fin du programme à la maison. Aucune note : seulement le créneau.
+model RendezVous {
+  id           String   @id @default(cuid())
+  patientId    String
+  orthoId      String
+  debut        DateTime
+  dureeMinutes Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  ortho   User    @relation(fields: [orthoId], references: [id], onDelete: Cascade)
+
+  @@index([orthoId, debut])
+  @@index([patientId, debut])
+  @@map("rendez_vous")
 }
 
 /// Exercice d'une séance au cabinet, au niveau choisi.

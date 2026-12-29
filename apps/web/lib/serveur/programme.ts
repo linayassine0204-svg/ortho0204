@@ -14,7 +14,11 @@ import { can, type Acteur } from "./droits";
 import { erreurs } from "./erreurs";
 import { journaliserAcces } from "./journal";
 import { patientAutorise } from "./patients";
-import { versDateIso } from "./prochaine-seance";
+import { infosRendezVous, prochainRendezVous } from "./rendez-vous";
+
+/** Date (AAAA-MM-JJ) stockée en colonne DATE → texte, ou null. */
+const versDateIso = (d: Date | null | undefined): string | null =>
+  d ? d.toISOString().slice(0, 10) : null;
 
 // Programme d'exercices à la maison.
 // - L'orthophoniste compose le programme ACTIF du patient (brouillon toujours modifiable).
@@ -60,7 +64,6 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
   const famille = await prisma.patient.findUniqueOrThrow({
     where: { id: patientId },
     select: {
-      prochaineSeance: true,
       tuteurs: { select: { parent: { select: { id: true, prenom: true, nom: true } } } },
       compte: { select: { id: true, prenom: true, nom: true } },
       consentements: {
@@ -94,10 +97,8 @@ export async function lireBrouillon(prisma: PrismaClient, acteur: Acteur, patien
     destinataires: comptes
       .filter((c) => consentants.has(c.id))
       .map((c) => ({ id: c.id, prenom: c.prenom, nom: c.nom })),
-    /** Date de la prochaine séance (AAAA-MM-JJ) : fin du programme, ou null. */
-    prochaineSeance: versDateIso(famille.prochaineSeance),
-    /** Aujourd'hui (heure de Paris), pour les délais affichés. */
-    aujourdhui: jourLocal(new Date()).date,
+    /** Prochain rendez-vous (fin du programme), créneau habituel, aujourd'hui (Paris). */
+    ...(await infosRendezVous(prisma, patientId)),
     /** Exercices de la dernière séance terminée (servent aux suggestions). */
     vusEnSeance: derniereSeance?.elements ?? [],
   };
@@ -248,18 +249,16 @@ export async function envoyerProgramme(prisma: PrismaClient, acteur: Acteur, pat
     const programme = await programmeActif(tx, patientId);
     if (!programme || programme.elements.length === 0) throw erreurs.programmeVide();
     const numero = (programme.versions[0]?.numero ?? 0) + 1;
-    // La famille voit « à faire jusqu'au … » : la prochaine séance, si elle est à venir.
-    const { prochaineSeance } = await tx.patient.findUniqueOrThrow({
-      where: { id: patientId },
-      select: { prochaineSeance: true },
-    });
-    const jusquAu = versDateIso(prochaineSeance);
+    // La famille voit « à faire jusqu'au … » : le jour du prochain rendez-vous, s'il est
+    // après aujourd'hui (un rendez-vous plus tard dans la journée ne compte pas).
+    const prochain = await prochainRendezVous(tx, patientId);
+    const jusquAu = prochain && prochain.date > jourLocal(new Date()).date ? prochain.date : null;
     return tx.versionProgramme.create({
       data: {
         programmeId: programme.id,
         numero,
         envoyeParId: acteur.id,
-        jusquAu: jusquAu && jusquAu > jourLocal(new Date()).date ? prochaineSeance : null,
+        jusquAu: jusquAu ? new Date(`${jusquAu}T00:00:00Z`) : null,
         contenu: JSON.parse(JSON.stringify(contenuProgramme(programme.elements))),
       },
     });

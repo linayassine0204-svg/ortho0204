@@ -4,6 +4,7 @@ import {
   materielSeance,
   proposerSeance,
   resumeMaison,
+  type Creneau,
   type ElementPourResume,
   type Jour,
   type ModificationElementSeance,
@@ -17,7 +18,7 @@ import { can, type Acteur } from "./droits";
 import { erreurs } from "./erreurs";
 import { listerExercices } from "./exercices";
 import { journaliserAcces } from "./journal";
-import { enregistrerProchaineSeance, versDateIso } from "./prochaine-seance";
+import { infosRendezVous, prendreRendezVous } from "./rendez-vous";
 import { ageEnAnnees, patientAutorise } from "./patients";
 import { ficheSeancePdf } from "./pdf-seance";
 
@@ -360,15 +361,9 @@ export async function lirePreparation(
     });
   }
 
-  const { prochaineSeance } = await prisma.patient.findUniqueOrThrow({
-    where: { id: patientId },
-    select: { prochaineSeance: true },
-  });
-
   return {
-    /** Prochaine séance déjà fixée (AAAA-MM-JJ) : proposée à la fin de la séance. */
-    prochaineSeance: versDateIso(prochaineSeance),
-    aujourdhui: jourLocal(maintenant).date,
+    /** Prochain rendez-vous (déjà pris ?) et créneau habituel : pour la fin de séance. */
+    ...(await infosRendezVous(prisma, patientId, maintenant)),
     seance: {
       id: seance.id,
       date: seance.date,
@@ -623,22 +618,22 @@ export async function modifierSeance(
 /**
  * Fin de séance : elle ne se modifie plus, ses notes et points à reprendre
  * alimentent le résumé de la suivante. Les propositions jamais acceptées sont retirées.
- * On peut fixer en même temps la date de la prochaine séance (fin du programme à la maison).
+ * On peut prendre en même temps le prochain rendez-vous (fin du programme à la maison) :
+ * s'il est refusé (jour, heure, créneau pris), la séance n'est pas terminée.
  */
 export async function terminerSeance(
   prisma: PrismaClient,
   acteur: Acteur,
   patientId: string,
   seanceId: string,
-  options: { prochaineSeance?: string | null } = {},
+  options: { rendezVous?: Creneau } = {},
   maintenant = new Date(),
 ) {
   await autoriser(prisma, acteur, patientId);
   await seanceDuPatient(prisma, patientId, seanceId);
   await prisma.$transaction(async (tx) => {
-    // Date de la prochaine séance (facultative) : vérifiée avant de clore la séance.
-    if (options.prochaineSeance !== undefined) {
-      await enregistrerProchaineSeance(tx, patientId, options.prochaineSeance, maintenant);
+    if (options.rendezVous) {
+      await prendreRendezVous(tx, acteur, patientId, options.rendezVous, maintenant);
     }
     await tx.elementSeance.deleteMany({ where: { seanceId, retenu: false } });
     await tx.seance.update({ where: { id: seanceId }, data: { termineeLe: maintenant } });

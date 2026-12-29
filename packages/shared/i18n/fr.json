@@ -36,6 +36,7 @@
     },
     "menu": {
       "patients": "Patients",
+      "agenda": "Agenda",
       "bibliotheque": "Bibliothèque",
       "deconnexion": "Se déconnecter",
       "principal": "Menu principal",
@@ -885,29 +886,64 @@
       },
       "autre": "Autre date",
       "sansDate": "Pas encore fixée",
-      "modifier": "Modifier",
-      "fixer": "Fixer la date",
+      "dateHeure": "{{date}} à {{heure}}",
+      "deplacer": "Déplacer",
+      "prendre": "Prendre rendez-vous",
+      "voirAgenda": "Voir l'agenda",
       "delai": {
+        "aujourdhui": "aujourd'hui",
         "demain": "demain",
         "jours": "dans {{n}} jours",
         "semaines": "dans {{n}} semaines"
       },
       "programme": {
         "avecDate": "À faire jusqu'à la prochaine séance, le",
-        "sansDate": "Prochaine séance pas encore fixée : le programme continue jusqu'au prochain envoi."
+        "sansDate": "Pas de prochain rendez-vous : le programme continue jusqu'au prochain envoi."
       },
       "fiche": {
-        "avecDate": "Prochaine séance :",
-        "sansDate": "Prochaine séance : pas encore fixée."
+        "avecDate": "Prochain rendez-vous :",
+        "sansDate": "Aucun rendez-vous prévu."
       },
       "fin": {
         "titre": "Terminer la séance",
         "aide": "La séance sera enregistrée dans la Fiche. Ses notes et points à reprendre serviront à préparer la suivante.",
-        "question": "Quand a lieu la prochaine séance ?",
-        "questionAide": "Le programme à la maison sera à faire jusqu'à cette date.",
+        "question": "Prochain rendez-vous",
+        "questionAide": "Il est ajouté à l'agenda. Le programme à la maison sera à faire jusqu'à cette date.",
+        "dejaPris": "Prochain rendez-vous déjà pris :",
         "confirmer": "✓ Terminer la séance",
         "annuler": "Annuler"
       }
+    },
+    "rendezVous": {
+      "nouveau": "Nouveau rendez-vous",
+      "de": "Rendez-vous de {{nom}}",
+      "patient": "Patient",
+      "choisirPatient": "Choisir un patient…",
+      "date": "Jour",
+      "heure": "Heure",
+      "duree": "Durée",
+      "dureeMin": "{{n}} min",
+      "prendre": "Prendre le rendez-vous",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer",
+      "confirmerSuppression": "Oui, supprimer",
+      "questionSuppression": "Supprimer ce rendez-vous ?",
+      "annuler": "Annuler",
+      "ouvrirDossier": "Ouvrir le dossier",
+      "preparer": "Préparer la séance"
+    },
+    "agenda": {
+      "titre": "Agenda",
+      "semaine": "Semaine du {{debut}} au {{fin}}",
+      "precedente": "Semaine précédente",
+      "suivante": "Semaine suivante",
+      "aujourdhui": "Aujourd'hui",
+      "nouveau": "Nouveau rendez-vous",
+      "creneauLibre": "Nouveau rendez-vous : {{jour}} à {{heure}}",
+      "aide": "Cliquez sur un créneau libre pour prendre un rendez-vous, ou sur un rendez-vous pour le déplacer.",
+      "total": "{{n}} rendez-vous cette semaine",
+      "aucun": "Aucun rendez-vous cette semaine.",
+      "heures": "Heures"
     }
   },
   "mobile": {
@@ -1104,7 +1140,8 @@
     "exerciceUtilise": "Cet exercice est utilisé dans un programme : il ne peut pas être supprimé.",
     "niveauLimite": "Ce niveau ne peut pas aller plus loin (niveaux 1 à 3).",
     "programmeVide": "Ajoutez au moins un exercice avant d'envoyer le programme.",
-    "prochaineSeanceInvalide": "La prochaine séance doit être entre demain et dans un an.",
+    "rendezVousInvalide": "Le rendez-vous doit être entre aujourd'hui et dans un an, entre 7 h et 21 h.",
+    "creneauPris": "Vous avez déjà un rendez-vous sur ce créneau.",
     "consentementAudioRequis": "Votre accord est nécessaire avant d'enregistrer la voix.",
     "audioTypeRefuse": "Ce format d'enregistrement n'est pas accepté.",
     "audioTropGros": "Cet enregistrement est trop long.",

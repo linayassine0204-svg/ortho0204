@@ -41,3 +41,9 @@ export function dateCourte(iso: string): string {
   const mm = iso.slice(5, 7);
   return `${jour} ${jj}/${mm}`;
 }
+
+/** Heure « HH:MM » lisible : « 17 h », « 9 h 30 ». */
+export function heureFr(hhmm: string): string {
+  const [h, m] = hhmm.split(":");
+  return m === "00" ? `${Number(h)} h` : `${Number(h)} h ${m}`;
+}

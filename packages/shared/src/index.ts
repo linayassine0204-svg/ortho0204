@@ -15,4 +15,4 @@ export * from "./messagerie.ts";
 export * from "./progres.ts";
 export * from "./notifications.ts";
 export * from "./suggestions-programme.ts";
-export * from "./prochaine-seance.ts";
+export * from "./rendez-vous.ts";

@@ -35,6 +35,7 @@ const TABLES_ATTENDUES = [
   "programme",
   "realisation",
   "reglage_patient",
+  "rendez_vous",
   "reponse_rapide",
   "seance",
   "session",

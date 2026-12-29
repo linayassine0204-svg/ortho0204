@@ -28,8 +28,11 @@ export const erreurs = {
     new ErreurApi(415, "document_type_refuse", "erreurs.documentTypeRefuse"),
   niveauLimite: () => new ErreurApi(409, "niveau_limite", "erreurs.niveauLimite"),
   programmeVide: () => new ErreurApi(400, "programme_vide", "erreurs.programmeVide"),
-  prochaineSeanceInvalide: () =>
-    new ErreurApi(400, "prochaine_seance_invalide", "erreurs.prochaineSeanceInvalide"),
+  /** Jour passé ou à plus d'un an, ou heure hors de 7 h → 21 h. */
+  rendezVousInvalide: () =>
+    new ErreurApi(400, "rendez_vous_invalide", "erreurs.rendezVousInvalide"),
+  /** L'orthophoniste a déjà un rendez-vous sur ce créneau. */
+  creneauPris: () => new ErreurApi(409, "creneau_pris", "erreurs.creneauPris"),
   exerciceUtilise: () => new ErreurApi(409, "exercice_utilise", "erreurs.exerciceUtilise"),
   documentTropGros: () => new ErreurApi(413, "document_trop_gros", "erreurs.documentTropGros"),
   /** Enregistrement de la voix sans l'accord facultatif du compte. */

@@ -4,7 +4,7 @@
 
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { JourSemaine, Ressenti, Role } from "../generated/prisma/enums.ts";
-import { contenuProgramme, jourLocal } from "@app/shared";
+import { contenuProgramme, instantLocal, jourLocal } from "@app/shared";
 import { hashPassword } from "../password.ts";
 import { CATEGORIES, CONSEILS_MODELES, EXERCICES, type SlugCategorie } from "./bibliotheque.ts";
 
@@ -185,8 +185,6 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       nom: "Exemple",
       medecinNom: "Dr Martin (fictif)",
       medecinContact: "01 00 00 00 00",
-      // Séances toutes les 2 semaines (fictif) : le programme est à faire jusque-là.
-      prochaineSeance: moinsJours(aujourdhui, -14),
       dateNaissance: naissance(aujourdhui, 7),
       notes: "Patiente fictive. Difficultés de conscience phonologique.",
       pathologies: {
@@ -340,7 +338,11 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
         numero: 1,
         envoyeLe: debutProgrammes,
         envoyeParId: ortho.id,
-        jusquAu: programme.id === programmeLea.id ? lea.prochaineSeance : null,
+        // Prochain rendez-vous de Léa (voir l'agenda plus bas) : fin du programme.
+        jusquAu:
+          programme.id === programmeLea.id
+            ? new Date(`${jourLocal(moinsJours(aujourdhui, -7)).date}T00:00:00Z`)
+            : null,
         contenu: JSON.parse(JSON.stringify(contenuProgramme(complet.elements))),
       },
     });
@@ -533,9 +535,17 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       pointsAReprendre: "Ajouter un exercice de sirène vocale.",
     },
   ];
+  // Heure habituelle de chacun (heure de Paris) : séances passées et agenda.
+  const heures = new Map([
+    [lea.id, "11:00"],
+    [tom.id, "14:00"],
+    [adulte.id, "17:30"],
+  ]);
+  const aHeure = (jours: number, patientId: string) =>
+    instantLocal(jourLocal(moinsJours(aujourdhui, jours)).date, heures.get(patientId) ?? "10:00");
   for (const s of seancesPassees) {
     for (const [i, j] of [35, 21, 7].entries()) {
-      const date = new Date(moinsJours(aujourdhui, j).getTime() + 10 * 60 * 60 * 1000);
+      const date = aHeure(j, s.patientId);
       const derniere = i === 2;
       await prisma.seance.create({
         data: {
@@ -558,6 +568,24 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       });
     }
   }
+
+  // Agenda (fictif) : les séances passées, puis les prochains rendez-vous.
+  // Léa : toutes les 2 semaines ; Tom : chaque semaine ; Paul : dans 3 jours.
+  const rendezVous: [string, number][] = [
+    ...seancesPassees.flatMap((s) => [35, 21, 7].map((j): [string, number] => [s.patientId, j])),
+    [lea.id, -7],
+    [tom.id, -2],
+    [tom.id, -9],
+    [adulte.id, -3],
+  ];
+  await prisma.rendezVous.createMany({
+    data: rendezVous.map(([patientId, j]) => ({
+      patientId,
+      orthoId: ortho.id,
+      debut: aHeure(j, patientId),
+      dureeMinutes: 45,
+    })),
+  });
   // ── Bilans initiaux (déjà écrits). Seul celui de Tom est partagé avec la famille. ──
   for (const p of [lea, tom, adulte]) {
     const partage = p.id === tom.id;
