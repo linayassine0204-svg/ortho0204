@@ -3701,3 +3701,18 @@ button.agenda-creneau:hover {
   margin: 0;
   font-size: 1.1rem;
 }
+
+/* Bibliothèque (page) : la liste des exercices fait la hauteur de l'aperçu, et défile dedans. */
+@media (min-width: 52.01rem) {
+  .bibliotheque:not(.bibliotheque-selection) .bibliotheque-colonnes {
+    align-items: stretch;
+  }
+
+  .bibliotheque:not(.bibliotheque-selection) .bibliotheque-colonnes > .liste-exercices {
+    contain: size;
+    max-height: none;
+    min-height: 24rem;
+    align-content: start;
+    padding-right: 0.25rem;
+  }
+}
