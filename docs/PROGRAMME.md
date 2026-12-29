@@ -20,7 +20,7 @@ séances soient chaque semaine, toutes les 2 semaines ou chaque mois.
   - **/ sem.** : nombre de jours cochés ; sans jour coché, une petite liste (1 à 7, « au choix » de
     la famille) et l'exercice est rappelé sous le tableau (« Quand vous voulez dans la semaine »).
   - ↑ ↓ ✕ discrets ; en pied de tableau, le nombre d'exercices par jour.
-- **Suggestions**, sous la liste (règles simples, pas d'IA ; fonction pure `suggererProgramme`) :
+- **Suggestions**, en haut de l'écran, avant la semaine type (règles simples, pas d'IA ; fonction pure `suggererProgramme`) :
   d'abord les exercices travaillés à la **dernière séance terminée** au cabinet, au même niveau ;
   puis des exercices **nouveaux** de la pathologie et de l'âge du patient, au niveau 1, en alternant
   ses pathologies. Jamais un exercice déjà dans le programme (un exercice retiré redevient

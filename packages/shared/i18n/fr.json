@@ -333,7 +333,7 @@
       },
       "annuler": "Annuler",
       "semaineType": "Semaine type de {{prenom}}",
-      "tableauAide": "Cliquez sur les jours de chaque exercice. Sans jour coché, choisissez combien de fois par semaine (au choix de la famille). Cliquez sur un nom pour voir l'exercice.",
+      "tableauAide": "Cochez les jours où faire chaque exercice. Sans jour coché, la famille choisit ses jours : indiquez combien de fois par semaine.",
       "parJour": "Par jour",
       "reposCourt": "–",
       "foisAuChoix": "Fois par semaine, au choix de la famille"

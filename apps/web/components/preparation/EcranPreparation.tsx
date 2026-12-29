@@ -196,6 +196,38 @@ function Seance({
     <div className="preparation-zones">
       <div className="preparation-centre">
         <section className="plan-seance" aria-labelledby="titre-plan">
+          {/* D'abord les suggestions, puis le plan de la séance. */}
+          <div className="suggestions" aria-labelledby="titre-suggestions">
+            <h3 id="titre-suggestions">{t(`${P}.plan.suggestions`)}</h3>
+            <p className="aide">{t(`${P}.plan.suggestionsAide`, { prenom: patient.prenom })}</p>
+            {suggestions.length === 0 ? (
+              <p className="discret">{t(`${P}.plan.aucuneSuggestion`)}</p>
+            ) : (
+              <ul className="liste-suggestions" aria-label={t(`${P}.plan.suggestions`)}>
+                {suggestions.map((el) => (
+                  <LigneSuggestion
+                    key={el.id}
+                    el={el}
+                    occupe={enCours === el.id}
+                    onDetail={() => setDetail(el)}
+                    onAjouter={() => modifier(el, { retenu: true })}
+                    onNiveau={(niveau) => modifier(el, { niveau })}
+                    onEcarter={() => retirer(el)}
+                  />
+                ))}
+              </ul>
+            )}
+            <div className="actions">
+              {suggestions.length > 1 && (
+                <button type="button" className="bouton-secondaire-vert" onClick={toutAjouter}>
+                  {t(`${P}.plan.toutAjouter`)}
+                </button>
+              )}
+              <button type="button" className="bouton-lien" onClick={autresSuggestions}>
+                {t(`${P}.plan.autres`)}
+              </button>
+            </div>
+          </div>
           <div className="entete-plan">
             <h2 id="titre-plan">{t(`${P}.plan.titre`)}</h2>
             <span className="discret">
@@ -235,38 +267,6 @@ function Seance({
           >
             + {t("web.exercices.ajouterBibliotheque")}
           </button>
-
-          <div className="suggestions" aria-labelledby="titre-suggestions">
-            <h3 id="titre-suggestions">{t(`${P}.plan.suggestions`)}</h3>
-            <p className="aide">{t(`${P}.plan.suggestionsAide`, { prenom: patient.prenom })}</p>
-            {suggestions.length === 0 ? (
-              <p className="discret">{t(`${P}.plan.aucuneSuggestion`)}</p>
-            ) : (
-              <ul className="liste-suggestions" aria-label={t(`${P}.plan.suggestions`)}>
-                {suggestions.map((el) => (
-                  <LigneSuggestion
-                    key={el.id}
-                    el={el}
-                    occupe={enCours === el.id}
-                    onDetail={() => setDetail(el)}
-                    onAjouter={() => modifier(el, { retenu: true })}
-                    onNiveau={(niveau) => modifier(el, { niveau })}
-                    onEcarter={() => retirer(el)}
-                  />
-                ))}
-              </ul>
-            )}
-            <div className="actions">
-              {suggestions.length > 1 && (
-                <button type="button" className="bouton-secondaire-vert" onClick={toutAjouter}>
-                  {t(`${P}.plan.toutAjouter`)}
-                </button>
-              )}
-              <button type="button" className="bouton-lien" onClick={autresSuggestions}>
-                {t(`${P}.plan.autres`)}
-              </button>
-            </div>
-          </div>
         </section>
 
         <NotesSeance base={base} seance={seance} />

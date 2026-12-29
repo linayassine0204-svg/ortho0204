@@ -23,7 +23,7 @@ Réservé à l'orthophoniste du cabinet (les familles n'y ont jamais accès).
      à quoi il sert, consigne, maquette fictive de l'écran de la famille, matériel, durée, âge, et
      les consignes des 3 niveaux ; on peut y choisir le niveau et l'ajouter au plan. C'est le même
      aperçu (`<ApercuExercice>`) que dans la bibliothèque.
-   - **Suggestions** juste en dessous (règles simples, voir plus bas) : chaque ligne donne la raison,
+   - **Suggestions** en tête, avant la liste du plan (règles simples, voir plus bas) : chaque ligne donne la raison,
      un niveau modifiable, « Ajouter au plan » ou « Écarter » ; « Tout ajouter », « Proposer d'autres
      suggestions ».
 3. **À préparer** (colonne de droite) : le matériel du plan, à cocher ; **matériel en plus** ajouté un

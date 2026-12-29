@@ -26,7 +26,8 @@ langage oral 2–4 ans et 12–18 ans ne sont pas proposés.
 ## Écran `/patients/[id]/conseils` (orthophoniste)
 
 1. En haut : **conseils proposés pour [prénom]**, avec « Envoyer tel quel » et « Modifier avant
-   envoi ». Un modèle déjà envoyé reste proposé avec l'étiquette « Déjà envoyé ».
+   envoi ». Un conseil par ligne (titre, pathologie, âge en gris) ; un clic sur le titre déplie
+   « À faire » et « À éviter ». Un modèle déjà envoyé reste proposé avec la mention « Déjà envoyé ».
 2. **Écrire un conseil** de zéro.
 3. Pour chaque envoi : **Quand ?** (maintenant / à une date choisie) et **Répétition** (une fois /
    chaque semaine).

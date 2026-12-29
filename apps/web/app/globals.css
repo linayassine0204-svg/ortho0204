@@ -1542,63 +1542,114 @@ legend {
   gap: 1.5rem;
 }
 
-.grille-conseils {
+/* Un conseil par ligne ; le contenu se déplie au clic sur le titre. */
+.liste-conseils {
   list-style: none;
   margin: 0 0 1rem;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
-  gap: 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: #fff;
 }
 
-.carte-conseil {
+.ligne-conseil {
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem;
 }
 
-.carte-conseil h3,
-.editeur-conseil h3 {
-  margin: 0;
-  font-size: 1.1rem;
+.ligne-conseil + .ligne-conseil {
+  border-top: 1px solid #e8edf2;
 }
 
-.carte-conseil .etiquettes {
-  grid-column: auto;
+.detail-conseil {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-conseil summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.detail-conseil summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-conseil summary::before {
+  content: "▸";
+  color: var(--texte-discret);
+  width: 0.8rem;
+  transition: transform 0.15s;
+}
+
+.detail-conseil[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.titre-conseil {
+  font-weight: 600;
+}
+
+.detail-conseil summary:hover .titre-conseil {
+  text-decoration: underline;
+  text-decoration-color: var(--vert);
+  text-underline-offset: 3px;
+}
+
+.infos-conseil {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+  color: var(--texte-discret);
+  font-size: 0.9rem;
+}
+
+.infos-conseil > span + span::before {
+  content: "· ";
+}
+
+.infos-conseil .deja-envoye {
+  color: var(--vert-fonce);
+}
+
+.infos-conseil .deja-envoye::after {
+  content: " ✓";
+}
+
+.detail-conseil .blocs-conseil {
+  margin: 0.6rem 0 0.2rem 1.55rem;
 }
 
 .blocs-conseil {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 1.5rem;
 }
 
 .blocs-conseil h4 {
-  margin: 0 0 0.3rem;
-  font-size: 1rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .blocs-conseil ul {
   margin: 0;
-  padding-left: 1.2rem;
-}
-
-.bloc-a-faire,
-.bloc-a-eviter {
-  border-radius: var(--rayon);
-  padding: 0.6rem 0.8rem;
-}
-
-.bloc-a-faire {
-  background: var(--menthe);
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
 }
 
 .bloc-a-faire h4 {
   color: var(--vert-fonce);
-}
-
-.bloc-a-eviter {
-  background: #fdf3e1;
 }
 
 .bloc-a-eviter h4 {
@@ -1607,13 +1658,9 @@ legend {
 
 .actions-conseil {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: auto;
-}
-
-.actions-conseil .bouton-secondaire-vert {
-  width: auto;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
 }
 
 .bouton-ecrire {
@@ -2011,10 +2058,11 @@ legend {
 }
 
 /* Suggestions : même largeur que le plan (colonnes alignées), séparées par un filet. */
+/* Suggestions en tête (Préparation, Programme), séparées de la suite par un trait. */
 .suggestions {
-  border-top: 1px solid var(--bordure);
-  padding-top: 0.9rem;
-  margin-top: 0.4rem;
+  border-bottom: 1px solid var(--bordure);
+  padding-bottom: 1rem;
+  margin-bottom: 0.6rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -3542,4 +3590,42 @@ button.agenda-creneau:hover {
   margin: 0;
   color: #a3261b;
   font-size: 0.9rem;
+}
+
+/* « Exemple » (à valider) : simple mention discrète dans la ligne du conseil. */
+.infos-conseil .badge-a-valider,
+.tableau-conseils .badge-a-valider {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7a4f00;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.tableau-conseils .bouton-secondaire-vert {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.tableau-conseils .badge-a-valider {
+  margin-left: 0.4rem;
+}
+
+/* Bouton discret : contour vert, fond blanc. */
+.bouton-contour {
+  background: #fff;
+  color: var(--vert-fonce);
+  border: 1px solid var(--vert);
+}
+
+.bouton-contour:hover {
+  background: var(--menthe);
+}
+
+.ligne-conseil:has(.detail-conseil[open]) {
+  align-items: flex-start;
 }

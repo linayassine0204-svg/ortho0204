@@ -168,7 +168,7 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
           <p className="carte">{t("web.conseils.aucunPropose")}</p>
         )}
         <ul
-          className="grille-conseils"
+          className="liste-conseils"
           aria-label={t("web.conseils.proposes", { prenom: patient.prenom })}
         >
           {initial.proposes.map((m) => (
@@ -183,7 +183,7 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
         </ul>
         <button
           type="button"
-          className="bouton bouton-ecrire"
+          className="bouton-compact bouton-ecrire"
           onClick={() => ouvrir({ mode: "libre" })}
         >
           {t("web.conseils.ecrire")}
@@ -206,7 +206,7 @@ export function EcranConseils({ initial }: { initial: ConseilsPatientVue }) {
       {initial.autres.length > 0 && (
         <details className="autres-conseils">
           <summary>{t("web.conseils.autres", { n: initial.autres.length })}</summary>
-          <ul className="grille-conseils">
+          <ul className="liste-conseils">
             {initial.autres.map((m) => (
               <CarteModele
                 key={m.id}
@@ -250,6 +250,10 @@ function Blocs({ aFaire, aEviter }: { aFaire: string[]; aEviter: string[] }) {
   );
 }
 
+/**
+ * Un conseil par ligne : le titre et, en gris, la pathologie et l'âge. Un clic sur le
+ * titre déplie le contenu (à faire, à éviter) ; les boutons restent à droite.
+ */
 function CarteModele({
   modele,
   dejaEnvoye,
@@ -262,28 +266,30 @@ function CarteModele({
   onModifier: () => void;
 }) {
   return (
-    <li className="carte carte-conseil" aria-label={modele.titre}>
-      <h3>{modele.titre}</h3>
-      <div className="etiquettes">
-        {modele.pathologies.map((p) => (
-          <span key={p.slug} className="etiquette">
-            {p.nom}
+    <li className="ligne-conseil" aria-label={modele.titre}>
+      <details className="detail-conseil">
+        <summary>
+          <span className="titre-conseil">{modele.titre}</span>
+          <span className="infos-conseil">
+            {modele.pathologies.map((p) => (
+              <span key={p.slug}>{p.nom}</span>
+            ))}
+            <span>{tranche(modele)}</span>
+            {dejaEnvoye && <span className="deja-envoye">{t("web.conseils.dejaEnvoye")}</span>}
+            {modele.aValider && (
+              <span className="badge-a-valider" title={t("web.conseils.aValider")}>
+                {t("web.conseils.aValiderCourt")}
+              </span>
+            )}
           </span>
-        ))}
-        <span className="etiquette">{tranche(modele)}</span>
-        {dejaEnvoye && <span className="badge-perso">{t("web.conseils.dejaEnvoye")}</span>}
-      </div>
-      {modele.aValider && (
-        <span className="badge-a-valider" title={t("web.conseils.aValider")}>
-          {t("web.conseils.aValiderCourt")}
-        </span>
-      )}
-      <Blocs aFaire={modele.aFaire} aEviter={modele.aEviter} />
+        </summary>
+        <Blocs aFaire={modele.aFaire} aEviter={modele.aEviter} />
+      </details>
       <div className="actions-conseil">
-        <button type="button" className="bouton" onClick={onTelQuel}>
+        <button type="button" className="bouton-compact bouton-contour" onClick={onTelQuel}>
           {t("web.conseils.envoyerTelQuel")}
         </button>
-        <button type="button" className="bouton bouton-secondaire-vert" onClick={onModifier}>
+        <button type="button" className="bouton-lien" onClick={onModifier}>
           {t("web.conseils.modifier")}
         </button>
       </div>

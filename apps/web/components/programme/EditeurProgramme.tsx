@@ -67,6 +67,16 @@ export function EditeurProgramme({
   return (
     <div className="programme-ecran">
       <section className="plan-seance etape" aria-labelledby="titre-programme">
+        {/* D'abord les suggestions, puis la semaine type. */}
+        <Suggestions
+          patient={patient}
+          exercices={exercices}
+          vusEnSeance={initial.vusEnSeance}
+          dansLeProgramme={elements.map((e) => e.exerciceId)}
+          ajouter={ajouter}
+          onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
+        />
+
         <div className="entete-plan">
           <h2 id="titre-programme">
             <span className="numero-etape" aria-hidden="true">
@@ -153,15 +163,6 @@ export function EditeurProgramme({
         <button type="button" className="bouton-ajouter-plan" onClick={() => setBibliotheque(true)}>
           + {t("web.exercices.ajouterBibliotheque")}
         </button>
-
-        <Suggestions
-          patient={patient}
-          exercices={exercices}
-          vusEnSeance={initial.vusEnSeance}
-          dansLeProgramme={elements.map((e) => e.exerciceId)}
-          ajouter={ajouter}
-          onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
-        />
       </section>
 
       <RecapSemaine elements={elements} prenom={patient.prenom} />
