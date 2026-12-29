@@ -67,7 +67,22 @@ export function EditeurProgramme({
   return (
     <div className="programme-ecran">
       <section className="plan-seance etape" aria-labelledby="titre-programme">
-        {/* D'abord les suggestions, puis la semaine type. */}
+        <div className="entete-plan">
+          <h2 id="titre-programme">
+            <span className="numero-etape" aria-hidden="true">
+              1
+            </span>
+            {t(`${G}.semaineType`, { prenom: patient.prenom })}
+          </h2>
+        </div>
+        <ProchaineSeance
+          patientId={patient.id}
+          nom={patient.prenom}
+          infos={initial}
+          onChange={() => programme.marquerModifie()}
+        />
+
+        {/* Les suggestions, puis les exercices choisis (tableau des jours). */}
         <Suggestions
           patient={patient}
           exercices={exercices}
@@ -77,13 +92,8 @@ export function EditeurProgramme({
           onDetail={(s, exercice) => setDetail({ type: "suggestion", s, exercice })}
         />
 
-        <div className="entete-plan">
-          <h2 id="titre-programme">
-            <span className="numero-etape" aria-hidden="true">
-              1
-            </span>
-            {t(`${G}.semaineType`, { prenom: patient.prenom })}
-          </h2>
+        <div className="entete-exercices">
+          <h3 id="titre-exercices-semaine">{t(`${G}.exercicesSemaine`)}</h3>
           {elements.length > 0 && (
             <span className="discret">
               {t(elements.length > 1 ? `${G}.resume` : `${G}.resumeUn`, {
@@ -93,12 +103,6 @@ export function EditeurProgramme({
             </span>
           )}
         </div>
-        <ProchaineSeance
-          patientId={patient.id}
-          nom={patient.prenom}
-          infos={initial}
-          onChange={() => programme.marquerModifie()}
-        />
 
         {elements.length === 0 ? (
           <p className="plan-vide">{t(`${G}.vide`)}</p>

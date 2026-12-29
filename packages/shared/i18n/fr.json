@@ -336,7 +336,8 @@
       "tableauAide": "Cochez les jours où faire chaque exercice. Sans jour coché, la famille choisit ses jours : indiquez combien de fois par semaine.",
       "parJour": "Par jour",
       "reposCourt": "–",
-      "foisAuChoix": "Fois par semaine, au choix de la famille"
+      "foisAuChoix": "Fois par semaine, au choix de la famille",
+      "exercicesSemaine": "Exercices de la semaine"
     },
     "conseils": {
       "titre": "Conseils pour la famille",
@@ -506,7 +507,7 @@
         "ajouterCourt": "Ajouter"
       },
       "aPreparer": {
-        "titre": "À préparer",
+        "titre": "Matériel à préparer",
         "aucun": "Aucun matériel pour l'instant.",
         "pour": "pour {{exercices}}",
         "enPlus": "Matériel en plus",

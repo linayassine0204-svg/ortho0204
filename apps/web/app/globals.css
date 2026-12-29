@@ -3629,3 +3629,17 @@ button.agenda-creneau:hover {
 .ligne-conseil:has(.detail-conseil[open]) {
   align-items: flex-start;
 }
+
+/* Programme : titre « Exercices de la semaine », sous les suggestions. */
+.entete-exercices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.entete-exercices h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
