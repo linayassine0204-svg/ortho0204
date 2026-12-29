@@ -135,10 +135,3 @@ export type ReglagesCabinet = z.infer<typeof reglagesCabinetSchema>;
 export const reglagePatientMessagerieSchema = z.object({
   messagerieActivee: z.boolean().nullable(),
 });
-
-/** Réponse rapide (création, modification). */
-export const reponseRapideSchema = z.object({
-  titre: z.string().trim().min(1).max(80),
-  texte: z.string().trim().min(1).max(2000),
-});
-export type ReponseRapideSaisie = z.infer<typeof reponseRapideSchema>;

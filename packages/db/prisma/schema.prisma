@@ -147,7 +147,6 @@ model Cabinet {
   patients        Patient[]
   exercices       Exercice[]
   conseils        Conseil[]
-  reponsesRapides ReponseRapide[]
 
   @@map("cabinet")
 }
@@ -819,22 +818,6 @@ model PieceJointe {
 
   @@index([messageId])
   @@map("piece_jointe")
-}
-
-/// Réponse rapide : modèle de message du cabinet pour les questions qui reviennent.
-model ReponseRapide {
-  id        String   @id @default(cuid())
-  cabinetId String
-  titre     String
-  texte     String
-  ordre     Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  cabinet Cabinet @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
-
-  @@index([cabinetId, ordre])
-  @@map("reponse_rapide")
 }
 
 // ─── Notifications ───────────────────────────────────────────────────────────

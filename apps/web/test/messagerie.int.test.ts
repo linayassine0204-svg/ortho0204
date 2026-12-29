@@ -5,14 +5,6 @@ import { POST as ecrire } from "@/app/api/patients/[id]/messagerie/messages/rout
 import { GET as piece } from "@/app/api/patients/[id]/messagerie/pieces-jointes/[pieceId]/route";
 import { PUT as exception } from "@/app/api/patients/[id]/reglages/messagerie/route";
 import { GET as lireReglages, PUT as reglages } from "@/app/api/cabinet/reglages/route";
-import {
-  GET as listerReponses,
-  POST as creerReponse,
-} from "@/app/api/cabinet/reponses-rapides/route";
-import {
-  DELETE as supprimerReponse,
-  PATCH as modifierReponse,
-} from "@/app/api/cabinet/reponses-rapides/[reponseId]/route";
 import { GET as patients } from "@/app/api/patients/route";
 import type { GestionnaireNext } from "@/lib/serveur/routes";
 import { db } from "@/lib/serveur/db";
@@ -29,7 +21,7 @@ import {
 } from "./outils";
 
 // Messagerie : activation / désactivation (y compris refus de l'API), exception par patient,
-// droits, pièces jointes, journal d'accès, réglages et réponses rapides. Données FICTIVES.
+// droits, pièces jointes, journal d'accès, réglages. Données FICTIVES.
 
 const JPEG_FICTIF = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46]);
 const M4A_FICTIF = new Uint8Array([0, 0, 0, 0x20, ...[..."ftypM4A "].map((c) => c.charCodeAt(0))]);
@@ -370,7 +362,7 @@ describe("pièces jointes", () => {
   });
 });
 
-describe("réglages et réponses rapides", () => {
+describe("réglages", () => {
   it("l'orthophoniste lit et règle la messagerie du cabinet ; la famille ne peut pas", async () => {
     const { cookie, bearer } = await cabinet(true);
     const r = await appeler(reglages, {
@@ -388,43 +380,5 @@ describe("réglages et réponses rapides", () => {
       (await appeler(reglages, { bearer, methode: "PUT", corps: { messagerieActivee: true } }))
         .status,
     ).toBe(404);
-  });
-
-  it("réponses rapides : créer, modifier, supprimer ; propres au cabinet", async () => {
-    const { cookie } = await cabinet(true);
-    const { cookie: autreOrtho } = await cabinet(true);
-    const cree = await appeler(creerReponse, {
-      cookie,
-      corps: { titre: "Absence", texte: "Merci de m'avoir prévenue (fictif)." },
-    });
-    expect(cree.status).toBe(201);
-    const id = cree.corps.reponse.id;
-    expect((await appeler(listerReponses, { cookie })).corps.reponses).toHaveLength(1);
-    expect((await appeler(listerReponses, { cookie: autreOrtho })).corps.reponses).toHaveLength(0);
-    const modif = { titre: "Absence", texte: "Texte modifié (fictif)." };
-    expect(
-      (
-        await appeler(modifierReponse, {
-          cookie: autreOrtho,
-          methode: "PATCH",
-          params: { reponseId: id },
-          corps: modif,
-        })
-      ).status,
-    ).toBe(404);
-    expect(
-      (
-        await appeler(modifierReponse, {
-          cookie,
-          methode: "PATCH",
-          params: { reponseId: id },
-          corps: modif,
-        })
-      ).corps.reponse.texte,
-    ).toBe("Texte modifié (fictif).");
-    expect(
-      (await appeler(supprimerReponse, { cookie, methode: "DELETE", params: { reponseId: id } }))
-        .status,
-    ).toBe(204);
   });
 });

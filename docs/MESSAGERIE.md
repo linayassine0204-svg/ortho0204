@@ -7,8 +7,7 @@ notre serveur. Aucune notification ni aucun e-mail ne contient le contenu d'un m
 ## Réglages
 
 - **Cabinet** : `/reglages` (lien « Réglages du cabinet » en bas du menu) : case « Messagerie activée
-  pour le cabinet », **horaires de réponse** affichés aux familles (ex. « Je réponds sous 48 h »),
-  **réponses rapides** (modèles de messages partagés par le cabinet).
+  pour le cabinet », **horaires de réponse** affichés aux familles (ex. « Je réponds sous 48 h »).
 - **Patient** : dans la Fiche, « Messagerie de ce patient » : _Comme le cabinet_, _Activée_ ou
   _Désactivée_. L'exception l'emporte sur le cabinet (`messagerieEffective`).
 
@@ -44,7 +43,7 @@ notre serveur. Aucune notification ni aucun e-mail ne contient le contenu d'un m
   compte : 404.
 - **Chaque lecture du fil est inscrite au journal d'accès** (`LECTURE`, section `messagerie`), ainsi que
   chaque pièce jointe ouverte ; chaque envoi (`MODIFICATION`). Le journal ne contient jamais le texte.
-- Réglages et réponses rapides : orthophonistes du cabinet seulement.
+- Réglages : orthophonistes du cabinet seulement.
 
 ## API
 
@@ -55,8 +54,6 @@ notre serveur. Aucune notification ni aucun e-mail ne contient le contenu d'un m
 | `GET /api/patients/:id/messagerie/pieces-jointes/:pieceId` | photo ou message vocal                                                 |
 | `PUT /api/patients/:id/reglages/messagerie`                | exception : `{ messagerieActivee: true \| false \| null }`             |
 | `GET`, `PUT /api/cabinet/reglages`                         | messagerie du cabinet, horaires de réponse                             |
-| `GET`, `POST /api/cabinet/reponses-rapides`                | réponses rapides                                                       |
-| `PATCH`, `DELETE /api/cabinet/reponses-rapides/:reponseId` | modifier, supprimer                                                    |
 
 ## Reste à faire (hors tâche 11)
 

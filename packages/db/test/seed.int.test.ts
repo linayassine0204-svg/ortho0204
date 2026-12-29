@@ -226,7 +226,6 @@ describe("seed : données fictives", () => {
     const cabinet = await prisma.cabinet.findUniqueOrThrow({ where: { id: ids.cabinetId } });
     expect(cabinet.messagerieActivee).toBe(true);
     expect(cabinet.horairesReponse).toBeTruthy();
-    expect(await prisma.reponseRapide.count({ where: { cabinetId: ids.cabinetId } })).toBe(3);
     const fil = await prisma.filMessages.findUniqueOrThrow({
       where: { patientId: ids.patients.lea },
       include: { messages: true },

@@ -9,7 +9,6 @@ import {
   type FilVue,
   type MessageVue,
   type ReglagesCabinet,
-  type ReponseRapideSaisie,
   type TypePieceJointe,
 } from "@app/shared";
 import { can, type Acteur } from "./droits";
@@ -280,55 +279,4 @@ export async function modifierMessageriePatient(
     action: "MODIFICATION",
   });
   return { messagerieActivee };
-}
-
-// ─── Réponses rapides du cabinet ───────────────────────────────────────────
-
-const selectionReponse = { id: true, titre: true, texte: true, ordre: true } as const;
-
-export async function listerReponsesRapides(prisma: PrismaClient, acteur: Acteur) {
-  autoriserCabinet(acteur, "lire");
-  return prisma.reponseRapide.findMany({
-    where: { cabinetId: acteur.cabinetId },
-    orderBy: [{ ordre: "asc" }, { createdAt: "asc" }],
-    select: selectionReponse,
-  });
-}
-
-export async function creerReponseRapide(
-  prisma: PrismaClient,
-  acteur: Acteur,
-  d: ReponseRapideSaisie,
-) {
-  autoriserCabinet(acteur, "modifier");
-  const max = await prisma.reponseRapide.aggregate({
-    where: { cabinetId: acteur.cabinetId },
-    _max: { ordre: true },
-  });
-  return prisma.reponseRapide.create({
-    data: { ...d, cabinetId: acteur.cabinetId, ordre: (max._max.ordre ?? 0) + 1 },
-    select: selectionReponse,
-  });
-}
-
-async function reponseDuCabinet(prisma: PrismaClient, acteur: Acteur, id: string) {
-  autoriserCabinet(acteur, "modifier");
-  const r = await prisma.reponseRapide.findFirst({ where: { id, cabinetId: acteur.cabinetId } });
-  if (!r) throw erreurs.introuvable();
-  return r;
-}
-
-export async function modifierReponseRapide(
-  prisma: PrismaClient,
-  acteur: Acteur,
-  id: string,
-  d: ReponseRapideSaisie,
-) {
-  const r = await reponseDuCabinet(prisma, acteur, id);
-  return prisma.reponseRapide.update({ where: { id: r.id }, data: d, select: selectionReponse });
-}
-
-export async function supprimerReponseRapide(prisma: PrismaClient, acteur: Acteur, id: string) {
-  const r = await reponseDuCabinet(prisma, acteur, id);
-  await prisma.reponseRapide.delete({ where: { id: r.id } });
 }

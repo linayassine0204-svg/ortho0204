@@ -643,39 +643,6 @@ export async function seed(prisma: PrismaClient, options: SeedOptions): Promise<
       },
     },
   });
-  // Réponses rapides du cabinet (exemples fictifs).
-  await prisma.reponseRapide.createMany({
-    data: [
-      {
-        titre: "Séance décalée",
-        texte: "Bonjour, c'est noté, la séance est décalée. Bonne journée.",
-      },
-      {
-        titre: "Exercices oubliés",
-        texte: "Bonjour, ce n'est pas grave : reprenez les exercices demain, sans pression.",
-      },
-      {
-        titre: "Absence",
-        texte: "Bonjour, merci de m'avoir prévenue. Nous nous verrons à la prochaine séance.",
-      },
-    ].map((r, i) => ({ ...r, cabinetId: cabinet.id, ordre: i + 1 })),
-  });
-
-  // ── Préférences de notification ──
-  // Parent de Léa : rappel d'exercices en semaine à 18 h. Les autres : réglages par défaut.
-  await prisma.preferencesNotification.create({
-    data: {
-      userId: parentLea.id,
-      rappelJours: [
-        JourSemaine.LUNDI,
-        JourSemaine.MARDI,
-        JourSemaine.MERCREDI,
-        JourSemaine.JEUDI,
-        JourSemaine.VENDREDI,
-      ],
-      rappelHeure: "18:00",
-    },
-  });
   // Téléphone FICTIF : en développement, les notifications push sont capturées dans la boîte
   // locale (pas d'envoi). Un vrai service de push refuserait ce jeton (il serait alors oublié).
   await prisma.appareilPush.create({

@@ -16,12 +16,6 @@ import { useVocalNavigateur, type Vocal } from "@/lib/client/vocal";
 
 const M = "web.messages";
 
-interface Reponse {
-  id: string;
-  titre: string;
-  texte: string;
-}
-
 const heure = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", {
     timeZone: "Europe/Paris",
@@ -33,16 +27,14 @@ const heure = (iso: string) =>
 
 /**
  * Messages d'un patient (orthophoniste) : le fil, les horaires affichés aux familles, et
- * l'envoi d'un message (texte, réponse rapide, photo ou message vocal).
+ * l'envoi d'un message (texte, photo ou message vocal).
  */
 export function EcranMessages({
   patientId,
   initial,
-  reponses,
 }: {
   patientId: string;
   initial: FilVue & { interlocuteurs?: string[] };
-  reponses: Reponse[];
 }) {
   const [fil, setFil] = useState(initial);
   const [texte, setTexte] = useState("");
@@ -130,25 +122,6 @@ export function EcranMessages({
       </button>
 
       <form className="carte composer" onSubmit={envoyer}>
-        {reponses.length > 0 && (
-          <label className="champ">
-            <span>{t(`${M}.reponseRapide`)}</span>
-            <select
-              value=""
-              onChange={(e) => {
-                const r = reponses.find((x) => x.id === e.currentTarget.value);
-                if (r) setTexte((v) => (v ? `${v}\n${r.texte}` : r.texte));
-              }}
-            >
-              <option value="">{t(`${M}.choisirReponse`)}</option>
-              {reponses.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.titre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label className="champ">
           <span>{t(`${M}.ecrire`)}</span>
           <textarea

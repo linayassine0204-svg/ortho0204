@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
 
-// Messagerie (web) : menu du dossier selon le réglage, fil, envoi (texte, réponse rapide,
+// Messagerie (web) : menu du dossier selon le réglage, fil, envoi (texte,
 // photo), réglages du cabinet et exception par patient. Données fictives, API simulée.
 
 const M = "web.messages";
@@ -103,7 +103,7 @@ describe("menu du dossier", () => {
 
 describe("<EcranMessages>", () => {
   it("affiche le fil, les horaires affichés aux familles et les pièces jointes", () => {
-    render(<EcranMessages patientId="p1" initial={fil} reponses={[]} />);
+    render(<EcranMessages patientId="p1" initial={fil} />);
     expect(
       screen.getByText(t(`${M}.horaires`, { texte: "Je réponds sous 48 h (fictif)." })),
     ).toBeTruthy();
@@ -116,31 +116,8 @@ describe("<EcranMessages>", () => {
     expect(within(liste).getByText(t(`${M}.lu`))).toBeTruthy();
   });
 
-  it("envoie un texte complété par une réponse rapide", async () => {
-    render(
-      <EcranMessages
-        patientId="p1"
-        initial={fil}
-        reponses={[{ id: "r1", titre: "Absence", texte: "Merci de m'avoir prévenue." }]}
-      />,
-    );
-    fireEvent.change(screen.getByLabelText(t(`${M}.reponseRapide`)), { target: { value: "r1" } });
-    const zone = screen.getByLabelText(t(`${M}.ecrire`)) as HTMLTextAreaElement;
-    expect(zone.value).toBe("Merci de m'avoir prévenue.");
-    fireEvent.click(screen.getByRole("button", { name: t(`${M}.envoyer`) }));
-    await waitFor(() =>
-      expect(appels[0]).toMatchObject({
-        url: "/api/patients/p1/messagerie/messages",
-        methode: "POST",
-        corps: { contenu: "Merci de m'avoir prévenue." },
-      }),
-    );
-    await screen.findAllByText("Merci de m'avoir prévenue.");
-    expect(zone.value).toBe("");
-  });
-
   it("joint une photo : envoi en multipart vers notre serveur", async () => {
-    render(<EcranMessages patientId="p1" initial={fil} reponses={[]} />);
+    render(<EcranMessages patientId="p1" initial={fil} />);
     const entree = screen.getByLabelText(t(`${M}.photo`)) as HTMLInputElement;
     const photo = new File([new Uint8Array([0xff, 0xd8, 0xff])], "photo.jpg", {
       type: "image/jpeg",
@@ -162,7 +139,6 @@ describe("réglages", () => {
     render(
       <ReglagesCabinet
         initial={{ messagerieActivee: true, horairesReponse: null, joursAlerteInactivite: 10 }}
-        reponsesInitiales={[]}
       />,
     );
     fireEvent.click(screen.getByLabelText(t("web.reglages.messagerieCase")));

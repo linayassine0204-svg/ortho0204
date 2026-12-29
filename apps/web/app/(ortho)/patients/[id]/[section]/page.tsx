@@ -17,7 +17,7 @@ import { EcranMessages } from "@/components/messagerie/EcranMessages";
 import { EcranProgres } from "@/components/progres/EcranProgres";
 import { lireProgres } from "@/lib/serveur/progres";
 import { ErreurApi } from "@/lib/serveur/erreurs";
-import { lireFil, listerReponsesRapides } from "@/lib/serveur/messagerie";
+import { lireFil } from "@/lib/serveur/messagerie";
 import { lirePreparation, listerSeancesPassees } from "@/lib/serveur/seances";
 
 /** Fil du patient ; messagerie désactivée ou refus : page 404 (le menu ne l'affiche pas). */
@@ -126,14 +126,11 @@ export default async function SectionPage({
   if (section === "messagerie") {
     const { utilisateur } = await patientDePage(id);
     // lireFil vérifie les droits (messagerie désactivée : refus) et journalise la lecture.
-    const [fil, reponses] = await Promise.all([
-      filDePage(db(), utilisateur, id),
-      listerReponsesRapides(db(), utilisateur),
-    ]);
+    const fil = await filDePage(db(), utilisateur, id);
     return (
       <main className="contenu">
         <h1>{t("web.messages.titre")}</h1>
-        <EcranMessages patientId={id} initial={fil} reponses={reponses} />
+        <EcranMessages patientId={id} initial={fil} />
       </main>
     );
   }

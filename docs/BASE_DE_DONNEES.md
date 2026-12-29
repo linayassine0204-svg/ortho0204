@@ -107,12 +107,11 @@ erDiagram
 
 ### Messagerie
 
-| Table             | Ce qu'elle contient                                                                                        |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| **FilMessages**   | La conversation d'un patient : **une seule par patient** (avec ses parents, ou avec lui s'il est majeur).  |
-| **Message**       | Un message du fil : auteur, texte, date d'envoi, date de lecture.                                          |
-| **ReponseRapide** | Modèle de message du cabinet pour les questions qui reviennent.                                            |
-| **PieceJointe**   | Photo ou message vocal joint à un message : type réel contrôlé, taille, durée d'un vocal, clé de stockage. |
+| Table           | Ce qu'elle contient                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| **FilMessages** | La conversation d'un patient : **une seule par patient** (avec ses parents, ou avec lui s'il est majeur).  |
+| **Message**     | Un message du fil : auteur, texte, date d'envoi, date de lecture.                                          |
+| **PieceJointe** | Photo ou message vocal joint à un message : type réel contrôlé, taille, durée d'un vocal, clé de stockage. |
 
 ### Traçabilité
 
