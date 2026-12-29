@@ -23,8 +23,10 @@ Les adresses suivent les noms de CLAUDE.md (Messagerie) ; « Suivi » est devenu
 
 ## Liste des patients
 
-`/patients` : recherche par prénom ou nom (sans tenir compte des majuscules ; les accents doivent
-être tapés), filtre par pathologie, bouton **Nouveau patient** (`/patients/nouveau`). Le patient est
+`/patients` : la liste se filtre **dès la première lettre tapée** (début du prénom ou du nom, sans
+tenir compte des majuscules ni des accents ; fonction `patientCorrespond`), avec un filtre par
+pathologie ; tout se fait dans le navigateur, sans appel au serveur (`?q=` et `?pathologie=`
+pré-remplissent). Bouton **Nouveau patient** (`/patients/nouveau`). Le patient est
 toujours créé dans le cabinet de l'orthophoniste connecté, quoi que le navigateur envoie.
 
 ## Fiche
