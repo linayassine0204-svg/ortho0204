@@ -42,6 +42,10 @@ l'éditeur).
 | Courrier au médecin    | identité, séances                                          | objet, courrier, formule (textes de départ « À relire ») |
 | Courrier à l'école     | identité                                                   | objet, courrier, formule (textes de départ « À relire ») |
 | Courrier à l'assurance | identité, prescription, séances                            | objet, courrier, formule (textes de départ « À relire ») |
+| Document libre         | —                                                          | une seule zone « Texte », écrite librement               |
+
+Le **document libre** est une page vierge : pas de pathologie ni de période à choisir, pas de
+chiffres à actualiser ; l'orthophoniste choisit le titre et écrit ce qu'il veut.
 
 **Par pathologie** (7 pathologies du seed) : les aides des parties « Tests et épreuves » et
 « Observations cliniques » changent (ex. bégaiement : disfluences, vécu de la parole).

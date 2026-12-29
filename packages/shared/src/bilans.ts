@@ -19,6 +19,7 @@ export const TYPES_BILAN = [
   "COURRIER_MEDECIN",
   "COURRIER_ECOLE",
   "COURRIER_ASSURANCE",
+  "LIBRE",
 ] as const;
 export type TypeBilan = (typeof TYPES_BILAN)[number];
 
@@ -30,6 +31,7 @@ export const TYPES_CREABLES = [
   "COURRIER_MEDECIN",
   "COURRIER_ECOLE",
   "COURRIER_ASSURANCE",
+  "LIBRE",
 ] as const satisfies readonly TypeBilan[];
 export type TypeCreable = (typeof TYPES_CREABLES)[number];
 

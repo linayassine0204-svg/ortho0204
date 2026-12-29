@@ -242,6 +242,12 @@ describe("modèles", () => {
     }
   });
 
+  it("document libre : une seule partie à écrire, vide", () => {
+    const sections = creerSections("LIBRE", "begaiement", donnees);
+    expect(sections.map((s) => [s.cle, s.type, s.contenu])).toEqual([["texte", "LIBRE", ""]]);
+    expect(cleModele("LIBRE", "begaiement")).toBe("LIBRE");
+  });
+
   it("clé du modèle selon la pathologie ; les modèles sont marqués « à valider »", () => {
     expect(cleModele("EVOLUTION", "begaiement")).toBe("EVOLUTION:begaiement");
     expect(cleModele("EVOLUTION", "inconnue")).toBe("EVOLUTION");

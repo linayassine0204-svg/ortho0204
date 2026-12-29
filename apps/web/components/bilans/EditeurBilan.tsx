@@ -59,6 +59,7 @@ export function EditeurBilan({
     );
   }
 
+  const libre = bilan.type === "LIBRE";
   async function actualiser() {
     if (!window.confirm(t(`${B}.editeur.actualiserConfirmer`))) return;
     appliquer(await envoyerJson<Reponse>(`${api}/actualiser`, {}), t(`${B}.editeur.actualise`));
@@ -93,14 +94,17 @@ export function EditeurBilan({
         onReponse={(r) => appliquer(r, t(`${B}.editeur.enregistre`))}
       />
 
+      {/* Document libre : pas de chiffres, pas de modèle, une seule partie. */}
       <div className="barre-bilan">
         <span>
           {t(`${B}.editeur.statut`, { statut: "" })}
           <BadgeStatut statut={bilan.statut} />
         </span>
-        <button type="button" className="bouton-secondaire-vert" onClick={actualiser}>
-          {t(`${B}.editeur.actualiser`)}
-        </button>
+        {!libre && (
+          <button type="button" className="bouton-secondaire-vert" onClick={actualiser}>
+            {t(`${B}.editeur.actualiser`)}
+          </button>
+        )}
         <a className="bouton bouton-exporter" href={`${api}/pdf`} target="_blank" rel="noopener">
           {t(`${B}.editeur.exporterPdf`)}
         </a>
@@ -108,23 +112,26 @@ export function EditeurBilan({
           {t(`${B}.editeur.exporterWord`)}
         </a>
       </div>
-      {bilan.modele && <p className="badge-a-valider">{t(`${B}.modeles.aValider`)}</p>}
+      {bilan.modele && !libre && <p className="badge-a-valider">{t(`${B}.modeles.aValider`)}</p>}
       {!relu && <p className="aide">{t(`${B}.editeur.brouillon`)}</p>}
       {message && <Message type={message.type} texte={message.texte} />}
 
-      <ul className="legende-statuts" aria-label={t(`${B}.liste.colStatut`)}>
-        {STATUTS_DOCUMENT.map((s) => (
-          <li key={s}>
-            <BadgeStatut statut={s} /> {t(`${B}.statutsAide.${s}`)}
-          </li>
-        ))}
-      </ul>
+      {!libre && (
+        <ul className="legende-statuts" aria-label={t(`${B}.liste.colStatut`)}>
+          {STATUTS_DOCUMENT.map((s) => (
+            <li key={s}>
+              <BadgeStatut statut={s} /> {t(`${B}.statutsAide.${s}`)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <ol className="parties-bilan">
         {bilan.sections.map((s) => (
           <Partie
             key={`${s.cle}-${bilan.modifieLe}`}
             section={s}
+            grande={libre}
             onEnregistrer={(contenu) => enregistrerPartie(s, { contenu })}
             onRelu={() => enregistrerPartie(s, { relu: true })}
           />
@@ -227,10 +234,13 @@ function EnTete({
 /** Une partie : texte (éditeur simple), statut, « Enregistrer » et « Marquer comme relu ». */
 function Partie({
   section,
+  grande = false,
   onEnregistrer,
   onRelu,
 }: {
   section: SectionDocument;
+  /** Document libre : une grande zone d'écriture. */
+  grande?: boolean;
   onEnregistrer: (contenu: string) => Promise<boolean>;
   onRelu: () => Promise<boolean>;
 }) {
@@ -253,7 +263,7 @@ function Partie({
         id={id}
         libelle={section.titre}
         libelleCache
-        rows={Math.min(14, Math.max(4, texte.split("\n").length + 1))}
+        rows={Math.min(24, Math.max(grande ? 14 : 4, texte.split("\n").length + 1))}
         maxLength={20_000}
         value={texte}
         placeholder={section.aide ?? undefined}

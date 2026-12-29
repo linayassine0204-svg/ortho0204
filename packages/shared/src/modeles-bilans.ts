@@ -85,6 +85,8 @@ const STRUCTURES: Record<TypeCreable, ModeleSection[]> = {
     { cle: "corps", texteDepart: true },
     { cle: "formule", texteDepart: true },
   ],
+  // Document libre : une seule zone, l'orthophoniste écrit ce qu'il veut.
+  LIBRE: [{ cle: "texte" }],
 };
 
 const M = "web.bilans.modeles";

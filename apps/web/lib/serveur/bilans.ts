@@ -76,7 +76,7 @@ async function periodeParDefaut(
   type: TypeCreable,
   aujourdhui: string,
 ): Promise<{ debut: string | null; fin: string }> {
-  if (type === "INITIAL") return { debut: null, fin: aujourdhui };
+  if (type === "INITIAL" || type === "LIBRE") return { debut: null, fin: aujourdhui };
   const premiere = await prisma.seance.findFirst({
     where: { patientId, termineeLe: { not: null } },
     orderBy: { date: "asc" },

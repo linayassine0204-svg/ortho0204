@@ -338,6 +338,17 @@ describe("statuts", () => {
     expect(bilan.destinataire).toBe("École fictive");
     expect((await partie(patient.id, bilan.id, "inexistante", { relu: true })).status).toBe(404);
   });
+
+  it("document libre : une seule partie vide, sans période ; écrire la remplit", async () => {
+    const { patient } = await patientSuivi();
+    const { bilan } = (await nouveau(patient.id, { type: "LIBRE" })).corps;
+    expect(bilan.titre).toBe("Document libre");
+    expect(bilan.dateDebut).toBeNull();
+    expect(bilan.sections.map((s: { cle: string }) => s.cle)).toEqual(["texte"]);
+    expect(bilan.statut).toBe("A_ECRIRE");
+    const ecrit = await partie(patient.id, bilan.id, "texte", { contenu: "Texte libre fictif." });
+    expect(ecrit.corps.bilan.statut).toBe("REMPLI");
+  });
 });
 
 describe("export PDF et Word", () => {

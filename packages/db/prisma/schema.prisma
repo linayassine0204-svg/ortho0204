@@ -73,6 +73,7 @@ enum TypeBilan {
   COURRIER_MEDECIN
   COURRIER_ECOLE
   COURRIER_ASSURANCE
+  LIBRE
 }
 
 enum TypeSession {

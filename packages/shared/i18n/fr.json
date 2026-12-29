@@ -539,7 +539,8 @@
         "COMPTE_RENDU_SEANCE": "Compte rendu de séance",
         "COURRIER_MEDECIN": "Courrier au médecin",
         "COURRIER_ECOLE": "Courrier à l'école",
-        "COURRIER_ASSURANCE": "Courrier à l'assurance"
+        "COURRIER_ASSURANCE": "Courrier à l'assurance",
+        "LIBRE": "Document libre"
       },
       "statuts": {
         "REMPLI": "Rempli",
@@ -578,7 +579,9 @@
         "destinataire": "Destinataire",
         "destinataireAide": "Par exemple : Dr Martin, ou l'enseignante de Léa.",
         "bouton": "Créer à partir du modèle",
-        "aValider": "Les modèles sont des exemples à valider par des {{terme.professionnels}}."
+        "aValider": "Les modèles sont des exemples à valider par des {{terme.professionnels}}.",
+        "libreAide": "Une page vierge : écrivez ce que vous voulez. Vous pourrez changer le titre dans le document.",
+        "boutonLibre": "Créer le document"
       },
       "editeur": {
         "retour": "Tous les documents",
@@ -674,7 +677,8 @@
           "programme": "Programme à la maison",
           "objet": "Objet",
           "corps": "Courrier",
-          "formule": "Formule de politesse"
+          "formule": "Formule de politesse",
+          "texte": "Texte"
         },
         "aides": {
           "motif": "Exemple : qui a demandé le bilan, pour quelles difficultés, depuis quand.",
@@ -683,7 +687,8 @@
           "projet": "Exemple : objectifs, fréquence et durée des séances, place de la famille.",
           "evolution": "Exemple : ce qui a progressé, ce qui reste difficile, comparaison avec le bilan précédent.",
           "suite": "Exemple : poursuite, adaptation des objectifs, fréquence, fin de prise en charge.",
-          "maison": "Exemple : conseils et exercices pour la semaine, ce que la famille peut observer."
+          "maison": "Exemple : conseils et exercices pour la semaine, ce que la famille peut observer.",
+          "texte": "Écrivez ici ce que vous voulez."
         },
         "aidesPathologie": {
           "langage-oral": {

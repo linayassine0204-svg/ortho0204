@@ -29,7 +29,8 @@ export function ListeBilans({
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const base = `/patients/${encodeURIComponent(patientId)}/bilans`;
-  const avecPeriode = type !== "INITIAL" && type !== "COMPTE_RENDU_SEANCE";
+  const libre = type === "LIBRE";
+  const avecPeriode = type !== "INITIAL" && type !== "COMPTE_RENDU_SEANCE" && !libre;
 
   async function creer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -106,17 +107,20 @@ export function ListeBilans({
             ))}
           </select>
         </label>
-        <label className="champ">
-          <span>{t(`${B}.creer.pathologie`)}</span>
-          <select name="pathologie" defaultValue={pathologies[0]?.slug ?? ""}>
-            {pathologies.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.nom}
-              </option>
-            ))}
-            <option value="">{t(`${B}.creer.sansPathologie`)}</option>
-          </select>
-        </label>
+        {libre && <p className="aide">{t(`${B}.creer.libreAide`)}</p>}
+        {!libre && (
+          <label className="champ">
+            <span>{t(`${B}.creer.pathologie`)}</span>
+            <select name="pathologie" defaultValue={pathologies[0]?.slug ?? ""}>
+              {pathologies.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.nom}
+                </option>
+              ))}
+              <option value="">{t(`${B}.creer.sansPathologie`)}</option>
+            </select>
+          </label>
+        )}
         {type === "COMPTE_RENDU_SEANCE" && (
           <label className="champ">
             <span>{t(`${B}.creer.seance`)}</span>
@@ -157,7 +161,7 @@ export function ListeBilans({
         )}
         {erreur && <Message type="erreur" texte={erreur} />}
         <button type="submit" disabled={envoi}>
-          {t(`${B}.creer.bouton`)}
+          {t(libre ? `${B}.creer.boutonLibre` : `${B}.creer.bouton`)}
         </button>
       </form>
     </div>
